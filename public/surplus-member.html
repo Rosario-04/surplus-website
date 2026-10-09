@@ -282,26 +282,33 @@
   .nav-badge .badge-emoji{font-size:12px; line-height:1; transform:translateY(-.5px)}
 
   .sidebar-foot{
-    margin-top:auto; padding-top:18px; border-top:1px solid var(--line);
+    margin-top:auto; padding-top:13px; border-top:1px solid var(--line);
   }
   .user-card{
-    display:flex; align-items:center; gap:10px; padding:10px;
-    border-radius:10px; background:var(--glass); border:1px solid var(--line);
-    cursor:pointer; transition:all .25s;
+    width:100%; min-height:48px; appearance:none;
+    display:flex; align-items:center; gap:9px; padding:7px 8px;
+    border-radius:9px; background:transparent; border:1px solid transparent;
+    color:inherit; font:inherit; text-align:left;
+    cursor:pointer; transition:background .2s var(--ease),border-color .2s var(--ease);
   }
-  .user-card:hover{background:var(--glass-strong)}
+  .user-card:hover{background:var(--glass-strong); border-color:var(--line)}
+  .user-card:focus-visible{outline:2px solid var(--gold-bright); outline-offset:2px}
   .user-avatar{
-    width:34px; height:34px; border-radius:50%;
+    width:32px; height:32px; border-radius:50%;
     background:linear-gradient(135deg,var(--gold-bright),var(--gold-deep));
     display:flex; align-items:center; justify-content:center;
-    font-family:var(--serif); font-style:italic; font-weight:500; font-size:16px; color:#0a0a0c;
+    font-family:var(--serif); font-style:italic; font-weight:500; font-size:15px; color:#0a0a0c;
     flex-shrink:0;
   }
-  .user-info{flex:1; min-width:0}
-  .user-name{font-size:13px; font-weight:500; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .user-status{font-size:11px; color:var(--ink-dim); display:flex; align-items:center; gap:5px; margin-top:1px}
+  .user-info{display:block; flex:1; min-width:0}
+  .user-name{display:block; font-size:12px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .user-status{font-size:10px; color:var(--ink-dim); display:flex; align-items:center; gap:5px; margin-top:1px}
   .status-dot{width:6px; height:6px; border-radius:50%; background:var(--good); box-shadow:0 0 6px var(--good)}
   .status-dot.expired{background:var(--bad); box-shadow:0 0 6px var(--bad)}
+  .user-chevron{
+    width:15px; height:15px; flex:0 0 15px; color:var(--ink-faint);
+    fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+  }
 
   /* Demo state toggle (preview only, not for real product) */
   .demo-toggle{
@@ -320,10 +327,7 @@
   .demo-btn.active{background:var(--gold); color:#0a0a0c; border-color:var(--gold)}
   .demo-btn:hover:not(.active){color:var(--ink); border-color:var(--gold)}
   .account-links{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:8px;
-    margin-top:12px;
+    display:none;
   }
   .account-link{
     width:100%;
@@ -349,12 +353,12 @@
   @media(max-width:900px){
     .sidebar{width:72px; padding:18px 10px}
     .sidebar-brand{justify-content:center; padding-bottom:18px}
-    .sidebar-name, .nav-section-label, .user-info, .demo-toggle, .nav-badge, .account-links, .nav-item span:not(.nav-icon-wrap){display:none}
+    .sidebar-name, .nav-section-label, .user-info, .user-chevron, .demo-toggle, .nav-badge, .account-links, .nav-item span:not(.nav-icon-wrap){display:none}
     body.preview-mode .nav-meta{display:inline-flex !important; position:absolute; right:3px; top:3px; min-width:0}
     body.preview-mode .nav-lock{display:block !important; font-size:10px}
     body.preview-mode .nav-badge{display:none !important}
     .nav-item{justify-content:center; padding:11px}
-    .user-card{justify-content:center; padding:8px}
+    .user-card{justify-content:center; padding:7px}
     .main{padding:24px 20px 60px}
     body.preview-mode .sidebar{width:72px}
   }
@@ -1940,11 +1944,18 @@
     color:var(--ink);
     border-color:var(--line-gold);
   }
-  [data-theme="light"] .user-card,
   [data-theme="light"] .account-link,
   [data-theme="light"] .topbar-icon-btn,
   [data-theme="light"] .mobile-app-search{
     background:var(--surface-card);
+    border-color:var(--line);
+  }
+  [data-theme="light"] .user-card{
+    background:transparent;
+    border-color:transparent;
+  }
+  [data-theme="light"] .user-card:hover{
+    background:var(--surface-hover);
     border-color:var(--line);
   }
   [data-theme="light"] .card,
@@ -2351,16 +2362,17 @@
     </a>
 
     <div class="sidebar-foot">
-      <div class="user-card" onclick="navigateTo('settings')">
-        <div class="user-avatar" id="userAvatar">J</div>
-        <div class="user-info">
-          <div class="user-name" id="userName">Jordan Morales</div>
-          <div class="user-status">
+      <button class="user-card" type="button" onclick="navigateTo('settings')" aria-label="Open Settings &amp; Billing">
+        <span class="user-avatar" id="userAvatar">J</span>
+        <span class="user-info">
+          <span class="user-name" id="userName">Jordan Morales</span>
+          <span class="user-status">
             <span class="status-dot" id="statusDot"></span>
             <span id="statusText">Active</span>
-          </div>
-        </div>
-      </div>
+          </span>
+        </span>
+        <svg class="user-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
 
       <div class="demo-toggle">
         <strong>Member state</strong>
