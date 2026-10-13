@@ -3,9 +3,25 @@
 const MEMBER_LESSONS = {
   "modules": {
     "1": {
+      "video": {
+        "provider": "youtube",
+        "videoId": "",
+        "title": "",
+        "description": "",
+        "duration": "",
+        "placement": "module_intro"
+      },
       "assignment": "Write your 12-month target, two operating standards, and two protected weekly blocks tied to your goal.",
       "lessons": {
         "1-1": {
+          "video": {
+            "provider": "youtube",
+            "videoId": "",
+            "title": "",
+            "description": "",
+            "duration": "",
+            "placement": "lesson"
+          },
           "content": [
             "Most financial stress is not one bad choice. It is a repeated loop: money arrives, urgent expenses absorb it, the remaining decisions get made tired, and the next surprise goes on a card or gets ignored. You do not break that loop by waiting for motivation. You break it by making the next decision visible before the pressure hits. Use this short map: <strong>Trigger → Behavior → Immediate payoff → Real cost → Replacement behavior.</strong> The point is to see the pattern early enough to choose a different next move.",
             "For example: <strong>Trigger:</strong> payday feels like relief. <strong>Behavior:</strong> you spend freely for two days because you have been restricted. <strong>Immediate payoff:</strong> convenience and a break from stress. <strong>Real cost:</strong> bills get tight later, so you use a card or skip the savings transfer. <strong>Replacement behavior:</strong> on payday, move the planned bill and savings amounts first, then give yourself a defined amount for spending. This is not about never enjoying money; it is about deciding before the pressure does it for you.",
@@ -14,6 +30,14 @@ const MEMBER_LESSONS = {
           "action": "Identify one loop using this exact format: Trigger → Behavior → Immediate payoff → Real cost → Replacement behavior. Choose one replacement behavior to test this week."
         },
         "1-2": {
+          "video": {
+            "provider": "youtube",
+            "videoId": "",
+            "title": "",
+            "description": "",
+            "duration": "",
+            "placement": "lesson"
+          },
           "content": [
             "A goal points at a destination. A standard decides what you do on an ordinary Tuesday. “I want more money” is a goal. “I review my numbers every Friday before I spend for the weekend” is a standard. The people who build momentum are not perfect; they return to a few standards even when work gets busy.",
             "Choose standards that create proof. A weekly money review, a fixed number of income offers, and a protected block for your next skill can look boring. That is the point. They make progress less dependent on mood, luck, or a viral idea."
@@ -21,6 +45,14 @@ const MEMBER_LESSONS = {
           "action": "Choose two standards for the next seven days: one for money control and one for income or skill-building."
         },
         "1-3": {
+          "video": {
+            "provider": "youtube",
+            "videoId": "",
+            "title": "",
+            "description": "",
+            "duration": "",
+            "placement": "lesson"
+          },
           "content": [
             "An ambitious plan that ignores your main job, commute, sleep, family, and energy is not discipline. It is fiction. Build your schedule from reality outward: first place work, sleep, and fixed personal obligations; then choose small protected blocks for money/admin, income-building, and learning. Recovery is part of the plan too. A schedule is useful when it still works during a busy week, not only on an ideal Sunday night.",
             "A realistic example: if you work Monday through Friday, use Tuesday from 7:00 to 7:45 PM for a money/admin block, Thursday from 7:00 to 8:00 PM for income work, and Saturday morning for a short learning block if you have capacity. The money block might review bills and your next transfer. The income block might write an offer or send outreach. The learning block might improve one skill connected to that offer. You do not need to fill every evening to make progress.",

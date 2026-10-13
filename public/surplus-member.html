@@ -1439,6 +1439,18 @@
   .video-progress-fill{height:100%; background:linear-gradient(90deg,var(--gold-bright),var(--gold-deep)); border-radius:100px; width:32%}
   .video-duration{position:absolute; bottom:30px; right:18px; font-size:11px; color:var(--ink); font-variant-numeric:tabular-nums; background:rgba(10,10,12,.6); padding:3px 8px; border-radius:6px}
 
+  .course-video{
+    margin:0 0 20px; overflow:hidden; border:1px solid var(--line); border-radius:14px;
+    background:rgba(255,255,255,.025); box-shadow:0 18px 48px rgba(0,0,0,.18);
+  }
+  .course-video-frame{aspect-ratio:16/9; background:#050506; overflow:hidden}
+  .course-video-frame iframe{display:block; width:100%; height:100%; border:0}
+  .course-video-copy{padding:16px 18px 17px}
+  .course-video-heading{display:flex; align-items:baseline; justify-content:space-between; gap:12px}
+  .course-video-title{font-family:var(--serif); font-size:18px; font-weight:500; line-height:1.25; color:var(--ink)}
+  .course-video-duration{flex-shrink:0; font-size:11px; color:var(--gold-text); font-variant-numeric:tabular-nums}
+  .course-video-description{margin-top:7px; color:var(--ink-dim); font-size:13px; line-height:1.55}
+
   .lesson-tabs{display:flex; gap:4px; padding:4px; background:var(--glass); border-radius:12px; margin:24px 0 18px; border:1px solid var(--line)}
   .lesson-tab{
     flex:1; padding:9px 14px; border-radius:8px; text-align:center;
@@ -1524,6 +1536,10 @@
   .module-complete-state{padding:14px; border-radius:10px; background:rgba(122,201,139,.1); border:1px solid rgba(122,201,139,.24); color:var(--good); font-size:13px; line-height:1.5}
   @media(max-width:600px){
     .module-detail-title{font-size:34px}
+    .course-video{border-radius:12px; margin-bottom:17px}
+    .course-video-copy{padding:14px 15px 15px}
+    .course-video-heading{align-items:flex-start}
+    .course-video-title{font-size:17px}
     .lesson-reader{padding:18px}
     .lesson-reader h2{font-size:24px}
     .lesson-controls{grid-template-columns:1fr 1fr}
@@ -2171,6 +2187,11 @@
   [data-theme="light"] .lesson-item.is-current{
     background:#f1e7d3;
     border-color:var(--gold-text);
+  }
+  [data-theme="light"] .course-video{
+    background:var(--surface-card);
+    border-color:var(--line);
+    box-shadow:0 14px 34px rgba(58,47,31,.10);
   }
   [data-theme="light"] .lesson-body,
   [data-theme="light"] .lesson-content{color:#29251f}
@@ -3302,7 +3323,8 @@ Reusable template</div>
 
       <div class="module-detail-grid">
         <div>
-          <div class="lesson-availability"><strong>Written lesson</strong><span>Read, take the action, and mark it complete. Video lessons will be added later.</span></div>
+          <div id="moduleIntroVideo"></div>
+          <div class="lesson-availability"><strong>Written lesson</strong><span>Read, take the action, and mark it complete.</span></div>
           <div class="lesson-list" id="lessonSelector"></div>
           <article class="lesson-reader" id="lessonContent"></article>
           <div class="lesson-controls" id="lessonControls"></div>
@@ -6928,6 +6950,30 @@ function getProtectedLessonContent(moduleId, lessonId){
   return getProtectedModuleContent(moduleId)?.lessons?.[lessonId] || null;
 }
 
+function sanitizeYouTubeVideoId(value){
+  const videoId = typeof value === 'string' ? value.trim() : '';
+  return /^[A-Za-z0-9_-]{11}$/.test(videoId) ? videoId : '';
+}
+
+function renderCourseVideo(video, expectedPlacement){
+  if (!video || video.provider !== 'youtube' || video.placement !== expectedPlacement) return '';
+  const videoId = sanitizeYouTubeVideoId(video.videoId);
+  if (!videoId) return '';
+  const fallbackTitle = expectedPlacement === 'module_intro' ? 'Module introduction' : 'Lesson video';
+  const title = typeof video.title === 'string' && video.title.trim() ? video.title.trim() : fallbackTitle;
+  const duration = typeof video.duration === 'string' ? video.duration.trim() : '';
+  const description = typeof video.description === 'string' ? video.description.trim() : '';
+  return `<section class="course-video" aria-label="${escapeHtml(title)}">
+    <div class="course-video-frame">
+      <iframe src="https://www.youtube-nocookie.com/embed/${videoId}" title="${escapeHtml(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="course-video-copy">
+      <div class="course-video-heading"><div class="course-video-title">${escapeHtml(title)}</div>${duration ? `<div class="course-video-duration">${escapeHtml(duration)}</div>` : ''}</div>
+      ${description ? `<div class="course-video-description">${escapeHtml(description)}</div>` : ''}
+    </div>
+  </section>`;
+}
+
 async function loadMemberLessons({retry = false} = {}){
   if (!canAccessMemberLessons()) return null;
   if (MEMBER_LESSON_CONTENT && !retry) return MEMBER_LESSON_CONTENT;
@@ -7018,6 +7064,9 @@ function renderModuleDetail(){
     <span>${module.duration} written path</span>
     <span>${completedLessons} / ${module.lessons.length} complete</span>
     <span>${progress}% complete</span>`;
+  document.getElementById('moduleIntroVideo').innerHTML = hasLessonAccess
+    ? renderCourseVideo(protectedModule?.video,'module_intro')
+    : '';
   document.getElementById('lessonSelector').innerHTML = module.lessons.map((lesson, index) => {
     const complete = lessonState.completedLessonIds.includes(lesson.id);
     const current = lesson.id === currentLesson.id;
@@ -7036,6 +7085,7 @@ function renderModuleDetail(){
     document.getElementById('lessonControls').innerHTML = '';
   } else if (protectedLesson) {
     document.getElementById('lessonContent').innerHTML = `${lessonHeader}
+      ${renderCourseVideo(protectedLesson.video,'lesson')}
       <div class="lesson-body">${protectedLesson.content.map(paragraph => `<p>${paragraph}</p>`).join('')}</div>
       ${protectedLesson.action ? `<div class="lesson-action"><div class="lesson-action-label">Action step</div><p>${protectedLesson.action}</p></div>` : ''}`;
     document.getElementById('lessonControls').innerHTML = `
