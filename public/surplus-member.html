@@ -4925,6 +4925,7 @@ async function logOut(){
   MEMBER_STATE_SAVE_QUEUE = Promise.resolve();
   MEMBER_STATE_SAVE_GENERATION = 0;
   MEMBER_STATE_CONFLICT = false;
+  resetPracticalDrafts();
   document.getElementById('signin').classList.remove('hidden');
   document.getElementById('wizard')?.classList.remove('open');
   document.getElementById('palette')?.classList.remove('open');
@@ -5312,6 +5313,7 @@ function applyMember(member){
   renderAiWorkbench();
   renderServiceOperations();
   renderPropertyReadiness();
+  resetPracticalDrafts();
   renderPracticalTools();
   if ((curriculumNeedsSave || accountabilityNeedsSave) && !IS_PREVIEW_MODE) {
     saveMemberState().catch(() => {
@@ -7126,6 +7128,12 @@ let DEBT_DRAFT = null;
 let JOB_PRICE_DRAFT = null;
 let SINKING_DRAFT = null;
 
+function resetPracticalDrafts(){
+  DEBT_DRAFT = null;
+  JOB_PRICE_DRAFT = null;
+  SINKING_DRAFT = null;
+}
+
 function lessonReadingMinutes(paragraphs){
   const words = (paragraphs || []).join(' ').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
@@ -7146,15 +7154,16 @@ async function saveLessonReflection(field){
   const next = field.value.slice(0, 2000);
   const notes = MEMBER_PROGRESS.reflections && typeof MEMBER_PROGRESS.reflections === 'object' ? MEMBER_PROGRESS.reflections : {};
   if (next === (notes[ACTIVE_LESSON_ID] || '')) return;
+  const lessonId = ACTIVE_LESSON_ID;
   const previousProgress = cloneProgress();
-  MEMBER_PROGRESS = {...MEMBER_PROGRESS, reflections:{...notes, [ACTIVE_LESSON_ID]:next}};
+  MEMBER_PROGRESS = {...MEMBER_PROGRESS, reflections:{...notes, [lessonId]:next}};
   const status = document.getElementById('lessonReflectionStatus');
   if (status) status.textContent = 'Saving note...';
   try {
     await saveMemberState();
     if (status) status.textContent = 'Note saved.';
   } catch (error) {
-    MEMBER_PROGRESS = previousProgress;
+    restoreProgressMapEntry('reflections', lessonId, previousProgress);
     if (status) status.textContent = "Couldn't save the note. It is still in the box.";
   }
 }
@@ -7380,15 +7389,14 @@ async function savePracticalTool(key, draft, buttonId, statusId, label){
   if (!canAccessMemberLessons()) { resubscribe(); return; }
   const previousProgress = cloneProgress();
   const button = document.getElementById(buttonId);
-  const saved = {...draft, updatedAt:new Date().toISOString()};
+  const updatedAt = new Date().toISOString();
+  const saved = cloneProgressValue({...draft, updatedAt});
   MEMBER_PROGRESS = {...MEMBER_PROGRESS, tools:{...(MEMBER_PROGRESS.tools && typeof MEMBER_PROGRESS.tools === 'object' ? MEMBER_PROGRESS.tools : {}), [key]:saved}};
   if (button) button.disabled = true;
   setPracticalStatus(statusId, 'Saving...');
   try {
     await saveMemberState();
-    if (key === 'debtPayoff') DEBT_DRAFT = saved;
-    if (key === 'jobPrice') JOB_PRICE_DRAFT = saved;
-    if (key === 'sinkingFunds') SINKING_DRAFT = saved;
+    draft.updatedAt = updatedAt;
     setPracticalStatus(statusId, 'Saved · just now.', 'success');
     analytics(label);
   } catch (error) {
