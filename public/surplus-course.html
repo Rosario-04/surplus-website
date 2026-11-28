@@ -94,7 +94,7 @@
     box-shadow:0 0 18px rgba(216,187,112,.45);
     pointer-events:none;
   }
-  nav{
+  nav[aria-label="Primary navigation"]{
     position:fixed;
     top:0;
     left:0;
@@ -106,7 +106,7 @@
     backdrop-filter:blur(18px) saturate(1.35);
     transition:padding .24s ease,background .24s ease,border-color .24s ease;
   }
-  body.nav-scrolled nav{padding:12px 28px;background:rgba(10,10,12,.9);border-color:rgba(185,154,85,.28)}
+  body.nav-scrolled nav[aria-label="Primary navigation"]{padding:12px 28px;background:rgba(10,10,12,.9);border-color:rgba(185,154,85,.28)}
   .nav-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:24px}
   .logo{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
   .logo-mark{
@@ -455,6 +455,16 @@
   .scroll-reveal.is-visible{opacity:1;transform:translate3d(0,0,0) scale(1)}
   .wheel-reactive{will-change:transform}
   footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:42px 0;color:var(--ink-faint);font-size:13px}
+  footer nav{
+    position:static;
+    inset:auto;
+    z-index:auto;
+    padding:0;
+    border:0;
+    background:transparent;
+    backdrop-filter:none;
+    box-shadow:none;
+  }
   .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
   @media(max-width:1020px){
     .hero-grid,.course-shell,.recording-card{grid-template-columns:1fr}
@@ -494,8 +504,8 @@
     .nav-links .nav-cta{display:flex;justify-content:center;margin-top:4px}
   }
   @media(max-width:720px){
-    nav{padding:14px 18px}
-    body.nav-scrolled nav{padding:12px 18px}
+    nav[aria-label="Primary navigation"]{padding:14px 18px}
+    body.nav-scrolled nav[aria-label="Primary navigation"]{padding:12px 18px}
     .wrap{padding:0 20px}
     section{padding:78px 0}
     .hero{padding:116px 0 76px}
@@ -525,7 +535,7 @@
   }
   @media(max-width:390px){
     .wrap{padding:0 16px}
-    nav{padding:12px 14px}
+    nav[aria-label="Primary navigation"]{padding:12px 14px}
     .logo-name{font-size:20px}
     .logo-mark{width:34px;height:34px}
     h1{font-size:clamp(37px,11.5vw,46px)}

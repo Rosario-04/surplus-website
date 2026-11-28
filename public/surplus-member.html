@@ -5080,6 +5080,53 @@ function renderHomeNextAction(){
   renderContinueCard(action);
 }
 
+const CURRICULUM_VERSION = 2;
+
+function swappedCurriculumLessonId(id){
+  const match = /^([45])-(.+)$/.exec(String(id || ''));
+  if (!match) return id;
+  return `${match[1] === '4' ? '5' : '4'}-${match[2]}`;
+}
+
+function swappedCurriculumModuleKey(key){
+  const value = String(key);
+  if (value === '4') return '5';
+  if (value === '5') return '4';
+  return value;
+}
+
+function migrateSwappedModuleProgress(progress){
+  if (!progress || typeof progress !== 'object') return false;
+  if (Number(progress.curriculumVersion) >= CURRICULUM_VERSION) return false;
+  const lessonProgress = {};
+  Object.entries(progress.lessonProgress || {}).forEach(([key, entry]) => {
+    const next = entry && typeof entry === 'object' ? {...entry} : entry;
+    if (next && typeof next === 'object') {
+      next.completedLessonIds = Array.isArray(next.completedLessonIds)
+        ? next.completedLessonIds.map(swappedCurriculumLessonId)
+        : [];
+      if (next.currentLessonId) next.currentLessonId = swappedCurriculumLessonId(next.currentLessonId);
+    }
+    lessonProgress[swappedCurriculumModuleKey(key)] = next;
+  });
+  const moduleProgress = {};
+  Object.entries(progress.moduleProgress || {}).forEach(([key, value]) => {
+    moduleProgress[swappedCurriculumModuleKey(key)] = value;
+  });
+  progress.lessonProgress = lessonProgress;
+  progress.moduleProgress = moduleProgress;
+  progress.completedModules = Array.isArray(progress.completedModules)
+    ? progress.completedModules.map((id) => {
+        const number = Number(id);
+        if (number === 4) return 5;
+        if (number === 5) return 4;
+        return id;
+      })
+    : [];
+  progress.curriculumVersion = CURRICULUM_VERSION;
+  return true;
+}
+
 function applyMember(member){
   CURRENT_MEMBER = member;
   MEMBER_PROGRESS_VERSION = Number.isSafeInteger(member.progressVersion) && member.progressVersion >= 0
@@ -5097,6 +5144,7 @@ function applyMember(member){
       ? member.progress.lessonProgress
       : {}
   };
+  const curriculumNeedsSave = migrateSwappedModuleProgress(MEMBER_PROGRESS);
   MEMBER_LAST_ACKNOWLEDGED_PROGRESS = cloneProgress();
   const progressBeforeAccountabilityNormalization = cloneProgress();
   const accountabilityNeedsSave = normalizeAccountability();
@@ -5165,10 +5213,12 @@ function applyMember(member){
   renderAiWorkbench();
   renderServiceOperations();
   renderPropertyReadiness();
-  if (accountabilityNeedsSave && !IS_PREVIEW_MODE) {
+  if ((curriculumNeedsSave || accountabilityNeedsSave) && !IS_PREVIEW_MODE) {
     saveMemberState().catch(() => {
-      restoreAccountabilityProgress(progressBeforeAccountabilityNormalization);
-      showToast('Your goal migration could not be saved. Please refresh and try again.');
+      if (accountabilityNeedsSave) restoreAccountabilityProgress(progressBeforeAccountabilityNormalization);
+      showToast(curriculumNeedsSave
+        ? 'Your course progress could not be updated for the new module order. Please refresh and try again.'
+        : 'Your goal migration could not be saved. Please refresh and try again.');
     });
   }
   if (!MEMBER_ONBOARDING.completed) setTimeout(openWizard, 250);
