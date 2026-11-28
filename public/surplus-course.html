@@ -5,6 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0a0a0c" />
 <title>Inside Surplus - Course Modules by Rosario</title>
+<meta name="description" content="Six Surplus modules, 18 written lessons, and six member tools. Founding Beta is $30/month, invite-only, and capped at 10." />
+<link rel="canonical" href="https://liveinsurplus.com/surplus-course.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Surplus by Rosario" />
+<meta property="og:title" content="What's Inside Surplus" />
+<meta property="og:description" content="Six modules, 18 written lessons, six tools, and two workbooks. Founding Beta is $30/month, invite-only, and capped at 10." />
+<meta property="og:url" content="https://liveinsurplus.com/surplus-course.html" />
+<meta property="og:image" content="https://liveinsurplus.com/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="What's Inside Surplus" />
+<meta name="twitter:description" content="Six modules, 18 written lessons, six tools, and two workbooks. Founding Beta is $30/month, invite-only, and capped at 10." />
+<meta name="twitter:image" content="https://liveinsurplus.com/assets/og-image.png" />
+<meta name="twitter:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -14,7 +34,7 @@
     --bg-soft:#111115;
     --ink:#f4efe2;
     --ink-dim:#aaa397;
-    --ink-faint:#6e685f;
+    --ink-faint:#888278;
     --gold:#b99a55;
     --gold-bright:#d8bb70;
     --gold-deep:#806936;
@@ -74,7 +94,7 @@
     box-shadow:0 0 18px rgba(216,187,112,.45);
     pointer-events:none;
   }
-  nav{
+  nav[aria-label="Primary navigation"]{
     position:fixed;
     top:0;
     left:0;
@@ -86,7 +106,7 @@
     backdrop-filter:blur(18px) saturate(1.35);
     transition:padding .24s ease,background .24s ease,border-color .24s ease;
   }
-  body.nav-scrolled nav{padding:12px 28px;background:rgba(10,10,12,.9);border-color:rgba(185,154,85,.28)}
+  body.nav-scrolled nav[aria-label="Primary navigation"]{padding:12px 28px;background:rgba(10,10,12,.9);border-color:rgba(185,154,85,.28)}
   .nav-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:24px}
   .logo{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
   .logo-mark{
@@ -101,16 +121,18 @@
   .nav-links{display:flex;align-items:center;gap:22px}
   .nav-links a{color:var(--ink-dim);text-decoration:none;font-size:14px;transition:.22s color,.22s background}
   .nav-links a:hover,.nav-links a.is-active{color:var(--gold-bright)}
-  .nav-links a.nav-cta{color:var(--ink)}
+  .nav-links a.nav-cta,.nav-links a.nav-cta:hover{color:#0a0a0c}
   .nav-menu-toggle{
     display:none;
-    width:42px;
+    min-width:72px;
     height:42px;
+    padding:0 12px;
     border-radius:14px;
     border:1px solid var(--line);
     background:rgba(255,255,255,.035);
     color:var(--ink);
     font-family:inherit;
+    font-size:13px;
     font-weight:700;
     cursor:pointer;
   }
@@ -119,7 +141,7 @@
     padding:11px 18px;
     background:var(--gold);
     font-weight:700;
-    color:#fff !important;
+    color:#0a0a0c;
     box-shadow:0 10px 28px rgba(185,154,85,.18);
   }
   section{position:relative;z-index:2;padding:106px 0;scroll-margin-top:86px}
@@ -433,6 +455,16 @@
   .scroll-reveal.is-visible{opacity:1;transform:translate3d(0,0,0) scale(1)}
   .wheel-reactive{will-change:transform}
   footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:42px 0;color:var(--ink-faint);font-size:13px}
+  footer nav{
+    position:static;
+    inset:auto;
+    z-index:auto;
+    padding:0;
+    border:0;
+    background:transparent;
+    backdrop-filter:none;
+    box-shadow:none;
+  }
   .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
   @media(max-width:1020px){
     .hero-grid,.course-shell,.recording-card{grid-template-columns:1fr}
@@ -442,6 +474,8 @@
     .compare-grid{grid-template-columns:1fr}
     .compare{border-right:0;border-bottom:1px solid var(--line)}
     .compare:last-child{border-bottom:0}
+  }
+  @media(max-width:1100px){
     body.nav-open{overflow:hidden}
     .nav-menu-toggle{display:grid;place-items:center}
     .nav-links{
@@ -454,9 +488,8 @@
       padding:14px;
       border:1px solid var(--line);
       border-radius:22px;
-      background:rgba(10,10,12,.94);
+      background:#0a0a0c;
       box-shadow:0 24px 70px rgba(0,0,0,.42);
-      backdrop-filter:blur(20px);
       max-height:calc(100dvh - 96px);
       overflow:auto;
       opacity:0;
@@ -467,11 +500,12 @@
     body.nav-open .nav-links{opacity:1;transform:translateY(0);pointer-events:auto}
     .nav-links a{padding:12px 14px;border-radius:14px}
     .nav-links a:hover{background:rgba(185,154,85,.08)}
+    .nav-links a.nav-cta:hover{color:#0a0a0c;background:var(--gold-bright)}
     .nav-links .nav-cta{display:flex;justify-content:center;margin-top:4px}
   }
   @media(max-width:720px){
-    nav{padding:14px 18px}
-    body.nav-scrolled nav{padding:12px 18px}
+    nav[aria-label="Primary navigation"]{padding:14px 18px}
+    body.nav-scrolled nav[aria-label="Primary navigation"]{padding:12px 18px}
     .wrap{padding:0 20px}
     section{padding:78px 0}
     .hero{padding:116px 0 76px}
@@ -501,7 +535,7 @@
   }
   @media(max-width:390px){
     .wrap{padding:0 16px}
-    nav{padding:12px 14px}
+    nav[aria-label="Primary navigation"]{padding:12px 14px}
     .logo-name{font-size:20px}
     .logo-mark{width:34px;height:34px}
     h1{font-size:clamp(37px,11.5vw,46px)}
@@ -522,12 +556,10 @@
     </a>
     <button class="nav-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="courseNav">Menu</button>
     <div class="nav-links" id="courseNav">
-      <a href="/surplus.html">Home</a>
-      <a href="#modules" data-scroll="#modules">Modules</a>
-      <a href="#first-30" data-scroll="#first-30">First 30 Days</a>
-      <a href="#templates" data-scroll="#templates">Templates</a>
-      <a href="#comparison" data-scroll="#comparison">Why Surplus</a>
-      <a href="/surplus-member.html?limited=1">Member Preview</a>
+      <a href="/surplus.html#fit">For You</a>
+      <a href="#modules" data-scroll="#modules">What's Inside</a>
+      <a href="/surplus.html#pricing">Pricing</a>
+      <a href="/surplus-member.html">Sign in</a>
       <a class="nav-cta" href="/surplus.html#signup">Join Waitlist</a>
     </div>
   </div>
@@ -545,9 +577,9 @@
           <a class="btn" href="/surplus-member.html?limited=1">View member portal</a>
         </div>
         <div class="hero-meta">
-          <div><strong>6</strong>core modules from foundation to wealth basics</div>
-          <div><strong>30</strong>day starting path so members know what to do first</div>
-          <div><strong>12+</strong>templates, prompts, and tools included</div>
+          <div><strong>6</strong>core modules from your future to long-term wealth</div>
+          <div><strong>18</strong>written lessons with assignments</div>
+          <div><strong>6</strong>interactive tools, plus two workbooks</div>
         </div>
       </div>
 
@@ -557,14 +589,14 @@
             <div>
               <div class="daily-date">What you unlock</div>
               <h2>The Surplus value stack.</h2>
-              <p>Modules, Discord, AI prompts, spreadsheets, live calls, accountability, and a founding badge for invited beta members.</p>
+              <p>Written lessons, six tools, two workbooks, Discord, and goals. Lesson videos and live workshops come later.</p>
             </div>
             <div class="daily-ring" aria-label="Founding Beta monthly rate"><span>$30</span></div>
           </div>
           <div class="daily-actions">
             <div class="daily-action">
               <div class="action-icon">M</div>
-              <div><strong>Full module library</strong><span>Budgeting, income growth, AI, business, property, and wealth basics.</span></div>
+              <div><strong>Full module library</strong><span>Money, income, a side business, AI, and long-term wealth.</span></div>
               <div class="action-time">Course</div>
             </div>
             <div class="daily-action">
@@ -585,9 +617,9 @@
           </div>
           <div class="daily-workshop">
             <div>
-              <small>Included every month</small>
-              <strong>Templates, live workshops, and new drops</strong>
-              <span>Spreadsheets, calculators, recordings, Q&amp;A, and updated playbooks. Founding pricing remains $30/month while the original subscription stays active.</span>
+              <small>In the beta now</small>
+              <strong>Tools you can run this week</strong>
+              <span>Money System Planner and Offer &amp; Outreach Tracker workbooks, plus the six in-app tools. Live workshops are later. Founding pricing stays $30/month while the original subscription stays active.</span>
             </div>
             <div class="workshop-dot" aria-hidden="true"></div>
           </div>
@@ -606,12 +638,12 @@
         <div class="rail-title">Course path</div>
         <p class="rail-copy">The page reacts as you scroll so people always feel where they are in the system.</p>
         <div class="rail-list">
-          <a class="rail-link" href="#m1" data-scroll="#m1"><span>1</span><strong>Wake-Up</strong></a>
-          <a class="rail-link" href="#m2" data-scroll="#m2"><span>2</span><strong>Money Control</strong></a>
-          <a class="rail-link" href="#m3" data-scroll="#m3"><span>3</span><strong>Income Ladder</strong></a>
-          <a class="rail-link" href="#m4" data-scroll="#m4"><span>4</span><strong>AI as a Tool</strong></a>
-          <a class="rail-link" href="#m5" data-scroll="#m5"><span>5</span><strong>Business</strong></a>
-          <a class="rail-link" href="#m6" data-scroll="#m6"><span>6</span><strong>Wealth Basics</strong></a>
+          <a class="rail-link" href="#m1" data-scroll="#m1"><span>1</span><strong>Own Your Future</strong></a>
+          <a class="rail-link" href="#m2" data-scroll="#m2"><span>2</span><strong>Take Control of Your Money</strong></a>
+          <a class="rail-link" href="#m3" data-scroll="#m3"><span>3</span><strong>Grow Your Income</strong></a>
+          <a class="rail-link" href="#m4" data-scroll="#m4"><span>4</span><strong>Start Your Side Business</strong></a>
+          <a class="rail-link" href="#m5" data-scroll="#m5"><span>5</span><strong>Work Smarter with AI</strong></a>
+          <a class="rail-link" href="#m6" data-scroll="#m6"><span>6</span><strong>Build Long-Term Wealth</strong></a>
         </div>
       </aside>
 
@@ -619,31 +651,31 @@
         <div class="section-head scroll-reveal">
           <div class="eyebrow">Course Modules</div>
           <h2 class="section-title">What members unlock inside Surplus.</h2>
-          <p class="section-lede">The curriculum starts with your real life, then builds into money control, income, AI, business, and putting surplus to work.</p>
+          <p class="section-lede">The curriculum starts with your real life, then builds into money, income, a side business, AI, and long-term wealth.</p>
         </div>
         <div class="modules-grid">
           <article class="module scroll-reveal wheel-reactive" id="m1" data-module="m1" data-depth="10">
-            <div class="module-head"><div><div class="kicker">Module 01</div><h3>The Wake-Up</h3><p>The mindset shift that starts everything: nobody is coming to save you, so build the system and standard now.</p></div><span class="module-tag">Start here</span></div>
+            <div class="module-head"><div><div class="kicker">Module 01</div><h3>Own Your Future</h3><p>The mindset shift that starts everything: nobody is coming to save you, so build the system and standard now.</p></div><span class="module-tag">Start here</span></div>
             <div class="lesson-grid"><div class="lesson"><strong>Origin story</strong><span>From helper at 11 to business owner at 19.</span></div><div class="lesson"><strong>The click</strong><span>Why waiting for rescue keeps people stuck.</span></div><div class="lesson"><strong>Discipline stack</strong><span>How to work while life is already busy.</span></div></div>
           </article>
           <article class="module scroll-reveal wheel-reactive" id="m2" data-module="m2" data-depth="11">
-            <div class="module-head"><div><div class="kicker">Module 02</div><h3>Money Control</h3><p>Budgeting for people who hate budgeting. Know the number, find the leak, and stop letting money disappear.</p></div><span class="module-tag">Budget system</span></div>
+            <div class="module-head"><div><div class="kicker">Module 02</div><h3>Take Control of Your Money</h3><p>Budgeting for people who hate budgeting. Know the number, find the leak, and stop letting money disappear.</p></div><span class="module-tag">Budget system</span></div>
             <div class="lesson-grid"><div class="lesson"><strong>Zero-based setup</strong><span>Give every dollar a job before it vanishes.</span></div><div class="lesson"><strong>Expense audit</strong><span>Find the first $300-$1,200 in leaks.</span></div><div class="lesson"><strong>Buffers</strong><span>Emergency fund, sinking funds, and calm.</span></div></div>
           </article>
           <article class="module scroll-reveal wheel-reactive" id="m3" data-module="m3" data-depth="12">
-            <div class="module-head"><div><div class="kicker">Module 03</div><h3>Income Ladder</h3><p>Grow from where you are: job, trade, side hustle, service offer, or a skill people will pay for.</p></div><span class="module-tag">Earn more</span></div>
+            <div class="module-head"><div><div class="kicker">Module 03</div><h3>Grow Your Income</h3><p>Grow from where you are: job, trade, side hustle, service offer, or a skill people will pay for.</p></div><span class="module-tag">Earn more</span></div>
             <div class="lesson-grid"><div class="lesson"><strong>First $500</strong><span>A simple first side-income plan.</span></div><div class="lesson"><strong>Offer building</strong><span>Turn a skill into a clear paid outcome.</span></div><div class="lesson"><strong>Pricing</strong><span>Stop guessing what your time is worth.</span></div></div>
           </article>
           <article class="module scroll-reveal wheel-reactive" id="m4" data-module="m4" data-depth="13">
-            <div class="module-head"><div><div class="kicker">Module 04</div><h3>AI as a Tool</h3><p>Practical AI for planning, writing, research, decisions, business operations, and creating more output.</p></div><span class="module-tag">Leverage</span></div>
-            <div class="lesson-grid"><div class="lesson"><strong>Personal AI</strong><span>Plan weeks, compare choices, organize life.</span></div><div class="lesson"><strong>Business AI</strong><span>Quotes, SOPs, customer messages, follow-up.</span></div><div class="lesson"><strong>Content engine</strong><span>Turn one idea into posts, scripts, and clips.</span></div></div>
-          </article>
-          <article class="module scroll-reveal wheel-reactive" id="m5" data-module="m5" data-depth="14">
-            <div class="module-head"><div><div class="kicker">Module 05</div><h3>Business and Trades</h3><p>Lessons from starting young, working a job, learning under pressure, and using standards to create trust.</p></div><span class="module-tag">Operator mode</span></div>
+            <div class="module-head"><div><div class="kicker">Module 04</div><h3>Start Your Side Business</h3><p>Lessons for starting a side business or trade while working a job, learning under pressure, and using standards to create trust.</p></div><span class="module-tag">Operator mode</span></div>
             <div class="lesson-grid"><div class="lesson"><strong>First customers</strong><span>Referral, local trust, and simple outreach.</span></div><div class="lesson"><strong>Service standards</strong><span>Quality, communication, and follow-through.</span></div><div class="lesson"><strong>Keep learning</strong><span>How the 9-to-5 can fund the bigger plan.</span></div></div>
           </article>
+          <article class="module scroll-reveal wheel-reactive" id="m5" data-module="m5" data-depth="14">
+            <div class="module-head"><div><div class="kicker">Module 05</div><h3>Work Smarter with AI</h3><p>Practical AI for planning, writing, research, decisions, business operations, and creating more output.</p></div><span class="module-tag">Leverage</span></div>
+            <div class="lesson-grid"><div class="lesson"><strong>Personal AI</strong><span>Plan weeks, compare choices, organize life.</span></div><div class="lesson"><strong>Business AI</strong><span>Quotes, SOPs, customer messages, follow-up.</span></div><div class="lesson"><strong>Content engine</strong><span>Turn one idea into posts, scripts, and clips.</span></div></div>
+          </article>
           <article class="module scroll-reveal wheel-reactive" id="m6" data-module="m6" data-depth="15">
-            <div class="module-head"><div><div class="kicker">Module 06</div><h3>Property and Wealth Basics</h3><p>First property decisions, renovation thinking, long-term investing basics, and what to do when surplus appears.</p></div><span class="module-tag">Put money to work</span></div>
+            <div class="module-head"><div><div class="kicker">Module 06</div><h3>Build Long-Term Wealth</h3><p>First property decisions, renovation thinking, long-term investing basics, and what to do when surplus appears.</p></div><span class="module-tag">Put money to work</span></div>
             <div class="lesson-grid"><div class="lesson"><strong>Property lens</strong><span>Primary home with investment thinking.</span></div><div class="lesson"><strong>Risk basics</strong><span>Renovation, resale, cash, and patience.</span></div><div class="lesson"><strong>Index funds</strong><span>Simple long-term investing education.</span></div></div>
           </article>
         </div>
@@ -671,16 +703,12 @@
     <div class="wrap">
       <div class="section-head scroll-reveal">
         <div class="eyebrow">Templates</div>
-        <h2 class="section-title">Spreadsheets that make the system visible.</h2>
-        <p class="section-lede">Built for Google Sheets and Excel-compatible. Plug in your numbers, follow the prompts, and let the formulas show the next move.</p>
+        <h2 class="section-title">Two workbooks you can open today.</h2>
+        <p class="section-lede">These are the spreadsheets in the membership. Example rows are marked. Members download them from the matching tool.</p>
       </div>
       <div class="template-grid">
-        <article class="template scroll-reveal"><div class="template-icon">B</div><h3>Monthly Budget</h3><p>Zero-based budget with category alerts and weekly review flow.</p></article>
-        <article class="template scroll-reveal"><div class="template-icon">D</div><h3>Debt Snowball</h3><p>Side-by-side payoff calculators for snowball and avalanche.</p></article>
-        <article class="template scroll-reveal"><div class="template-icon">N</div><h3>Net Worth Tracker</h3><p>Track cash, investments, equity, liabilities, and trajectory.</p></article>
-        <article class="template scroll-reveal"><div class="template-icon">S</div><h3>Sinking Funds</h3><p>Plan irregular expenses before they wreck the month.</p></article>
-        <article class="template scroll-reveal"><div class="template-icon">I</div><h3>Side Income Log</h3><p>Track gigs, hours, rates, profit, and best income plays.</p></article>
-        <article class="template scroll-reveal"><div class="template-icon">+</div><h3>More Tools</h3><p>Savings goals, expense audit, salary calculator, AI prompts, and more.</p></article>
+        <article class="template scroll-reveal"><div class="template-icon">M</div><h3>Money System Planner</h3><p>Money Snapshot, Monthly Plan, and Buffer Target. Formulas show surplus, unassigned dollars, and months to the buffer.</p></article>
+        <article class="template scroll-reveal"><div class="template-icon">O</div><h3>Offer &amp; Outreach Tracker</h3><p>Offer Builder, Outreach Tracker, and Simple Results. Counts replies from the rows you log.</p></article>
       </div>
     </div>
   </section>
@@ -701,21 +729,6 @@
     </div>
   </section>
 
-  <section id="recording">
-    <div class="wrap recording-card scroll-reveal">
-      <div class="script-card">
-        <div class="eyebrow">Recording Plan</div>
-        <h3>Record this intro first.</h3>
-        <p>This video can live on the site and get chopped into TikToks, Reels, and shorts. Keep it raw, direct, and specific.</p>
-      </div>
-      <div class="script-lines">
-        <div>"I went from zero to roughly $200K across income streams by 21, and I am still not pretending I made it."</div>
-        <div>"Most courses are sold by people at the finish line. Surplus is from someone still doing the work in real time."</div>
-        <div>"Nobody is coming to save you. That thought changed my life, and this community is built for people ready to act on it."</div>
-      </div>
-    </div>
-  </section>
-
   <section>
     <div class="wrap cta-panel scroll-reveal">
       <h2>Ready to start the climb?</h2>
@@ -729,17 +742,25 @@
 </main>
 
 <footer>
-  <div class="wrap footer-inner">
-    <div class="logo" aria-label="Surplus by Rosario">
-      <span class="logo-mark" style="width:28px;height:28px;border-radius:8px;font-size:16px">S</span>
-      <span>&copy; 2026 Surplus by Rosario. All rights reserved.</span>
-    </div>
-    <div style="display:flex;gap:18px;flex-wrap:wrap">
-      <a style="color:var(--ink-faint);text-decoration:none" href="/terms.html">Terms</a>
-      <a style="color:var(--ink-faint);text-decoration:none" href="/privacy.html">Privacy</a>
-      <a style="color:var(--ink-faint);text-decoration:none" href="/refund-policy.html">Refunds</a>
-      <a style="color:var(--ink-faint);text-decoration:none" href="/disclaimer.html">Disclaimer</a>
-      <a style="color:var(--ink-faint);text-decoration:none" href="/surplus.html">Homepage</a>
+  <div class="wrap">
+    <nav class="footer-links" aria-label="More on this page" style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:18px">
+      <a style="color:var(--ink-faint);text-decoration:none" href="#first-30" data-scroll="#first-30">First 30 Days</a>
+      <a style="color:var(--ink-faint);text-decoration:none" href="#templates" data-scroll="#templates">Templates</a>
+      <a style="color:var(--ink-faint);text-decoration:none" href="#comparison" data-scroll="#comparison">Why Surplus</a>
+      <a style="color:var(--ink-faint);text-decoration:none" href="/surplus-member.html?limited=1">Portal Preview</a>
+    </nav>
+    <div class="footer-inner">
+      <div class="logo" aria-label="Surplus by Rosario">
+        <span class="logo-mark" style="width:28px;height:28px;border-radius:8px;font-size:16px">S</span>
+        <span>&copy; 2026 Surplus by Rosario. All rights reserved.</span>
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap">
+        <a style="color:var(--ink-faint);text-decoration:none" href="/terms.html">Terms</a>
+        <a style="color:var(--ink-faint);text-decoration:none" href="/privacy.html">Privacy</a>
+        <a style="color:var(--ink-faint);text-decoration:none" href="/refund-policy.html">Refunds</a>
+        <a style="color:var(--ink-faint);text-decoration:none" href="/disclaimer.html">Disclaimer</a>
+        <a style="color:var(--ink-faint);text-decoration:none" href="/surplus.html">Homepage</a>
+      </div>
     </div>
   </div>
 </footer>
@@ -822,6 +843,14 @@
     revealItems.forEach((item) => item.classList.add("is-visible"));
   }
 
+  const menuToggle = document.querySelector(".nav-menu-toggle");
+  const setNavOpen = (isOpen) => {
+    document.body.classList.toggle("nav-open", isOpen);
+    if (!menuToggle) return;
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.textContent = isOpen ? "Close" : "Menu";
+    menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+  };
   const scrollLinks = Array.from(document.querySelectorAll("[data-scroll]"));
   scrollLinks.forEach((item) => {
     item.addEventListener("click", (event) => {
@@ -829,22 +858,22 @@
       const target = selector ? document.querySelector(selector) : null;
       if (!target) return;
       event.preventDefault();
-      document.body.classList.remove("nav-open");
-      document.querySelector(".nav-menu-toggle")?.setAttribute("aria-expanded", "false");
+      setNavOpen(false);
       target.scrollIntoView({ behavior:reducedMotion ? "auto" : "smooth", block:"start" });
     });
   });
 
-  const menuToggle = document.querySelector(".nav-menu-toggle");
   menuToggle?.addEventListener("click", () => {
-    const isOpen = document.body.classList.toggle("nav-open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    setNavOpen(!document.body.classList.contains("nav-open"));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
+      setNavOpen(false);
+      menuToggle?.focus();
+    }
   });
   document.querySelectorAll('a[href]').forEach((link) => {
-    link.addEventListener("click", () => {
-      document.body.classList.remove("nav-open");
-      menuToggle?.setAttribute("aria-expanded", "false");
-    });
+    link.addEventListener("click", () => setNavOpen(false));
   });
 
   const navLinks = Array.from(document.querySelectorAll(".nav-links a[data-scroll]"))

@@ -4,13 +4,33 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
 <title>Surplus — Member Dashboard</title>
+<meta name="description" content="Sign in to the Surplus member dashboard for the six modules, templates, AI prompts, and Discord." />
+<link rel="canonical" href="https://liveinsurplus.com/surplus-member.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Surplus by Rosario" />
+<meta property="og:title" content="Surplus member sign in" />
+<meta property="og:description" content="Sign in to the Surplus member dashboard for the six modules, templates, AI prompts, and Discord." />
+<meta property="og:url" content="https://liveinsurplus.com/surplus-member.html" />
+<meta property="og:image" content="https://liveinsurplus.com/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Surplus member sign in" />
+<meta name="twitter:description" content="Sign in to the Surplus member dashboard for the six modules, templates, AI prompts, and Discord." />
+<meta name="twitter:image" content="https://liveinsurplus.com/assets/og-image.png" />
+<meta name="twitter:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0a0a0c; --bg-2:#101013; --bg-3:#16161a;
-    --ink:#f4efe2; --ink-dim:#9d9890; --ink-faint:#5e5a52;
+    --ink:#f4efe2; --ink-dim:#9d9890; --ink-faint:#888278;
     --gold:#b99a55; --gold-bright:#d4b66a; --gold-deep:#8a7340;
     --gold-text:var(--gold-bright);
     /* Neutral borders by default — gold ONLY when something is active or featured */
@@ -167,10 +187,11 @@
   body.preview-mode .sidebar{width:250px}
   body.preview-mode .main{padding-bottom:112px}
   body.preview-mode .topbar{justify-content:flex-end}
-  body.preview-mode #section-home .page-head .btn-primary{display:none !important}
+  body.preview-mode #section-home .page-head .btn-primary{display:inline-flex}
   body.preview-mode .toast{display:none !important}
+  body.preview-mode .nav-lock{display:none !important}
   body.preview-mode .nav-item:not([data-section="home"]){
-    opacity:.72;
+    opacity:1;
     cursor:pointer;
   }
   body.preview-mode .nav-item:not([data-section="home"]):hover{
@@ -479,10 +500,12 @@
   /* MODULES */
   .filter-row{display:flex; gap:8px; margin-bottom:28px; flex-wrap:wrap}
   .chip{
-    padding:7px 14px; border-radius:100px; cursor:default;
+    padding:7px 14px; border-radius:100px; cursor:pointer;
     background:transparent; border:1px solid var(--line); color:var(--ink-dim);
-    font-size:13px; font-weight:500; transition:all .2s;
+    font:inherit; font-size:13px; font-weight:500; transition:all .2s;
   }
+  button.chip{appearance:none}
+  .filter-empty{color:var(--ink-dim); font-size:14px; line-height:1.5; margin:4px 0 8px}
   .chip.active{background:var(--ink); color:var(--bg); border-color:var(--ink)}
 
   .modules-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:20px}
@@ -1255,7 +1278,7 @@
   .mobile-more-sheet{display:none}
   @media(max-width:700px){
     .mobile-nav{display:flex}
-    .main{padding:24px 16px calc(96px + env(safe-area-inset-bottom))}
+    .main{padding:24px 16px calc(108px + env(safe-area-inset-bottom))}
     .sidebar{display:none}
     .mobile-more-overlay.open{
       display:block; position:fixed; inset:0; z-index:120;
@@ -1771,7 +1794,8 @@
   @media(max-width:700px){
     html{scroll-padding-top:72px}
     body{font-size:14px}
-    body.preview-mode .main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+    body.preview-mode .preview-banner{bottom:calc(84px + env(safe-area-inset-bottom))}
+    body.preview-mode .main{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
 
     .page-head{align-items:stretch; gap:16px; margin-bottom:28px}
     .page-head > div{min-width:0}
@@ -2342,7 +2366,7 @@
     <a class="nav-item" data-section="modules">
       <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg>
       <span>Modules</span>
-      <span class="nav-meta"><span class="nav-badge">2</span><span class="nav-lock" aria-label="Locked">🔒</span></span>
+      <span class="nav-meta"><span class="nav-badge" id="sidebarModulesBadge" hidden></span><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
     <a class="nav-item" data-section="goals">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
@@ -2352,7 +2376,7 @@
     <a class="nav-item" data-section="community">
       <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span>Community</span>
-      <span class="nav-meta"><span class="nav-badge" style="background:#5865f2; color:#fff">Live</span><span class="nav-lock" aria-label="Locked">🔒</span></span>
+      <span class="nav-meta"><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
     <a class="nav-item" data-section="ladder">
       <svg class="ico" viewBox="0 0 24 24"><path d="M7 3v18"/><path d="M17 3v18"/><path d="M7 7h10"/><path d="M7 12h10"/><path d="M7 17h10"/></svg>
@@ -2480,7 +2504,7 @@
       <div class="stats-grid">
         <div class="card stat-card">
           <div class="stat-label">Starting rung</div>
-          <div class="stat-value" id="homeCurrentRung">— / 7</div>
+          <div class="stat-value" id="homeCurrentRung">Not set</div>
           <div class="stat-meta" id="homeCurrentStage">Complete onboarding to set your starting stage</div>
         </div>
         <div class="card stat-card">
@@ -2523,7 +2547,7 @@
             <div class="module-badge" id="continueModuleBadge">Module 1 · Foundation</div>
           </div>
           <div class="continue-body">
-            <h3 class="card-title" id="continueModuleTitle">The Wake-Up</h3>
+            <h3 class="card-title" id="continueModuleTitle">Own Your Future</h3>
             <div class="continue-meta">
               <span id="continueModuleDuration">38 min</span>
               <span id="continueModuleContext">Assignment included</span>
@@ -2564,14 +2588,10 @@
         </div>
       </div>
 
-      <div class="filter-row">
-        <div class="chip active">All modules</div>
-        <div class="chip">In progress</div>
-        <div class="chip">Completed</div>
-        <div class="chip">Cash flow</div>
-        <div class="chip">Income</div>
-        <div class="chip">Debt</div>
-        <div class="chip">Investing</div>
+      <div class="filter-row" role="toolbar" aria-label="Filter modules">
+        <button class="chip active" type="button" data-module-filter="all">All modules</button>
+        <button class="chip" type="button" data-module-filter="progress">In progress</button>
+        <button class="chip" type="button" data-module-filter="complete">Completed</button>
       </div>
 
       <div class="modules-grid" id="modulesGrid"></div>
@@ -2686,6 +2706,7 @@
           <div class="page-eyebrow">Module 2 Member Tool</div>
           <h1 class="page-title">Money System <em>Planner.</em></h1>
           <p class="page-sub">Get your real monthly number, give each dollar a job, and build the buffer that keeps surprises from becoming debt.</p>
+          <p class="page-sub"><a href="/assets/surplus-money-system-planner.xlsx">Download the Money System Planner workbook</a></p>
         </div>
       </div>
 
@@ -2775,6 +2796,7 @@
           <div class="page-eyebrow">Module 3 Member Tool</div>
           <h1 class="page-title">Offer &amp; Outreach <em>Tracker.</em></h1>
           <p class="page-sub">Turn one useful skill into a clear offer, then use real outreach to learn what the market responds to.</p>
+          <p class="page-sub"><a href="/assets/surplus-offer-outreach-tracker.xlsx">Download the Offer &amp; Outreach Tracker workbook</a></p>
         </div>
       </div>
 
@@ -2838,7 +2860,7 @@
       <button class="module-detail-back" type="button" onclick="navigateTo('spreadsheets')">← Back to member tools</button>
       <div class="page-head">
         <div>
-          <div class="page-eyebrow">Module 4 Member Tool</div>
+          <div class="page-eyebrow">Module 5 Member Tool</div>
           <h1 class="page-title">AI <em>Workbench.</em></h1>
           <p class="page-sub">Build reusable prompts and reviewable workflows for work you already understand. AI drafts. You verify the final result.</p>
         </div>
@@ -2919,14 +2941,14 @@ Reusable template</div>
             <div class="ai-library" id="aiWorkflowLibrary"></div>
           </section>
         </div>
-        <div class="ai-workbench-actions"><div class="ai-save-status">Use this workbench to build drafts and systems. You remain responsible for facts, safety, scope, pricing, and final decisions.</div><button class="btn btn-ghost btn-sm" type="button" onclick="openModuleDetail(4)">Return to Module 4</button></div>
+        <div class="ai-workbench-actions"><div class="ai-save-status">Use this workbench to build drafts and systems. You remain responsible for facts, safety, scope, pricing, and final decisions.</div><button class="btn btn-ghost btn-sm" type="button" onclick="openModuleDetail(5)">Return to Module 5</button></div>
       </div>
     </section>
 
     <!-- ===== SERVICE OPERATIONS ===== -->
     <section class="section" id="section-service-operations">
       <button class="module-detail-back" type="button" onclick="navigateTo('spreadsheets')">← Back to member tools</button>
-      <div class="page-head"><div><div class="page-eyebrow">Module 5 Member Tool</div><h1 class="page-title">Service <em>Operations.</em></h1><p class="page-sub">Turn a service offer into a repeatable delivery process: clear scope, consistent quality, and better customer follow-through.</p></div></div>
+      <div class="page-head"><div><div class="page-eyebrow">Module 4 Member Tool</div><h1 class="page-title">Service <em>Operations.</em></h1><p class="page-sub">Turn a service offer into a repeatable delivery process: clear scope, consistent quality, and better customer follow-through.</p></div></div>
       <div class="card service-operations-locked" id="serviceOperationsLocked" hidden><div class="page-eyebrow">Membership required</div><h2>Your service system is saved.</h2><p>An active Surplus membership is required to use and update Service Operations. Resubscribe to return to your work.</p><button class="btn btn-primary" type="button" onclick="resubscribe()">View membership options →</button></div>
       <div id="serviceOperationsWorkspace">
         <div class="service-operations-grid">
@@ -2958,7 +2980,7 @@ Reusable template</div>
           <aside class="card service-operations-card"><h2>Message starters</h2><p>Load concise professional templates as drafts, then make them yours.</p><div class="ai-starter-list"><button class="service-starter" type="button" onclick="loadServiceMessageStarter('scopeConfirmation')"><strong>Scope confirmation</strong><span>Confirm scope, price, timing, and approval for changes.</span></button><button class="service-starter" type="button" onclick="loadServiceMessageStarter('scheduleConfirmation')"><strong>Schedule confirmation</strong><span>Confirm arrival window and any preparation needed.</span></button><button class="service-starter" type="button" onclick="loadServiceMessageStarter('completionFollowUp')"><strong>Completion follow-up</strong><span>Close the loop after the work is complete.</span></button></div></aside>
         </div>
 
-        <div class="service-operations-actions"><div class="service-operations-status" id="serviceOperationsSaveStatus" aria-live="polite">Your service system saves only when you choose Save Service Operations.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" onclick="openModuleDetail(5)">Return to Module 5</button><button class="btn btn-primary" type="button" id="saveServiceOperationsButton" onclick="saveServiceOperations()">Save Service Operations</button></div></div>
+        <div class="service-operations-actions"><div class="service-operations-status" id="serviceOperationsSaveStatus" aria-live="polite">Your service system saves only when you choose Save Service Operations.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" onclick="openModuleDetail(4)">Return to Module 4</button><button class="btn btn-primary" type="button" id="saveServiceOperationsButton" onclick="saveServiceOperations()">Save Service Operations</button></div></div>
       </div>
     </section>
 
@@ -3583,7 +3605,7 @@ Reusable template</div>
         </div>
         <div class="card stat-card">
           <div class="stat-label">Starting rung</div>
-          <div class="stat-value" id="profileCurrentRung">— / 7</div>
+          <div class="stat-value" id="profileCurrentRung">Not set</div>
           <div class="stat-meta" id="profileCurrentStage">Complete onboarding to set your starting stage</div>
         </div>
         <div class="card stat-card">
@@ -3828,7 +3850,7 @@ const MODULES = [
   {
     "n": 1,
     "stage": "Foundation",
-    "title": "The Wake-Up",
+    "title": "Own Your Future",
     "desc": "Your story, standards, schedule, and the “nobody is coming to save you” operating system.",
     "duration": "38 min",
     "lessons": [
@@ -3851,8 +3873,8 @@ const MODULES = [
   },
   {
     "n": 2,
-    "stage": "Money Control",
-    "title": "Control the Number",
+    "stage": "Money",
+    "title": "Take Control of Your Money",
     "desc": "Audit cash flow, install a simple budget, build a buffer, and stop reacting to every expense.",
     "duration": "64 min",
     "lessons": [
@@ -3876,7 +3898,7 @@ const MODULES = [
   {
     "n": 3,
     "stage": "Income",
-    "title": "Build the Income Ladder",
+    "title": "Grow Your Income",
     "desc": "Turn your current job, trade, service, or skill into the next $500 and then the next level.",
     "duration": "72 min",
     "lessons": [
@@ -3899,56 +3921,56 @@ const MODULES = [
   },
   {
     "n": 4,
-    "stage": "Leverage",
-    "title": "AI as a Daily Tool",
-    "desc": "Use AI for planning, research, communication, operations, and producing better work faster.",
-    "duration": "55 min",
-    "lessons": [
-      {
-        "id": "4-1",
-        "title": "AI fundamentals without the hype",
-        "summary": "Treat AI like a practical assistant, not a shortcut to expertise."
-      },
-      {
-        "id": "4-2",
-        "title": "Your personal AI operating system",
-        "summary": "Build reusable prompts that produce a useful first draft every time."
-      },
-      {
-        "id": "4-3",
-        "title": "Business workflows and reusable prompts",
-        "summary": "Turn one repeated task into a reviewable AI-assisted workflow."
-      }
-    ]
-  },
-  {
-    "n": 5,
-    "stage": "Operator",
-    "title": "Business and Trades",
+    "stage": "Side Business",
+    "title": "Start Your Side Business",
     "desc": "Lessons from learning the trades, working a full-time job, earning trust, and building a service company.",
     "duration": "61 min",
     "lessons": [
       {
-        "id": "5-1",
+        "id": "4-1",
         "title": "Starting before you feel ready",
         "summary": "Use small, responsible reps to earn confidence."
       },
       {
-        "id": "5-2",
+        "id": "4-2",
         "title": "Standards, estimates, and customer trust",
         "summary": "Use a simple quality system so customers know what to expect and can trust the result."
       },
       {
-        "id": "5-3",
+        "id": "4-3",
         "title": "From helper to owner-operator",
         "summary": "Shift from doing tasks to building repeatable systems."
       }
     ]
   },
   {
+    "n": 5,
+    "stage": "AI",
+    "title": "Work Smarter with AI",
+    "desc": "Use AI for planning, research, communication, operations, and producing better work faster.",
+    "duration": "55 min",
+    "lessons": [
+      {
+        "id": "5-1",
+        "title": "AI fundamentals without the hype",
+        "summary": "Treat AI like a practical assistant, not a shortcut to expertise."
+      },
+      {
+        "id": "5-2",
+        "title": "Your personal AI operating system",
+        "summary": "Build reusable prompts that produce a useful first draft every time."
+      },
+      {
+        "id": "5-3",
+        "title": "Business workflows and reusable prompts",
+        "summary": "Turn one repeated task into a reviewable AI-assisted workflow."
+      }
+    ]
+  },
+  {
     "n": 6,
     "stage": "Surplus",
-    "title": "Property and Wealth Basics",
+    "title": "Build Long-Term Wealth",
     "desc": "Make better first-property decisions and learn what to do with the gap once income exceeds lifestyle.",
     "duration": "58 min",
     "lessons": [
@@ -3975,8 +3997,8 @@ const SHEETS = [
   { module:1, name:'Foundation Plan', desc:'Set a 12-month target, two operating standards, and protected weekly blocks.', tool:'foundation-plan', action:'Open Foundation Plan', format:'Interactive member tool' },
   { module:2, name:'Money System Planner', desc:'Use your real numbers to see your surplus, assign each dollar, and build your buffer.', tool:'money-planner', action:'Open Money Planner', format:'Interactive member tool' },
   { module:3, name:'Offer & Outreach Tracker', desc:'Build one useful offer, track real outreach, and use the replies to improve your next move.', tool:'offer-tracker', action:'Open Offer Tracker', format:'Interactive member tool' },
-  { module:4, name:'AI Workbench', desc:'Build reusable prompts and human-reviewed workflows for planning, communication, and research.', tool:'ai-workbench', action:'Open AI Workbench', format:'Interactive member tool' },
-  { module:5, name:'Service Operations', desc:'Build the scope, quality checks, closeout process, and messages that make delivery repeatable.', tool:'service-operations', action:'Open Service Operations', format:'Interactive member tool' },
+  { module:4, name:'Service Operations', desc:'Build the scope, quality checks, closeout process, and messages that make delivery repeatable.', tool:'service-operations', action:'Open Service Operations', format:'Interactive member tool' },
+  { module:5, name:'AI Workbench', desc:'Build reusable prompts and human-reviewed workflows for planning, communication, and research.', tool:'ai-workbench', action:'Open AI Workbench', format:'Interactive member tool' },
   { module:6, name:'Property Readiness', desc:'Plan your readiness, carrying costs, buy box, reserves, and capital order before pursuing property.', tool:'property-readiness', action:'Open Property Readiness', format:'Interactive member tool' },
 ];
 
@@ -3984,8 +4006,8 @@ const MODULE_TOOLS = {
   1: { title:'Open Foundation Plan', copy:'Interactive Module 1 operating-plan tool', icon:'1', section:'foundation-plan' },
   2: { title:'Open Money System Planner', copy:'Interactive Module 2 money tool', icon:'2', section:'money-planner' },
   3: { title:'Open Offer & Outreach Tracker', copy:'Interactive Module 3 offer and outreach tool', icon:'3', section:'offer-tracker' },
-  4: { title:'Open AI Workbench', copy:'Interactive Module 4 prompt and workflow tool', icon:'4', section:'ai-workbench' },
-  5: { title:'Open Service Operations', copy:'Interactive Module 5 delivery-system tool', icon:'5', section:'service-operations' },
+  4: { title:'Open Service Operations', copy:'Interactive Module 4 delivery-system tool', icon:'4', section:'service-operations' },
+  5: { title:'Open AI Workbench', copy:'Interactive Module 5 prompt and workflow tool', icon:'5', section:'ai-workbench' },
   6: { title:'Open Property Readiness', copy:'Interactive Module 6 property-planning tool', icon:'6', section:'property-readiness' },
 };
 
@@ -3993,8 +4015,8 @@ const MODULE_TOOL_STATE_KEYS = {
   1:'foundationPlan',
   2:'moneyPlanner',
   3:'offerOutreach',
-  4:'aiWorkbench',
-  5:'serviceOperations',
+  4:'serviceOperations',
+  5:'aiWorkbench',
   6:'propertyReadiness'
 };
 
@@ -4002,8 +4024,8 @@ const MODULE_TOOL_RECOMMENDATIONS = {
   1:'Turn your target and standards into a weekly operating plan.',
   2:'Turn your money audit into a working monthly plan.',
   3:'Put your offer into the market and track your outreach.',
-  4:'Turn this module into reusable prompts and workflows.',
-  5:'Turn your service into a repeatable delivery process.',
+  4:'Turn your service into a repeatable delivery process.',
+  5:'Turn this module into reusable prompts and workflows.',
   6:'Put your property assumptions into one working plan.'
 };
 
@@ -4027,8 +4049,8 @@ const WINS = [
   { name:'Money control', initial:'1', amount:'Baseline', label:'Know exactly what comes in, what leaves, and what remains.', time:'Module 2' },
   { name:'First buffer', initial:'2', amount:'$1,000', label:'Break the cycle of putting every surprise on a card.', time:'Ladder rung 2' },
   { name:'Income move', initial:'3', amount:'+$500/mo', label:'Prove you can create income outside your current paycheck.', time:'Module 3' },
-  { name:'Better systems', initial:'4', amount:'3 workflows', label:'Use AI to reduce repeated work and improve output.', time:'Module 4' },
-  { name:'First offer', initial:'5', amount:'10 asks', label:'Put a real service or skill in front of potential customers.', time:'Module 5' },
+  { name:'First offer', initial:'4', amount:'10 asks', label:'Put a real service or skill in front of potential customers.', time:'Module 4' },
+  { name:'Better systems', initial:'5', amount:'3 workflows', label:'Use AI to reduce repeated work and improve output.', time:'Module 5' },
   { name:'Capital plan', initial:'6', amount:'Written', label:'Know the order your future surplus will follow.', time:'Module 6' },
 ];
 
@@ -5061,6 +5083,53 @@ function renderHomeNextAction(){
   renderContinueCard(action);
 }
 
+const CURRICULUM_VERSION = 2;
+
+function swappedCurriculumLessonId(id){
+  const match = /^([45])-(.+)$/.exec(String(id || ''));
+  if (!match) return id;
+  return `${match[1] === '4' ? '5' : '4'}-${match[2]}`;
+}
+
+function swappedCurriculumModuleKey(key){
+  const value = String(key);
+  if (value === '4') return '5';
+  if (value === '5') return '4';
+  return value;
+}
+
+function migrateSwappedModuleProgress(progress){
+  if (!progress || typeof progress !== 'object') return false;
+  if (Number(progress.curriculumVersion) >= CURRICULUM_VERSION) return false;
+  const lessonProgress = {};
+  Object.entries(progress.lessonProgress || {}).forEach(([key, entry]) => {
+    const next = entry && typeof entry === 'object' ? {...entry} : entry;
+    if (next && typeof next === 'object') {
+      next.completedLessonIds = Array.isArray(next.completedLessonIds)
+        ? next.completedLessonIds.map(swappedCurriculumLessonId)
+        : [];
+      if (next.currentLessonId) next.currentLessonId = swappedCurriculumLessonId(next.currentLessonId);
+    }
+    lessonProgress[swappedCurriculumModuleKey(key)] = next;
+  });
+  const moduleProgress = {};
+  Object.entries(progress.moduleProgress || {}).forEach(([key, value]) => {
+    moduleProgress[swappedCurriculumModuleKey(key)] = value;
+  });
+  progress.lessonProgress = lessonProgress;
+  progress.moduleProgress = moduleProgress;
+  progress.completedModules = Array.isArray(progress.completedModules)
+    ? progress.completedModules.map((id) => {
+        const number = Number(id);
+        if (number === 4) return 5;
+        if (number === 5) return 4;
+        return id;
+      })
+    : [];
+  progress.curriculumVersion = CURRICULUM_VERSION;
+  return true;
+}
+
 function applyMember(member){
   CURRENT_MEMBER = member;
   MEMBER_PROGRESS_VERSION = Number.isSafeInteger(member.progressVersion) && member.progressVersion >= 0
@@ -5078,6 +5147,7 @@ function applyMember(member){
       ? member.progress.lessonProgress
       : {}
   };
+  const curriculumNeedsSave = migrateSwappedModuleProgress(MEMBER_PROGRESS);
   MEMBER_LAST_ACKNOWLEDGED_PROGRESS = cloneProgress();
   const progressBeforeAccountabilityNormalization = cloneProgress();
   const accountabilityNeedsSave = normalizeAccountability();
@@ -5112,8 +5182,8 @@ function applyMember(member){
     : 'Start with onboarding so Surplus can place you on the right path.';
   document.getElementById('homeModuleCount').textContent = `${completedCount} / ${MODULES.length}`;
   document.getElementById('profileModuleCount').textContent = `${completedCount} / ${MODULES.length}`;
-  document.getElementById('homeCurrentRung').textContent = currentRung ? `${currentRung} / 7` : '— / 7';
-  document.getElementById('profileCurrentRung').textContent = currentRung ? `${currentRung} / 7` : '— / 7';
+  document.getElementById('homeCurrentRung').textContent = currentRung ? `${currentRung} / 7` : 'Not set';
+  document.getElementById('profileCurrentRung').textContent = currentRung ? `${currentRung} / 7` : 'Not set';
   document.getElementById('homeCurrentStage').textContent = MEMBER_ONBOARDING.completed ? `${stageName} · ${primaryGoal}` : 'Complete onboarding to set your starting stage';
   document.getElementById('profileCurrentStage').textContent = stageName;
   document.getElementById('profileHandle').textContent = member.foundingMember ? 'Founding Surplus member' : 'Surplus member';
@@ -5146,10 +5216,12 @@ function applyMember(member){
   renderAiWorkbench();
   renderServiceOperations();
   renderPropertyReadiness();
-  if (accountabilityNeedsSave && !IS_PREVIEW_MODE) {
+  if ((curriculumNeedsSave || accountabilityNeedsSave) && !IS_PREVIEW_MODE) {
     saveMemberState().catch(() => {
-      restoreAccountabilityProgress(progressBeforeAccountabilityNormalization);
-      showToast('Your goal migration could not be saved. Please refresh and try again.');
+      if (accountabilityNeedsSave) restoreAccountabilityProgress(progressBeforeAccountabilityNormalization);
+      showToast(curriculumNeedsSave
+        ? 'Your course progress could not be updated for the new module order. Please refresh and try again.'
+        : 'Your goal migration could not be saved. Please refresh and try again.');
     });
   }
   if (!MEMBER_ONBOARDING.completed) setTimeout(openWizard, 250);
@@ -5383,13 +5455,43 @@ function setState(state){
 }
 
 function resubscribe(){
+  if (IS_PREVIEW_MODE) {
+    showToast('Members only. Join the waitlist to save your work and open the full lessons.');
+    return;
+  }
   window.location.href = '/surplus.html#pricing';
 }
 
 // ---------- RENDER MODULES ----------
+let moduleFilter = 'all';
+
+function moduleMatchesFilter(module){
+  const progress = getModuleProgressPercent(module);
+  if (moduleFilter === 'progress') return progress > 0 && progress < 100;
+  if (moduleFilter === 'complete') return progress === 100;
+  return true;
+}
+
+function updateSidebarModulesBadge(){
+  const badge = document.getElementById('sidebarModulesBadge');
+  if (!badge) return;
+  const inProgress = MODULES.filter(module => {
+    const progress = getModuleProgressPercent(module);
+    return progress > 0 && progress < 100;
+  }).length;
+  badge.hidden = inProgress === 0;
+  badge.textContent = inProgress ? String(inProgress) : '';
+}
+
 function renderModules(){
   const grid = document.getElementById('modulesGrid');
-  grid.innerHTML = MODULES.map(m => {
+  const visible = MODULES.filter(moduleMatchesFilter);
+  updateSidebarModulesBadge();
+  if (!visible.length) {
+    grid.innerHTML = '<p class="filter-empty">No modules in this view yet.</p>';
+    return;
+  }
+  grid.innerHTML = visible.map(m => {
     const progress = getModuleProgressPercent(m);
     const lessonState = getModuleLessonState(m);
     const completedLessons = lessonState.completedLessonIds.length;
@@ -5564,7 +5666,7 @@ function renderFoundationPlan(){
   const workspace = document.getElementById('foundationPlanWorkspace');
   const locked = document.getElementById('foundationPlanLocked');
   if (!workspace || !locked) return;
-  const allowed = canUseFoundationPlan();
+  const allowed = canUseFoundationPlan() || IS_PREVIEW_MODE;
   workspace.hidden = !allowed;
   locked.hidden = allowed;
   if (!allowed) return;
@@ -5584,7 +5686,6 @@ function renderFoundationPlan(){
 }
 
 function openFoundationPlan(){
-  if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; }
   renderFoundationPlan();
   analytics('foundation_plan_opened');
   navigateTo('foundation-plan');
@@ -5765,7 +5866,7 @@ function renderMoneyPlanner(){
   const workspace = document.getElementById('moneyPlannerWorkspace');
   const locked = document.getElementById('moneyPlannerLocked');
   if (!workspace || !locked) return;
-  const allowed = canUseMoneyPlanner();
+  const allowed = canUseMoneyPlanner() || IS_PREVIEW_MODE;
   workspace.hidden = !allowed;
   locked.hidden = allowed;
   if (!allowed) return;
@@ -5775,14 +5876,13 @@ function renderMoneyPlanner(){
   document.querySelectorAll('[data-money-plan]').forEach(input => { input.value = plannerInputValue(data.monthlyPlan[input.dataset.moneyPlan]); });
   document.querySelectorAll('[data-money-buffer]').forEach(input => { input.value = plannerInputValue(data.buffer[input.dataset.moneyBuffer]); });
   setMoneyPlannerSaveStatus(
-    data.updatedAt ? `Saved · ${new Date(data.updatedAt).toLocaleString()}.` : 'Your entries save only when you choose Save Money Plan.',
-    data.updatedAt ? 'success' : ''
+    IS_PREVIEW_MODE ? 'Example numbers. Saving is for members.' : (data.updatedAt ? `Saved · ${new Date(data.updatedAt).toLocaleString()}.` : 'Your entries save only when you choose Save Money Plan.'),
+    data.updatedAt && !IS_PREVIEW_MODE ? 'success' : ''
   );
   updateMoneyPlannerCalculations();
 }
 
 function openMoneyPlanner(){
-  if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; }
   renderMoneyPlanner();
   analytics('money_planner_opened');
   navigateTo('money-planner');
@@ -5954,7 +6054,7 @@ function renderOfferTracker(){
   const workspace = document.getElementById('offerTrackerWorkspace');
   const locked = document.getElementById('offerTrackerLocked');
   if (!workspace || !locked) return;
-  const allowed = canUseOfferTracker();
+  const allowed = canUseOfferTracker() || IS_PREVIEW_MODE;
   workspace.hidden = !allowed;
   locked.hidden = allowed;
   if (!allowed) return;
@@ -5970,7 +6070,6 @@ function renderOfferTracker(){
 }
 
 function openOfferTracker(){
-  if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; }
   renderOfferTracker();
   analytics('offer_tracker_opened');
   navigateTo('offer-tracker');
@@ -6152,7 +6251,7 @@ function renderAiWorkbench(){
   const workspace = document.getElementById('aiWorkbenchWorkspace');
   const locked = document.getElementById('aiWorkbenchLocked');
   if (!workspace || !locked) return;
-  const allowed = canUseAiWorkbench();
+  const allowed = canUseAiWorkbench() || IS_PREVIEW_MODE;
   workspace.hidden = !allowed;
   locked.hidden = allowed;
   if (!allowed) return;
@@ -6164,7 +6263,6 @@ function renderAiWorkbench(){
   setAiWorkbenchStatus('workflow','Workflows save only when you choose Save Workflow.');
 }
 function openAiWorkbench(){
-  if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; }
   renderAiWorkbench(); analytics('ai_workbench_opened'); navigateTo('ai-workbench');
 }
 function newAiPrompt(){ AI_PROMPT_DRAFT = createAiPrompt(); renderAiPromptForm(); setAiWorkbenchStatus('prompt','New prompt draft.'); }
@@ -6268,14 +6366,14 @@ function renderServiceChecklist(kind){
 }
 function renderServiceOperations(){
   const workspace = document.getElementById('serviceOperationsWorkspace'); const locked = document.getElementById('serviceOperationsLocked'); if (!workspace || !locked) return;
-  const allowed = canUseServiceOperations(); workspace.hidden = !allowed; locked.hidden = allowed; if (!allowed) return;
+  const allowed = canUseServiceOperations() || IS_PREVIEW_MODE; workspace.hidden = !allowed; locked.hidden = allowed; if (!allowed) return;
   SERVICE_OPERATIONS_DRAFT = getServiceOperationsData();
   document.querySelectorAll('[data-service-offer-field]').forEach(input => { input.value = SERVICE_OPERATIONS_DRAFT.offer[input.dataset.serviceOfferField] || ''; });
   document.querySelectorAll('[data-service-message-field]').forEach(input => { input.value = SERVICE_OPERATIONS_DRAFT.messages[input.dataset.serviceMessageField] || ''; });
   renderServiceScopeLists(); renderServiceChecklist('quality'); renderServiceChecklist('closeout');
   setServiceOperationsStatus(SERVICE_OPERATIONS_DRAFT.updatedAt ? 'Saved · ' + new Date(SERVICE_OPERATIONS_DRAFT.updatedAt).toLocaleString() + '.' : 'Your service system saves only when you choose Save Service Operations.',SERVICE_OPERATIONS_DRAFT.updatedAt ? 'success' : '');
 }
-function openServiceOperations(){ if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; } renderServiceOperations(); analytics('service_operations_opened'); navigateTo('service-operations'); }
+function openServiceOperations(){ renderServiceOperations(); analytics('service_operations_opened'); navigateTo('service-operations'); }
 function addServiceScopeItem(key){
   if (!canUseServiceOperations()) { resubscribe(); return; } const config = SERVICE_SCOPE_LISTS[key]; const list = SERVICE_OPERATIONS_DRAFT.scopeChecklist[key];
   if (list.length >= config.limit) { showToast('This list supports up to ' + config.limit + ' items.'); return; } list.push(''); renderServiceScopeLists(); setServiceOperationsStatus('Unsaved changes');
@@ -6376,7 +6474,7 @@ function renderPropertyCapitalOrder(){
 }
 function renderPropertyReadiness(){
   const workspace = document.getElementById('propertyReadinessWorkspace'); const locked = document.getElementById('propertyReadinessLocked'); if (!workspace || !locked) return;
-  const allowed = canUsePropertyReadiness(); workspace.hidden = !allowed; locked.hidden = allowed; if (!allowed) return;
+  const allowed = canUsePropertyReadiness() || IS_PREVIEW_MODE; workspace.hidden = !allowed; locked.hidden = allowed; if (!allowed) return;
   PROPERTY_READINESS_DRAFT = getPropertyReadinessData();
   document.querySelectorAll('[data-property-readiness-field]').forEach(input => { input.value = ['monthlyIncome','monthlySurplus','emergencyReserve','consumerDebt','repairReserve'].includes(input.dataset.propertyReadinessField) ? propertyInputValue(PROPERTY_READINESS_DRAFT.readiness[input.dataset.propertyReadinessField]) : PROPERTY_READINESS_DRAFT.readiness[input.dataset.propertyReadinessField] || ''; });
   document.querySelectorAll('[data-property-carrying-field]').forEach(input => { input.value = propertyInputValue(PROPERTY_READINESS_DRAFT.carryingCost[input.dataset.propertyCarryingField]); });
@@ -6385,7 +6483,7 @@ function renderPropertyReadiness(){
   renderPropertyCalculations(); renderPropertyCapitalOrder();
   setPropertyReadinessStatus(PROPERTY_READINESS_DRAFT.updatedAt ? 'Saved · ' + new Date(PROPERTY_READINESS_DRAFT.updatedAt).toLocaleString() + '.' : 'Your property plan saves only when you choose Save Property Plan.',PROPERTY_READINESS_DRAFT.updatedAt ? 'success' : '');
 }
-function openPropertyReadiness(){ if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; } renderPropertyReadiness(); analytics('property_readiness_opened'); navigateTo('property-readiness'); }
+function openPropertyReadiness(){ renderPropertyReadiness(); analytics('property_readiness_opened'); navigateTo('property-readiness'); }
 function updatePropertyReadinessControl(input){
   if (!PROPERTY_READINESS_DRAFT) return;
   if (input.dataset.propertyReadinessField) { const key = input.dataset.propertyReadinessField; PROPERTY_READINESS_DRAFT.readiness[key] = ['creditReady','financingNotes'].includes(key) ? propertyText(input.value,key === 'financingNotes' ? 2000 : 100) : propertyOptionalNumber(input.value,key === 'monthlySurplus'); }
@@ -7079,7 +7177,11 @@ function renderModuleDetail(){
     <div class="lesson-reader-kicker">Lesson ${currentIndex + 1} of ${module.lessons.length}</div>
     <h2>${currentLesson.title}</h2>
     <p class="lesson-summary">${currentLesson.summary}</p>`;
-  if (!hasLessonAccess) {
+  if (IS_PREVIEW_MODE) {
+    document.getElementById('lessonContent').innerHTML = `${lessonHeader}
+      <div class="lesson-action"><div class="lesson-action-label">Members only</div><p>This tour shows the lesson title and summary. The written lesson and assignment open with an active membership.</p><a class="btn btn-primary btn-sm" href="/surplus.html#signup" style="margin-top:12px;display:inline-flex">Join the waitlist</a></div>`;
+    document.getElementById('lessonControls').innerHTML = '';
+  } else if (!hasLessonAccess) {
     document.getElementById('lessonContent').innerHTML = `${lessonHeader}
       <div class="lesson-action"><div class="lesson-action-label">Membership required</div><p>Your saved progress is still here. Reactivate your membership to continue this lesson.</p><button class="btn btn-primary btn-sm" type="button" style="margin-top:12px" onclick="resubscribe()">View membership options →</button></div>`;
     document.getElementById('lessonControls').innerHTML = '';
@@ -7217,7 +7319,52 @@ async function completeActiveLesson(){
 }
 
 // ---------- INIT ----------
+if (IS_PREVIEW_MODE) {
+  MEMBER_PROGRESS = {
+    ...MEMBER_PROGRESS,
+    curriculumVersion: 2,
+    lessonProgress: {
+      '2': { completedLessonIds: ['2-1'], currentLessonId: '2-2', updatedAt: '2026-04-12T15:00:00.000Z' }
+    },
+    tools: {
+      moneyPlanner: {
+        snapshot: { takeHomeIncome: 4200, housing: 1600, utilities: 180, transportation: 320, insurance: 140, groceries: 450, otherEssentials: 120, debtMinimums: 280, discretionarySpending: 350, otherOutflow: 80 },
+        monthlyPlan: { billsEssentials: 2810, debtPayoff: 200, emergencySavings: 400, investing: 100, skillBusinessReinvestment: 150, discretionary: 340, other: 200 },
+        buffer: { targetAmount: 1000, currentAmount: 250, monthlyContribution: 150 }
+      },
+      foundationPlan: {
+        target: {
+          twelveMonthVision: 'Example: bills are planned and there is a $1,000 buffer.',
+          incomeTarget: 'Example: $500 a month from one offer.',
+          debtCashTarget: 'Example: one card paid down by $1,000.',
+          skillBusinessTarget: 'Example: ten real outreach attempts.',
+          personalOperatingTarget: 'Example: two protected weeknight blocks.',
+          successDefinition: 'Example: I know the monthly number and I sent the offer.'
+        },
+        standards: [
+          { id: 'standard-1', name: 'Friday money check', whyItMatters: 'Example standard.', minimumWeeklyBehavior: '15 minutes with the real numbers.' },
+          { id: 'standard-2', name: 'One outreach block', whyItMatters: 'Example standard.', minimumWeeklyBehavior: 'Five messages or follow-ups.' }
+        ],
+        weeklyBlocks: [
+          { id: 'block-1', label: 'Money check', day: 'Friday', startTime: '18:00', durationMinutes: '15' },
+          { id: 'block-2', label: 'Outreach', day: 'Tuesday', startTime: '19:00', durationMinutes: '45' }
+        ],
+        stopDoing: 'Example: guessing the month from memory.',
+        startDate: '2026-04-07'
+      }
+    }
+  };
+}
 renderModules();
+document.querySelectorAll('[data-module-filter]').forEach((button) => {
+  button.addEventListener('click', () => {
+    moduleFilter = button.dataset.moduleFilter || 'all';
+    document.querySelectorAll('[data-module-filter]').forEach((chip) => {
+      chip.classList.toggle('active', chip === button);
+    });
+    renderModules();
+  });
+});
 renderSheets();
 renderLadder();
 renderCalendar();
@@ -7243,21 +7390,27 @@ if (IS_PREVIEW_MODE) {
   document.body.classList.add('preview-mode');
   document.getElementById('signin')?.classList.add('hidden');
   document.getElementById('wizard')?.classList.remove('open');
-  document.getElementById('statusText').textContent = 'Limited access';
-  document.getElementById('settingsName').textContent = 'Jordan Morales';
-  document.querySelectorAll('.section:not(#section-home)').forEach((section) => {
-    section.classList.add('preview-locked-section');
-    section.insertAdjacentHTML('afterbegin', `
-      <div class="preview-section-gate">
-        <strong>Included with membership</strong>
-        <span>This preview shows the structure. Join Surplus to use the lessons, member tools, community, and saved progress.</span>
-        <a class="btn btn-primary btn-sm" href="/surplus.html#pricing">View membership →</a>
-      </div>`);
-  });
+  document.getElementById('statusText').textContent = 'Sample tour';
+  document.getElementById('settingsName').textContent = 'Sample tour';
+  document.getElementById('userName').textContent = 'Sample tour';
+  document.getElementById('greetingName').textContent = 'builder.';
+  const profileName = document.getElementById('profileName');
+  if (profileName) profileName.textContent = 'Sample tour';
+  const previewBanner = document.getElementById('previewBanner');
+  if (previewBanner) {
+    previewBanner.innerHTML = '<strong>Sample tour</strong><span>Example data, not your account. Full lessons and saving are members only.</span><a href="/surplus.html#signup">Join the waitlist</a>';
+  }
+  renderModules();
+  renderFoundationPlan();
+  renderMoneyPlanner();
+  renderOfferTracker();
+  renderAiWorkbench();
+  renderServiceOperations();
+  renderPropertyReadiness();
   const homeCta = document.querySelector('#section-home .page-head .btn-primary');
   if (homeCta) {
-    homeCta.textContent = 'Return to website';
-    homeCta.onclick = () => { window.location.href = '/surplus.html'; };
+    homeCta.textContent = 'See the modules';
+    homeCta.onclick = () => navigateTo('modules');
   }
   const profileButtons = document.querySelectorAll('.profile-cta button, #section-settings button');
   profileButtons.forEach((button) => {
