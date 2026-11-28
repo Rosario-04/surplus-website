@@ -60,7 +60,10 @@ const PROTECTED_MEMBER_TOOLS = new Map([
   ["offerOutreach", "Offer & Outreach Tracker"],
   ["aiWorkbench", "AI Workbench"],
   ["serviceOperations", "Service Operations"],
-  ["propertyReadiness", "Property Readiness"]
+  ["propertyReadiness", "Property Readiness"],
+  ["debtPayoff", "Debt Payoff Planner"],
+  ["jobPrice", "Job Price Calculator"],
+  ["sinkingFunds", "Sinking Funds"]
 ]);
 
 const types = {
@@ -1778,7 +1781,77 @@ async function handleVerifyLogin(req, res) {
   }
 }
 
+function devMemberFixtureAllowed(req) {
+  if (process.env.DEV_MEMBER_FIXTURE !== "1") return false;
+  if (process.env.NODE_ENV === "production") return false;
+  if (process.env.SUPABASE_URL) return false;
+  const host = String(req.headers.host || "").split(":")[0];
+  return host === "127.0.0.1" || host === "localhost";
+}
+
+const devMemberFixture = {
+  name: "Alex Rivera",
+  email: "alex@localhost.test",
+  subscription_status: "active",
+  founding_member: true,
+  current_period_end: null,
+  onboarding: {
+    completed: true,
+    stage: "Stability",
+    goal: "Build a one-month buffer and price side work.",
+    paths: ["budget", "income"]
+  },
+  progress: {
+    completedModules: ["1"],
+    moduleProgress: {},
+    lessonProgress: {
+      "1": {
+        completedLessonIds: ["1-1", "1-2", "1-3"],
+        currentLessonId: "1-3",
+        updatedAt: "2026-11-01T00:00:00.000Z"
+      },
+      "2": {
+        completedLessonIds: ["2-1"],
+        currentLessonId: "2-2",
+        updatedAt: "2026-11-20T00:00:00.000Z"
+      }
+    },
+    tools: {},
+    accountability: {}
+  },
+  progress_version: 1,
+  referral_code: "LOCALDEV",
+  referral_count: 0,
+  referral_credits: 0,
+  discord_user_id: null,
+  discord_username: null,
+  discord_connected_at: null,
+  discord_role_synced_at: null
+};
+
+function devMemberSessionPayload() {
+  return {
+    authenticated: true,
+    member: {
+      name: devMemberFixture.name,
+      email: devMemberFixture.email,
+      subscriptionStatus: devMemberFixture.subscription_status,
+      foundingMember: devMemberFixture.founding_member,
+      currentPeriodEnd: devMemberFixture.current_period_end,
+      onboarding: devMemberFixture.onboarding,
+      progress: devMemberFixture.progress,
+      progressVersion: Number(devMemberFixture.progress_version || 0),
+      referralCode: devMemberFixture.referral_code,
+      referralCount: 0,
+      referralCredits: 0,
+      isAdmin: false,
+      discord: { connected: false, username: null, connectedAt: null, roleSynced: false }
+    }
+  };
+}
+
 async function handleMemberSession(req, res) {
+  if (devMemberFixtureAllowed(req)) return sendJson(res, 200, devMemberSessionPayload());
   let member = await getAuthenticatedMember(req);
   if (!member) return sendJson(res, 401, { authenticated: false });
   member = await ensureReferralCode(member);
@@ -2289,6 +2362,46 @@ async function handleDiscordDisconnect(req, res) {
 }
 
 async function handleMemberState(req, res) {
+  if (devMemberFixtureAllowed(req)) {
+    if (req.method === "GET") {
+      return sendJson(res, 200, {
+        onboarding: devMemberFixture.onboarding,
+        progress: devMemberFixture.progress,
+        progressVersion: Number(devMemberFixture.progress_version || 0),
+        referralCode: devMemberFixture.referral_code,
+        referralCount: 0,
+        referralCredits: 0
+      });
+    }
+    if (req.method !== "PATCH") return sendJson(res, 405, { error: "Method not allowed" });
+    let body;
+    try {
+      body = await readJsonBody(req, memberStateBodyLimitBytes);
+    } catch (error) {
+      if (error.statusCode === 413) {
+        return sendJson(res, 413, { error: "Your Surplus workspace is too large to save. Please contact support." });
+      }
+      return sendJson(res, 400, { error: error.message });
+    }
+    if (body.progress && typeof body.progress === "object" && !Array.isArray(body.progress)) {
+      if (!Number.isSafeInteger(body.expectedProgressVersion) || body.expectedProgressVersion < 0) {
+        return sendJson(res, 400, { error: "A valid progress version is required." });
+      }
+      if (body.expectedProgressVersion !== Number(devMemberFixture.progress_version || 0)) {
+        return sendJson(res, 409, { error: "Your Surplus account was updated in another tab or session. Reload to get the latest saved version before making another save." });
+      }
+      devMemberFixture.progress = body.progress;
+      devMemberFixture.progress_version += 1;
+    }
+    if (body.onboarding && typeof body.onboarding === "object" && !Array.isArray(body.onboarding)) {
+      devMemberFixture.onboarding = body.onboarding;
+    }
+    return sendJson(res, 200, {
+      onboarding: devMemberFixture.onboarding,
+      progress: devMemberFixture.progress,
+      progressVersion: Number(devMemberFixture.progress_version || 0)
+    });
+  }
   let member = await getAuthenticatedMember(req);
   if (!member) return sendJson(res, 401, { error: "Sign in to update your dashboard." });
   member = await ensureReferralCode(member);
@@ -2359,6 +2472,7 @@ async function handleMemberLessons(req, res) {
   if (req.method !== "GET") {
     return sendPrivateJson(res, 405, { error: "Method not allowed" });
   }
+  if (devMemberFixtureAllowed(req)) return sendPrivateJson(res, 200, MEMBER_LESSONS);
   try {
     const member = await getAuthenticatedMember(req);
     if (!member) {

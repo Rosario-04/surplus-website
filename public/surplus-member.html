@@ -39,7 +39,7 @@
     --glass:rgba(255,255,255,.025); --glass-strong:rgba(255,255,255,.05);
     --surface-card:rgba(255,255,255,.025); --surface-input:var(--bg-2);
     --surface-hover:rgba(255,255,255,.04); --surface-shell:var(--bg-2);
-    --placeholder:#77726a;
+    --placeholder:#9a948a;
     --good:#7ec486; --warn:#e0a553; --bad:#d97070;
     --serif:'Fraunces',serif; --sans:'Inter Tight',-apple-system,sans-serif;
     --ease:cubic-bezier(.2,.8,.2,1);
@@ -1542,14 +1542,31 @@
     border:1px solid var(--line); border-radius:50%; color:var(--gold-text); font-size:12px; font-weight:600;
   }
   .lesson-item-copy{min-width:0; flex:1}
+  .lesson-item-title,.lesson-item-summary{display:block}
   .lesson-item-title{font-size:14px; font-weight:500; color:var(--ink); margin-bottom:2px}
   .lesson-item-summary{font-size:12px; color:var(--ink-dim); line-height:1.45}
   .lesson-reader{padding:22px; border:1px solid var(--line); border-radius:14px; background:var(--glass)}
   .lesson-reader-kicker{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:500; margin-bottom:8px}
   .lesson-reader h2{font-family:var(--serif); font-weight:500; font-size:28px; line-height:1.15; letter-spacing:-.015em; margin-bottom:8px}
   .lesson-summary{color:var(--ink-dim); font-size:14px; line-height:1.6; margin-bottom:20px}
-  .lesson-body{color:var(--ink-dim); font-size:14px; line-height:1.75}
-  .lesson-body p{margin-bottom:14px}
+  .lesson-body{color:#e7e1d4; font-size:17px; line-height:1.75}
+  .lesson-body p{margin-bottom:16px}
+  .lesson-reflection{margin-top:18px}
+  .lesson-reflection label{display:block; margin-bottom:8px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-text)}
+  .lesson-reflection textarea{width:100%; min-height:96px; resize:vertical; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--bg-2); color:var(--ink); font:inherit; line-height:1.5}
+  .lesson-reflection-status{margin-top:8px; font-size:12px; color:var(--ink-dim)}
+  .coming-soon-btn{display:none !important}
+  .practical-stack{display:grid; gap:14px}
+  .practical-row{display:grid; grid-template-columns:minmax(140px,1.4fr) repeat(3,minmax(90px,1fr)) auto; gap:10px; align-items:end}
+  .practical-results{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .practical-result{padding:16px; border:1px solid var(--line); border-radius:14px; background:var(--surface-card)}
+  .practical-result.is-selected{border-color:var(--line-gold)}
+  .practical-result h3{margin:0 0 8px; font-size:16px}
+  .practical-result p{margin:0; color:var(--ink-dim); font-size:14px; line-height:1.5}
+  .tool-disclaimer{margin:0 0 16px; color:var(--ink-dim); font-size:13px; line-height:1.5}
+  @media (max-width:800px){
+    .practical-row,.practical-results{grid-template-columns:1fr}
+  }
   .lesson-action{margin-top:20px; padding:16px; border-left:2px solid var(--gold); background:rgba(185,154,85,.07); border-radius:0 10px 10px 0}
   .lesson-action-label{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-text); font-weight:500; margin-bottom:5px}
   .lesson-action p{color:var(--ink); font-size:13px; line-height:1.55; margin:0}
@@ -2218,9 +2235,9 @@
     box-shadow:0 14px 34px rgba(58,47,31,.10);
   }
   [data-theme="light"] .lesson-body,
-  [data-theme="light"] .lesson-content{color:#29251f}
+  [data-theme="light"] .lesson-content{color:#29251f;}
   [data-theme="light"] .lesson-summary,
-  [data-theme="light"] .lesson-item-summary{color:var(--ink-dim)}
+  [data-theme="light"] .lesson-item-summary{color:var(--ink-dim);}
   [data-theme="light"] .lesson-action{
     background:#eee2cb;
     border:1px solid var(--line-gold);
@@ -2462,7 +2479,7 @@
         <svg class="ico" id="themeIconLight" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
       </button>
       <div class="notif-wrap">
-        <button class="topbar-icon-btn" type="button" disabled title="Notifications coming soon" aria-label="Notifications coming soon">
+        <button class="topbar-icon-btn coming-soon-btn" type="button" disabled title="Notifications coming soon" aria-label="Notifications coming soon">
           <svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         </button>
       </div>
@@ -3111,7 +3128,7 @@ Reusable template</div>
             <div>
               <div class="expired-eyebrow">Community access paused</div>
               <h2 class="expired-title">The <em>room</em> kept building.</h2>
-              <p class="expired-body">Resubscribe to rejoin the live community — your path role is preserved, your wins stay, and the conversations have only sharpened. Members are still pushing forward. Come back and build with them.</p>
+              <p class="expired-body">Resubscribe to reconnect Discord. Your saved progress stays on your account. The server itself is only as active as the members who show up.</p>
               <button class="btn btn-primary" onclick="resubscribe()">View membership options →</button>
             </div>
           </div>
@@ -3331,6 +3348,63 @@ Reusable template</div>
       </div>
     </section>
 
+    <!-- ===== DEBT PAYOFF ===== -->
+    <section class="section" id="section-debt-payoff">
+      <button class="module-detail-back" type="button" onclick="navigateTo('spreadsheets')">← Back to member tools</button>
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Module 2 Member Tool</div>
+          <h1 class="page-title">Debt payoff <em>planner.</em></h1>
+          <p class="page-sub">Put your real balances next to each other and see snowball versus avalanche. Educational calculator. This is not credit, tax, or financial advice, and it leaves out fees a lender may charge.</p>
+        </div>
+      </div>
+      <div class="card" id="debtPayoffLocked" hidden>
+        <div class="page-eyebrow">Membership required</div>
+        <h2>Your debt plan is saved.</h2>
+        <p>An active Surplus membership is required to update the Debt Payoff Planner.</p>
+        <button class="btn btn-primary" type="button" onclick="resubscribe()">View membership options →</button>
+      </div>
+      <div id="debtPayoffWorkspace"></div>
+    </section>
+
+    <!-- ===== JOB PRICE ===== -->
+    <section class="section" id="section-job-price">
+      <button class="module-detail-back" type="button" onclick="navigateTo('spreadsheets')">← Back to member tools</button>
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Module 3 Member Tool</div>
+          <h1 class="page-title">Job price <em>calculator.</em></h1>
+          <p class="page-sub">Price a side job from the hourly rate you want, the hours it takes, materials, and overhead. A pricing worksheet, not a bid and not tax advice.</p>
+        </div>
+      </div>
+      <div class="card" id="jobPriceLocked" hidden>
+        <div class="page-eyebrow">Membership required</div>
+        <h2>Your job prices are saved.</h2>
+        <p>An active Surplus membership is required to update the Job Price Calculator.</p>
+        <button class="btn btn-primary" type="button" onclick="resubscribe()">View membership options →</button>
+      </div>
+      <div id="jobPriceWorkspace"></div>
+    </section>
+
+    <!-- ===== SINKING FUNDS ===== -->
+    <section class="section" id="section-sinking-funds">
+      <button class="module-detail-back" type="button" onclick="navigateTo('spreadsheets')">← Back to member tools</button>
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Module 2 Member Tool</div>
+          <h1 class="page-title">Sinking <em>funds.</em></h1>
+          <p class="page-sub">Turn irregular bills into a monthly set-aside: truck repair, tools, insurance, holidays. A planning worksheet, not a savings product and not financial advice.</p>
+        </div>
+      </div>
+      <div class="card" id="sinkingFundsLocked" hidden>
+        <div class="page-eyebrow">Membership required</div>
+        <h2>Your sinking funds are saved.</h2>
+        <p>An active Surplus membership is required to update Sinking Funds.</p>
+        <button class="btn btn-primary" type="button" onclick="resubscribe()">View membership options →</button>
+      </div>
+      <div id="sinkingFundsWorkspace"></div>
+    </section>
+
     <!-- ===== MODULE DETAIL ===== -->
     <section class="section" id="section-module-detail">
       <button class="module-detail-back" onclick="navigateTo('modules')">
@@ -3364,6 +3438,7 @@ Reusable template</div>
                 <span class="side-action-icon" id="moduleToolIcon">X</span>
                 <div><div id="moduleToolTitle">Member tools</div><div id="moduleToolCopy" style="font-size:11px; color:var(--ink-dim)">Each module includes one interactive member tool.</div></div>
               </a>
+              <div id="moduleExtraTools"></div>
             </div>
           </div>
           <div class="side-card">
@@ -3840,6 +3915,7 @@ Reusable template</div>
   <button class="toast-action" id="toastAction" type="button" onclick="runToastAction()" hidden>Reload latest</button>
 </div>
 
+<script src="/member-tools.js"></script>
 <script>
 /* ==========================================================
    Surplus Member Dashboard — frontend prototype
@@ -4000,6 +4076,9 @@ const SHEETS = [
   { module:4, name:'Service Operations', desc:'Build the scope, quality checks, closeout process, and messages that make delivery repeatable.', tool:'service-operations', action:'Open Service Operations', format:'Interactive member tool' },
   { module:5, name:'AI Workbench', desc:'Build reusable prompts and human-reviewed workflows for planning, communication, and research.', tool:'ai-workbench', action:'Open AI Workbench', format:'Interactive member tool' },
   { module:6, name:'Property Readiness', desc:'Plan your readiness, carrying costs, buy box, reserves, and capital order before pursuing property.', tool:'property-readiness', action:'Open Property Readiness', format:'Interactive member tool' },
+  { module:2, name:'Debt Payoff Planner', desc:'Compare snowball and avalanche on your balances, minimums, and extra payment.', tool:'debt-payoff', action:'Open Debt Planner', format:'Educational calculator' },
+  { module:2, name:'Sinking Funds', desc:'Set a monthly amount aside for irregular bills before they land on a card.', tool:'sinking-funds', action:'Open Sinking Funds', format:'Educational calculator' },
+  { module:3, name:'Job Price Calculator', desc:'Price a side job from the hourly rate you want, hours, materials, and overhead.', tool:'job-price', action:'Open Job Calculator', format:'Pricing worksheet' },
 ];
 
 const MODULE_TOOLS = {
@@ -4009,6 +4088,19 @@ const MODULE_TOOLS = {
   4: { title:'Open Service Operations', copy:'Interactive Module 4 delivery-system tool', icon:'4', section:'service-operations' },
   5: { title:'Open AI Workbench', copy:'Interactive Module 5 prompt and workflow tool', icon:'5', section:'ai-workbench' },
   6: { title:'Open Property Readiness', copy:'Interactive Module 6 property-planning tool', icon:'6', section:'property-readiness' },
+};
+
+const EXTRA_MODULE_TOOLS = {
+  2: [
+    { section:'debt-payoff', icon:'D', title:'Debt payoff planner', copy:'Snowball vs avalanche on your balances.' },
+    { section:'sinking-funds', icon:'S', title:'Sinking funds', copy:'Monthly set-asides for irregular bills.' }
+  ],
+  3: [
+    { section:'job-price', icon:'$', title:'Job price calculator', copy:'Price a side job from the hourly rate you want.' }
+  ],
+  4: [
+    { section:'job-price', icon:'$', title:'Job price calculator', copy:'Price the work before you send the number.' }
+  ]
 };
 
 const MODULE_TOOL_STATE_KEYS = {
@@ -4079,10 +4171,10 @@ const ONBOARD = [
 ];
 
 const RESOURCES = [
-  { tag:'Script', name:'Salary negotiation script', desc:'Word-for-word phrasing for the four moments that decide a negotiation.', icon:'$', meta:['4 pages','Updated Apr 2026'] },
-  { tag:'Script', name:'Cancel a subscription call', desc:'Get the retention discount or full refund — works 70% of the time.', icon:'X', meta:['2 pages','Phone script'] },
-  { tag:'Script', name:'Lender rate-reduction call', desc:'Lower your credit card APR by 5-15% in one 10-minute call.', icon:'%', meta:['3 pages','Phone script'] },
-  { tag:'Template', name:'Freelance proposal template', desc:'The exact structure that closes 60%+ of inbound leads.', icon:'P', meta:['Google Doc','Customizable'] },
+  { tag:'Script', name:'Salary negotiation script', desc:'Phrasing for the four moments that decide a negotiation.', icon:'$', meta:['4 pages','Phone or in person'] },
+  { tag:'Script', name:'Cancel a subscription call', desc:'A short script for asking for the retention offer or a refund.', icon:'X', meta:['2 pages','Phone script'] },
+  { tag:'Script', name:'Lender rate-reduction call', desc:'A script for asking a card issuer to lower your APR. The answer is still theirs.', icon:'%', meta:['3 pages','Phone script'] },
+  { tag:'Template', name:'Freelance proposal template', desc:'A simple structure for scope, price, and the next step.', icon:'P', meta:['Template','Customizable'] },
   { tag:'Template', name:'Cold outreach email pack', desc:'12 templates for cold outreach across business, real estate, and AI.', icon:'@', meta:['12 emails','Tested'] },
   { tag:'Calculator', name:'BRRRR cash-on-cash', desc:'A planned property calculator for future release.', icon:'B', meta:['Coming soon','Planned calculator'] },
   { tag:'Calculator', name:'Rental property analyzer', desc:'A planned property calculator for future release.', icon:'R', meta:['Coming soon','Planned calculator'] },
@@ -4094,9 +4186,9 @@ const RESOURCES = [
 ];
 
 const REPLAYS = [
-  { date:'COMING', name:'Monthly money reset', duration:'Live', meta:'Recording and worksheet will appear here' },
-  { date:'COMING', name:'Build your first useful offer', duration:'Live', meta:'Workshop replay and action guide' },
-  { date:'COMING', name:'AI workflows for real work', duration:'Live', meta:'Live build and reusable prompts' },
+  { date:'Not scheduled', name:'Monthly money reset', duration:'Workshop', meta:'A replay will appear here after a session is recorded' },
+  { date:'Not scheduled', name:'Build your first useful offer', duration:'Workshop', meta:'A replay will appear here after a session is recorded' },
+  { date:'Not scheduled', name:'AI workflows for real work', duration:'Workshop', meta:'A replay will appear here after a session is recorded' },
 ];
 
 const NOTIFS = [
@@ -4113,7 +4205,7 @@ const PALETTE_ITEMS = [
   { type:'Module', label:'Build the $1,000 buffer',   section:'modules' },
   { type:'Module', label:'Install the monthly system',section:'module-detail' },
   { type:'Module', label:'Zero-based budget setup',   section:'modules' },
-  { type:'Module', label:'Snowball vs avalanche',     section:'modules' },
+  { type:'Module', label:'Snowball vs avalanche',     section:'debt-payoff' },
   { type:'Module', label:'Your first $500 in side income', section:'modules' },
   { type:'Module', label:'Salary negotiation playbook',section:'modules' },
   { type:'Tool',   label:'Foundation Plan',            section:'foundation-plan' },
@@ -4122,6 +4214,9 @@ const PALETTE_ITEMS = [
   { type:'Tool',   label:'AI Workbench',                section:'ai-workbench' },
   { type:'Tool',   label:'Service Operations',          section:'service-operations' },
   { type:'Tool',   label:'Property Readiness',          section:'property-readiness' },
+  { type:'Tool',   label:'Debt Payoff Planner',         section:'debt-payoff' },
+  { type:'Tool',   label:'Sinking Funds',               section:'sinking-funds' },
+  { type:'Tool',   label:'Job Price Calculator',        section:'job-price' },
   { type:'Page',   label:'The Ladder',                section:'ladder' },
   { type:'Page',   label:'Community / Discord',       section:'community' },
   { type:'Page',   label:'Goals & Streak',            section:'goals' },
@@ -4842,7 +4937,8 @@ function getModule(moduleId){
 }
 
 function isModuleComplete(module){
-  return MEMBER_PROGRESS.completedModules.includes(module.n)
+  const completed = Array.isArray(MEMBER_PROGRESS.completedModules) ? MEMBER_PROGRESS.completedModules : [];
+  return completed.some(id => Number(id) === Number(module.n))
     || Number(MEMBER_PROGRESS.moduleProgress?.[module.n] || 0) === 100;
 }
 
@@ -5216,6 +5312,7 @@ function applyMember(member){
   renderAiWorkbench();
   renderServiceOperations();
   renderPropertyReadiness();
+  renderPracticalTools();
   if ((curriculumNeedsSave || accountabilityNeedsSave) && !IS_PREVIEW_MODE) {
     saveMemberState().catch(() => {
       if (accountabilityNeedsSave) restoreAccountabilityProgress(progressBeforeAccountabilityNormalization);
@@ -5382,6 +5479,7 @@ function navigateTo(id){
   updateMobileNavigation(id);
   document.querySelectorAll('.section').forEach(el => el.classList.toggle('active', el.id === `section-${id}`));
   if (id === 'home') renderHomeNextAction();
+  if (id === 'debt-payoff' || id === 'job-price' || id === 'sinking-funds') renderPracticalTools();
   window.scrollTo({top:0, behavior:'smooth'});
   analytics('dashboard_section_viewed',{section:id});
   closePalette();
@@ -5539,7 +5637,7 @@ function renderSheets(){
         <div class="sheet-name">${s.name}</div>
         <p class="sheet-desc">${s.desc}</p>
         <div class="sheet-foot">
-          ${['foundation-plan','money-planner','offer-tracker','ai-workbench','service-operations','property-readiness'].includes(s.tool)
+          ${s.tool
             ? `<button class="btn btn-primary btn-sm" style="flex:1; justify-content:center" type="button" onclick="openMemberTool('${s.tool}')">${s.action} →</button>`
             : available
             ? `<a class="btn btn-primary btn-sm" style="flex:1; justify-content:center" href="${s.asset}" target="_blank" rel="noopener">${s.action} →</a>`
@@ -5698,6 +5796,9 @@ function openMemberTool(section){
   if (section === 'ai-workbench') return openAiWorkbench();
   if (section === 'service-operations') return openServiceOperations();
   if (section === 'property-readiness') return openPropertyReadiness();
+  if (section === 'debt-payoff') return openDebtPayoff();
+  if (section === 'job-price') return openJobPrice();
+  if (section === 'sinking-funds') return openSinkingFunds();
 }
 
 function updateFoundationPlanFromControl(control){
@@ -6160,9 +6261,11 @@ const AI_PROMPT_CATEGORIES = ['Planning','Communication','Research','Operations'
 const AI_PROMPT_LIMIT = 20;
 const AI_WORKFLOW_LIMIT = 10;
 const AI_PROMPT_STARTERS = [
-  {name:'Weekly Planning',category:'Planning',role:'Practical operations assistant',context:'I work a full-time job and build income outside it during focused evening and weekend blocks.',goal:'Turn my commitments into a realistic weekly plan.',constraints:'Protect two focused income blocks. Do not schedule more than one major task per evening. Flag conflicts.',input:'Paste shifts, appointments, priorities, and available work blocks.',outputFormat:'Monday-Sunday table, top three priorities, and a short risk list.'},
-  {name:'Customer Communication',category:'Communication',role:'Professional customer-service writer',context:'I need to follow up after a service visit.',goal:'Write a clear, respectful follow-up message.',constraints:'No pressure. No promises beyond approved scope. Keep it under 120 words.',input:'Paste job notes, completed work, and the needed next step.',outputFormat:'Subject line, concise message, and one simple next step.'},
-  {name:'Research Decision Support',category:'Research',role:'Research assistant',context:'I am comparing options before making a practical decision.',goal:'Identify the useful tradeoffs and questions I need to verify.',constraints:'Separate facts from assumptions. Do not make the final decision for me.',input:'Paste the options, budget, and any sources or notes.',outputFormat:'Comparison table, missing information, and three verification questions.'}
+  {name:'Weekly Planning',lesson:'Module 5 · Work Smarter with AI',category:'Planning',role:'Practical operations assistant',context:'I work a full-time job and build income outside it during focused evening and weekend blocks.',goal:'Turn my commitments into a realistic weekly plan.',constraints:'Protect two focused income blocks. Do not schedule more than one major task per evening. Flag conflicts.',input:'Paste shifts, appointments, priorities, and available work blocks.',outputFormat:'Monday-Sunday table, top three priorities, and a short risk list.'},
+  {name:'Customer Communication',lesson:'Module 4 · Start Your Side Business',category:'Communication',role:'Professional customer-service writer',context:'I need to follow up after a service visit.',goal:'Write a clear, respectful follow-up message.',constraints:'No pressure. No promises beyond approved scope. Keep it under 120 words.',input:'Paste job notes, completed work, and the needed next step.',outputFormat:'Subject line, concise message, and one simple next step.'},
+  {name:'Research Decision Support',lesson:'Module 5 · Work Smarter with AI',category:'Research',role:'Research assistant',context:'I am comparing options before making a practical decision.',goal:'Identify the useful tradeoffs and questions I need to verify.',constraints:'Separate facts from assumptions. Do not make the final decision for me.',input:'Paste the options, budget, and any sources or notes.',outputFormat:'Comparison table, missing information, and three verification questions.'},
+  {name:'Explain my debt plan',lesson:'Module 2 · Take Control of Your Money',category:'Personal',role:'Plain-language money coach',context:'I already entered my debts in the Debt Payoff Planner and I want the two orders explained in everyday language.',goal:'Explain smallest-balance-first and highest-interest-first using only the numbers I paste.',constraints:'Do not tell me which debts to open, close, or ignore. Do not promise a credit-score result. Label the answer as education, not advice.',input:'Paste each debt name, balance, APR, minimum, and the extra monthly amount.',outputFormat:'A short comparison, the payoff order for each method, and three questions to verify with the lender.'},
+  {name:'Write the job price message',lesson:'Module 3 · Grow Your Income',category:'Communication',role:'Straight-talking trades estimator',context:'I priced a side job in the Job Price Calculator and need a message the customer can understand.',goal:'Turn my quote, included work, and exclusions into a clear message.',constraints:'Do not invent a price. Use the quote I paste. No guarantees about profit or taxes.',input:'Paste the quote, what is included, what is excluded, and the timeline.',outputFormat:'One message under 120 words.'}
 ];
 const AI_WORKFLOW_STARTERS = [
   {name:'Estimate and Scope',rawInput:'Customer notes, photos, measurements, and known constraints.',aiTask:'Organize the notes into a draft scope and a list of clarification questions.',humanReview:'Verify scope, materials, price, schedule, licensing, safety, and any exclusions.',finalOutput:'Approved scope message or estimate draft.',reusePlan:'Save the input checklist, prompt, and scope-message format together.'},
@@ -6231,7 +6334,7 @@ function renderAiWorkflowForm(){
 function renderAiStarters(){
   const promptList = document.getElementById('aiPromptStarters');
   const workflowList = document.getElementById('aiWorkflowStarters');
-  if (promptList) promptList.innerHTML = '<div class="ai-preview-label">Start with an example</div>' + AI_PROMPT_STARTERS.map((item,index) => '<button class="ai-starter" type="button" data-ai-prompt-starter="' + index + '"><span class="ai-starter-name">' + escapeHtml(item.name) + '</span><span class="ai-starter-copy">Load as a draft</span></button>').join('');
+  if (promptList) promptList.innerHTML = '<div class="ai-preview-label">Lesson prompts</div>' + AI_PROMPT_STARTERS.map((item,index) => '<button class="ai-starter" type="button" data-ai-prompt-starter="' + index + '"><span class="ai-starter-name">' + escapeHtml(item.name) + '</span><span class="ai-starter-copy">' + escapeHtml(item.lesson || 'Load as a draft') + '</span></button>').join('');
   if (workflowList) workflowList.innerHTML = '<div class="ai-preview-label">Start with an example</div>' + AI_WORKFLOW_STARTERS.map((item,index) => '<button class="ai-starter" type="button" data-ai-workflow-starter="' + index + '"><span class="ai-starter-name">' + escapeHtml(item.name) + '</span><span class="ai-starter-copy">Load as a draft</span></button>').join('');
 }
 function aiLibraryCard(item, type){
@@ -6620,7 +6723,12 @@ function trackDiscordJoin(){
 // ---------- RENDER CALENDAR ----------
 function renderCalendar(){
   const list = document.getElementById('calendarList');
-  list.innerHTML = EVENTS.map(e => `
+  const scheduled = EVENTS.filter(event => event.day !== 'SOON');
+  if (!scheduled.length) {
+    list.innerHTML = `<div class="card" style="padding:22px"><p style="margin:0; color:var(--ink-dim); line-height:1.55">No workshop is on the calendar yet. When a date is real, it will show here with a day and a way to add it. Until then, use the lessons and tools.</p></div>`;
+    return;
+  }
+  list.innerHTML = scheduled.map(e => `
     <div class="cal-item">
       <div class="cal-date">
         <div class="cal-day">${e.day}</div>
@@ -6857,7 +6965,8 @@ function selectStage(i, el){
 function renderResources(){
   const grid = document.getElementById('resourcesGrid');
   if (!grid) return;
-  grid.innerHTML = RESOURCES.map(r => `
+  const published = RESOURCES.filter(resource => !resource.meta.some(item => /coming soon/i.test(item)));
+  grid.innerHTML = published.map(r => `
     <div class="resource-card">
       <div class="resource-icon">${r.icon}</div>
       <span class="resource-tag">${r.tag}</span>
@@ -6874,7 +6983,7 @@ function renderReplays(){
   grid.innerHTML = REPLAYS.map(r => `
     <div class="card replay-card">
       <div class="replay-thumb">
-        <div class="replay-play" style="width:auto; height:auto; padding:8px 12px; border-radius:8px; font-size:11px; letter-spacing:.08em; text-transform:uppercase">Coming soon</div>
+        <div class="replay-play" style="width:auto; height:auto; padding:8px 12px; border-radius:8px; font-size:11px; letter-spacing:.08em; text-transform:uppercase">Not scheduled</div>
         <div class="replay-duration">${r.duration}</div>
       </div>
       <div class="replay-body">
@@ -7010,6 +7119,356 @@ function copyReferLink(){
   analytics('referral_link_copied');
   showToast('Link copied. Now go share it.');
 }
+
+// ---------- PRACTICAL TOOLS ----------
+const SINKING_FUND_NAMES = ['Truck repair', 'Tools', 'Annual insurance', 'Holidays'];
+let DEBT_DRAFT = null;
+let JOB_PRICE_DRAFT = null;
+let SINKING_DRAFT = null;
+
+function lessonReadingMinutes(paragraphs){
+  const words = (paragraphs || []).join(' ').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+function lessonReflectionMarkup(lessonId){
+  const notes = MEMBER_PROGRESS.reflections && typeof MEMBER_PROGRESS.reflections === 'object' ? MEMBER_PROGRESS.reflections : {};
+  const value = typeof notes[lessonId] === 'string' ? notes[lessonId] : '';
+  return `<div class="lesson-reflection">
+    <label for="lessonReflection">Private note</label>
+    <textarea id="lessonReflection" maxlength="2000" placeholder="What will you do with this lesson? Only you see this.">${escapeHtml(value)}</textarea>
+    <div class="lesson-reflection-status" id="lessonReflectionStatus">Saved to your account when you leave the note.</div>
+  </div>`;
+}
+
+async function saveLessonReflection(field){
+  if (!canAccessMemberLessons() || !ACTIVE_LESSON_ID) return;
+  const next = field.value.slice(0, 2000);
+  const notes = MEMBER_PROGRESS.reflections && typeof MEMBER_PROGRESS.reflections === 'object' ? MEMBER_PROGRESS.reflections : {};
+  if (next === (notes[ACTIVE_LESSON_ID] || '')) return;
+  const previousProgress = cloneProgress();
+  MEMBER_PROGRESS = {...MEMBER_PROGRESS, reflections:{...notes, [ACTIVE_LESSON_ID]:next}};
+  const status = document.getElementById('lessonReflectionStatus');
+  if (status) status.textContent = 'Saving note...';
+  try {
+    await saveMemberState();
+    if (status) status.textContent = 'Note saved.';
+  } catch (error) {
+    MEMBER_PROGRESS = previousProgress;
+    if (status) status.textContent = "Couldn't save the note. It is still in the box.";
+  }
+}
+
+function renderModuleExtraTools(module){
+  const node = document.getElementById('moduleExtraTools');
+  if (!node) return;
+  const tools = EXTRA_MODULE_TOOLS[module.n] || [];
+  node.innerHTML = tools.map(tool => `
+    <a class="side-action" href="#section-${tool.section}" data-extra-tool="${tool.section}">
+      <span class="side-action-icon">${escapeHtml(tool.icon)}</span>
+      <div><div>${escapeHtml(tool.title)}</div><div style="font-size:11px; color:var(--ink-dim)">${escapeHtml(tool.copy)}</div></div>
+    </a>`).join('');
+}
+
+function practicalToolsApi(){
+  return window.SurplusMemberTools || null;
+}
+
+function practicalAllowed(){
+  return canAccessMemberLessons() || IS_PREVIEW_MODE;
+}
+
+function formatToolMoney(value){
+  return moneyValue(value).toLocaleString('en-US', {style:'currency', currency:'USD'});
+}
+
+function toolField(label, attributes, value){
+  return `<div class="tool-field"><label>${label}</label><input ${attributes} value="${escapeHtml(value)}"></div>`;
+}
+
+function setPracticalStatus(id, message, state){
+  const node = document.getElementById(id);
+  if (!node) return;
+  node.className = 'ai-save-status' + (state ? ' ' + state : '');
+  node.textContent = message;
+}
+
+function defaultDebtDraft(){
+  return {strategy:'snowball', extraMonthly:'', debts:[{name:'', balance:'', apr:'', minimum:''}], updatedAt:null};
+}
+function defaultJobDraft(){
+  return {name:'', hourly:'', laborHours:'', travelHours:'', materials:'', overheadPct:'', updatedAt:null};
+}
+function defaultSinkingDraft(){
+  return {funds:[{name:'', target:'', saved:'', months:''}], updatedAt:null};
+}
+
+function storedPracticalDraft(key, fallback){
+  const saved = MEMBER_PROGRESS?.tools?.[key];
+  if (!saved || typeof saved !== 'object') return fallback();
+  return JSON.parse(JSON.stringify(saved));
+}
+
+function debtResultMarkup(result, selected){
+  const months = result.months === null ? 'Not paid off' : `${result.months} month${result.months === 1 ? '' : 's'}`;
+  return `<article class="practical-result${selected ? ' is-selected' : ''}">
+    <h3>${result.strategy === 'avalanche' ? 'Avalanche' : 'Snowball'}${selected ? ' · selected' : ''}</h3>
+    <p>${months}<br>Interest ${formatToolMoney(result.totalInterest)}<br>Paid ${formatToolMoney(result.totalPaid)}</p>
+    <p style="margin-top:8px">Order: ${result.order.map(escapeHtml).join(' → ') || 'Add a balance'}</p>
+    ${result.warning ? `<p style="margin-top:8px">${escapeHtml(result.warning)}</p>` : ''}
+  </article>`;
+}
+
+function renderDebtPayoff(){
+  const workspace = document.getElementById('debtPayoffWorkspace');
+  const locked = document.getElementById('debtPayoffLocked');
+  if (!workspace || !locked) return;
+  const allowed = practicalAllowed();
+  workspace.hidden = !allowed;
+  locked.hidden = allowed;
+  if (!allowed) return;
+  if (!DEBT_DRAFT) DEBT_DRAFT = storedPracticalDraft('debtPayoff', defaultDebtDraft);
+  if (!Array.isArray(DEBT_DRAFT.debts) || !DEBT_DRAFT.debts.length) DEBT_DRAFT.debts = defaultDebtDraft().debts;
+  const api = practicalToolsApi();
+  const rows = DEBT_DRAFT.debts.map((debt, index) => `
+    <div class="practical-row">
+      ${toolField('Name', `data-debt-field="name" data-debt-index="${index}" maxlength="80"`, debt.name || '')}
+      ${toolField('Balance', `data-debt-field="balance" data-debt-index="${index}" type="number" inputmode="decimal" min="0" step="0.01"`, debt.balance ?? '')}
+      ${toolField('APR %', `data-debt-field="apr" data-debt-index="${index}" type="number" inputmode="decimal" min="0" step="0.01"`, debt.apr ?? '')}
+      ${toolField('Minimum', `data-debt-field="minimum" data-debt-index="${index}" type="number" inputmode="decimal" min="0" step="0.01"`, debt.minimum ?? '')}
+      <button class="btn btn-ghost btn-sm" type="button" data-debt-remove="${index}" ${DEBT_DRAFT.debts.length === 1 ? 'disabled' : ''}>Remove</button>
+    </div>`).join('');
+  const calculated = api ? ['snowball','avalanche'].map(strategy => api.planDebtPayoff({
+    strategy,
+    extraMonthly: DEBT_DRAFT.extraMonthly,
+    debts: DEBT_DRAFT.debts
+  })) : [];
+  workspace.innerHTML = `
+    <div class="card" style="padding:18px">
+      <div class="practical-stack">
+        <div class="practical-row">
+          <div class="tool-field"><label>Method</label>
+            <select data-debt-strategy>
+              <option value="snowball" ${DEBT_DRAFT.strategy === 'avalanche' ? '' : 'selected'}>Snowball · smallest balance first</option>
+              <option value="avalanche" ${DEBT_DRAFT.strategy === 'avalanche' ? 'selected' : ''}>Avalanche · highest APR first</option>
+            </select>
+          </div>
+          ${toolField('Extra monthly payment', 'data-debt-extra type="number" inputmode="decimal" min="0" step="0.01"', DEBT_DRAFT.extraMonthly ?? '')}
+        </div>
+        ${rows}
+        <div style="display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" type="button" id="addDebtButton">Add a debt</button>
+          <button class="btn btn-primary btn-sm" type="button" id="saveDebtPayoffButton">Save plan</button>
+        </div>
+        <div class="ai-save-status" id="debtPayoffStatus">${DEBT_DRAFT.updatedAt ? 'Saved to your account.' : 'The plan saves when you choose Save plan.'}</div>
+        <div class="practical-results" id="debtPayoffResults">${calculated.map(result => debtResultMarkup(result, result.strategy === (DEBT_DRAFT.strategy === 'avalanche' ? 'avalanche' : 'snowball'))).join('')}</div>
+      </div>
+    </div>`;
+}
+
+function renderJobPrice(){
+  const workspace = document.getElementById('jobPriceWorkspace');
+  const locked = document.getElementById('jobPriceLocked');
+  if (!workspace || !locked) return;
+  const allowed = practicalAllowed();
+  workspace.hidden = !allowed;
+  locked.hidden = allowed;
+  if (!allowed) return;
+  if (!JOB_PRICE_DRAFT) JOB_PRICE_DRAFT = storedPracticalDraft('jobPrice', defaultJobDraft);
+  const api = practicalToolsApi();
+  const result = api ? api.priceJob(JOB_PRICE_DRAFT) : null;
+  workspace.innerHTML = `
+    <div class="card" style="padding:18px">
+      <div class="practical-stack">
+        ${toolField('Job name', 'data-job-field="name" maxlength="80"', JOB_PRICE_DRAFT.name || '')}
+        <div class="practical-row">
+          ${toolField('Hourly rate you want', 'data-job-field="hourly" type="number" inputmode="decimal" min="0" step="0.01"', JOB_PRICE_DRAFT.hourly ?? '')}
+          ${toolField('Hours on the job', 'data-job-field="laborHours" type="number" inputmode="decimal" min="0" step="0.1"', JOB_PRICE_DRAFT.laborHours ?? '')}
+          ${toolField('Travel hours', 'data-job-field="travelHours" type="number" inputmode="decimal" min="0" step="0.1"', JOB_PRICE_DRAFT.travelHours ?? '')}
+          ${toolField('Materials', 'data-job-field="materials" type="number" inputmode="decimal" min="0" step="0.01"', JOB_PRICE_DRAFT.materials ?? '')}
+        </div>
+        ${toolField('Overhead %', 'data-job-field="overheadPct" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Example: 15"', JOB_PRICE_DRAFT.overheadPct ?? '')}
+        <button class="btn btn-primary btn-sm" type="button" id="saveJobPriceButton">Save price</button>
+        <div class="ai-save-status" id="jobPriceStatus">${JOB_PRICE_DRAFT.updatedAt ? 'Saved to your account.' : 'The price saves when you choose Save price.'}</div>
+        <article class="practical-result is-selected" id="jobPriceResult">
+          <h3>Quote ${result ? formatToolMoney(result.quote) : ''}</h3>
+          <p>Labor and travel ${result ? formatToolMoney(result.labor) : ''}. Materials ${result ? formatToolMoney(result.materials) : ''}.<br>Effective hourly ${result ? formatToolMoney(result.effectiveHourly) : ''} across ${result ? result.hours : 0} hours.</p>
+        </article>
+      </div>
+    </div>`;
+}
+
+function renderSinkingFunds(){
+  const workspace = document.getElementById('sinkingFundsWorkspace');
+  const locked = document.getElementById('sinkingFundsLocked');
+  if (!workspace || !locked) return;
+  const allowed = practicalAllowed();
+  workspace.hidden = !allowed;
+  locked.hidden = allowed;
+  if (!allowed) return;
+  if (!SINKING_DRAFT) SINKING_DRAFT = storedPracticalDraft('sinkingFunds', defaultSinkingDraft);
+  if (!Array.isArray(SINKING_DRAFT.funds) || !SINKING_DRAFT.funds.length) SINKING_DRAFT.funds = defaultSinkingDraft().funds;
+  const api = practicalToolsApi();
+  const plan = api ? api.planSinkingFunds(SINKING_DRAFT.funds) : {rows:[], totalMonthly:0};
+  const rows = SINKING_DRAFT.funds.map((fund, index) => `
+    <div class="practical-row">
+      ${toolField('Fund', `data-sinking-field="name" data-sinking-index="${index}" maxlength="80"`, fund.name || '')}
+      ${toolField('Target', `data-sinking-field="target" data-sinking-index="${index}" type="number" inputmode="decimal" min="0" step="0.01"`, fund.target ?? '')}
+      ${toolField('Already saved', `data-sinking-field="saved" data-sinking-index="${index}" type="number" inputmode="decimal" min="0" step="0.01"`, fund.saved ?? '')}
+      ${toolField('Months left', `data-sinking-field="months" data-sinking-index="${index}" type="number" inputmode="numeric" min="0" step="1"`, fund.months ?? '')}
+      <button class="btn btn-ghost btn-sm" type="button" data-sinking-remove="${index}" ${SINKING_DRAFT.funds.length === 1 ? 'disabled' : ''}>Remove</button>
+    </div>`).join('');
+  workspace.innerHTML = `
+    <div class="card" style="padding:18px">
+      <div class="practical-stack">
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          ${SINKING_FUND_NAMES.map(name => `<button class="btn btn-ghost btn-sm" type="button" data-sinking-preset="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join('')}
+        </div>
+        ${rows}
+        <div style="display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" type="button" id="addSinkingFundButton">Add a fund</button>
+          <button class="btn btn-primary btn-sm" type="button" id="saveSinkingFundsButton">Save funds</button>
+        </div>
+        <div class="ai-save-status" id="sinkingFundsStatus">${SINKING_DRAFT.updatedAt ? 'Saved to your account.' : 'Funds save when you choose Save funds.'}</div>
+        <article class="practical-result is-selected" id="sinkingFundsResult">
+          <h3>Set aside ${formatToolMoney(plan.totalMonthly)} / month</h3>
+          <p>${plan.rows.map(row => `${escapeHtml(row.name || 'Fund')}: ${row.monthly === null ? 'add the months left' : formatToolMoney(row.monthly) + ' / month'}`).join('<br>')}</p>
+        </article>
+      </div>
+    </div>`;
+}
+
+function renderPracticalTools(){
+  renderDebtPayoff();
+  renderJobPrice();
+  renderSinkingFunds();
+}
+
+function openDebtPayoff(){ renderDebtPayoff(); analytics('debt_payoff_opened'); navigateTo('debt-payoff'); }
+function openJobPrice(){ renderJobPrice(); analytics('job_price_opened'); navigateTo('job-price'); }
+function openSinkingFunds(){ renderSinkingFunds(); analytics('sinking_funds_opened'); navigateTo('sinking-funds'); }
+
+function refreshDebtResults(){
+  const result = document.getElementById('debtPayoffResults');
+  const api = practicalToolsApi();
+  if (!result || !api || !DEBT_DRAFT) return;
+  const selected = DEBT_DRAFT.strategy === 'avalanche' ? 'avalanche' : 'snowball';
+  result.innerHTML = ['snowball','avalanche'].map(strategy => debtResultMarkup(api.planDebtPayoff({
+    strategy,
+    extraMonthly:DEBT_DRAFT.extraMonthly,
+    debts:DEBT_DRAFT.debts
+  }), strategy === selected)).join('');
+}
+
+function refreshJobResult(){
+  const node = document.getElementById('jobPriceResult');
+  const api = practicalToolsApi();
+  if (!node || !api || !JOB_PRICE_DRAFT) return;
+  const result = api.priceJob(JOB_PRICE_DRAFT);
+  node.innerHTML = `<h3>Quote ${formatToolMoney(result.quote)}</h3><p>Labor and travel ${formatToolMoney(result.labor)}. Materials ${formatToolMoney(result.materials)}.<br>Effective hourly ${formatToolMoney(result.effectiveHourly)} across ${result.hours} hours.</p>`;
+}
+
+function refreshSinkingResult(){
+  const node = document.getElementById('sinkingFundsResult');
+  const api = practicalToolsApi();
+  if (!node || !api || !SINKING_DRAFT) return;
+  const plan = api.planSinkingFunds(SINKING_DRAFT.funds);
+  node.innerHTML = `<h3>Set aside ${formatToolMoney(plan.totalMonthly)} / month</h3><p>${plan.rows.map(row => `${escapeHtml(row.name || 'Fund')}: ${row.monthly === null ? 'add the months left' : formatToolMoney(row.monthly) + ' / month'}`).join('<br>')}</p>`;
+}
+
+async function savePracticalTool(key, draft, buttonId, statusId, label){
+  if (!canAccessMemberLessons()) { resubscribe(); return; }
+  const previousProgress = cloneProgress();
+  const button = document.getElementById(buttonId);
+  const saved = {...draft, updatedAt:new Date().toISOString()};
+  MEMBER_PROGRESS = {...MEMBER_PROGRESS, tools:{...(MEMBER_PROGRESS.tools && typeof MEMBER_PROGRESS.tools === 'object' ? MEMBER_PROGRESS.tools : {}), [key]:saved}};
+  if (button) button.disabled = true;
+  setPracticalStatus(statusId, 'Saving...');
+  try {
+    await saveMemberState();
+    if (key === 'debtPayoff') DEBT_DRAFT = saved;
+    if (key === 'jobPrice') JOB_PRICE_DRAFT = saved;
+    if (key === 'sinkingFunds') SINKING_DRAFT = saved;
+    setPracticalStatus(statusId, 'Saved · just now.', 'success');
+    analytics(label);
+  } catch (error) {
+    restoreToolProgress(key, previousProgress);
+    setPracticalStatus(statusId, "Couldn't save. Your entries are still here.", 'error');
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+document.addEventListener('focusout', event => {
+  if (event.target.id === 'lessonReflection') saveLessonReflection(event.target);
+});
+document.addEventListener('click', event => {
+  const extra = event.target.closest('[data-extra-tool]');
+  if (extra) { event.preventDefault(); openMemberTool(extra.dataset.extraTool); }
+  if (event.target.id === 'addDebtButton') {
+    DEBT_DRAFT.debts.push({name:'', balance:'', apr:'', minimum:''});
+    renderDebtPayoff();
+  }
+  const removeDebt = event.target.closest('[data-debt-remove]');
+  if (removeDebt) {
+    DEBT_DRAFT.debts.splice(Number(removeDebt.dataset.debtRemove), 1);
+    renderDebtPayoff();
+  }
+  if (event.target.id === 'saveDebtPayoffButton') savePracticalTool('debtPayoff', DEBT_DRAFT, 'saveDebtPayoffButton', 'debtPayoffStatus', 'debt_payoff_saved');
+  if (event.target.id === 'saveJobPriceButton') savePracticalTool('jobPrice', JOB_PRICE_DRAFT, 'saveJobPriceButton', 'jobPriceStatus', 'job_price_saved');
+  if (event.target.id === 'addSinkingFundButton') {
+    SINKING_DRAFT.funds.push({name:'', target:'', saved:'', months:''});
+    renderSinkingFunds();
+  }
+  const removeFund = event.target.closest('[data-sinking-remove]');
+  if (removeFund) {
+    SINKING_DRAFT.funds.splice(Number(removeFund.dataset.sinkingRemove), 1);
+    renderSinkingFunds();
+  }
+  const preset = event.target.closest('[data-sinking-preset]');
+  if (preset) {
+    const name = preset.dataset.sinkingPreset;
+    if (!SINKING_DRAFT.funds.some(fund => fund.name === name)) {
+      const empty = SINKING_DRAFT.funds.find(fund => !fund.name && !fund.target && !fund.saved && !fund.months);
+      if (empty) empty.name = name;
+      else SINKING_DRAFT.funds.push({name, target:'', saved:'', months:''});
+      renderSinkingFunds();
+    }
+  }
+  if (event.target.id === 'saveSinkingFundsButton') savePracticalTool('sinkingFunds', SINKING_DRAFT, 'saveSinkingFundsButton', 'sinkingFundsStatus', 'sinking_funds_saved');
+});
+document.addEventListener('input', event => {
+  const debtField = event.target.closest('[data-debt-field]');
+  if (debtField && DEBT_DRAFT) {
+    DEBT_DRAFT.debts[Number(debtField.dataset.debtIndex)][debtField.dataset.debtField] = debtField.value;
+    refreshDebtResults();
+    setPracticalStatus('debtPayoffStatus', 'Unsaved changes');
+  }
+  if (event.target.matches('[data-debt-extra]') && DEBT_DRAFT) {
+    DEBT_DRAFT.extraMonthly = event.target.value;
+    refreshDebtResults();
+    setPracticalStatus('debtPayoffStatus', 'Unsaved changes');
+  }
+  const jobField = event.target.closest('[data-job-field]');
+  if (jobField && JOB_PRICE_DRAFT) {
+    JOB_PRICE_DRAFT[jobField.dataset.jobField] = jobField.value;
+    refreshJobResult();
+    setPracticalStatus('jobPriceStatus', 'Unsaved changes');
+  }
+  const fundField = event.target.closest('[data-sinking-field]');
+  if (fundField && SINKING_DRAFT) {
+    SINKING_DRAFT.funds[Number(fundField.dataset.sinkingIndex)][fundField.dataset.sinkingField] = fundField.value;
+    refreshSinkingResult();
+    setPracticalStatus('sinkingFundsStatus', 'Unsaved changes');
+  }
+});
+document.addEventListener('change', event => {
+  if (event.target.matches('[data-debt-strategy]')) {
+    DEBT_DRAFT.strategy = event.target.value === 'avalanche' ? 'avalanche' : 'snowball';
+    renderDebtPayoff();
+    setPracticalStatus('debtPayoffStatus', 'Unsaved changes');
+  }
+});
 
 // ---------- MODULE LESSON FLOW ----------
 function getMutableLessonProgress(module){
@@ -7173,8 +7632,9 @@ function renderModuleDetail(){
       <span class="lesson-item-copy"><span class="lesson-item-title">${lesson.title}</span><span class="lesson-item-summary">${lesson.summary}</span></span>
     </button>`;
   }).join('');
+  const readingLabel = protectedLesson ? ` · ${lessonReadingMinutes(protectedLesson.content)} min read` : '';
   const lessonHeader = `
-    <div class="lesson-reader-kicker">Lesson ${currentIndex + 1} of ${module.lessons.length}</div>
+    <div class="lesson-reader-kicker">Lesson ${currentIndex + 1} of ${module.lessons.length}${readingLabel}</div>
     <h2>${currentLesson.title}</h2>
     <p class="lesson-summary">${currentLesson.summary}</p>`;
   if (IS_PREVIEW_MODE) {
@@ -7189,7 +7649,8 @@ function renderModuleDetail(){
     document.getElementById('lessonContent').innerHTML = `${lessonHeader}
       ${renderCourseVideo(protectedLesson.video,'lesson')}
       <div class="lesson-body">${protectedLesson.content.map(paragraph => `<p>${paragraph}</p>`).join('')}</div>
-      ${protectedLesson.action ? `<div class="lesson-action"><div class="lesson-action-label">Action step</div><p>${protectedLesson.action}</p></div>` : ''}`;
+      ${protectedLesson.action ? `<div class="lesson-action"><div class="lesson-action-label">Action step</div><p>${protectedLesson.action}</p></div>` : ''}
+      ${lessonReflectionMarkup(currentLesson.id)}`;
     document.getElementById('lessonControls').innerHTML = `
       <button class="btn btn-ghost btn-sm" type="button" onclick="openPreviousLesson()" ${currentIndex === 0 ? 'disabled' : ''}>← Previous</button>
       <button class="btn btn-primary btn-sm" type="button" onclick="completeActiveLesson()" ${currentIsComplete || moduleIsComplete ? 'disabled' : ''}>${moduleIsComplete ? 'Module complete' : currentIsComplete ? 'Lesson complete' : 'Complete lesson'}</button>
@@ -7237,6 +7698,7 @@ function renderModuleDetail(){
       navigateTo('spreadsheets');
     };
   }
+  renderModuleExtraTools(module);
   document.getElementById('moduleCompletionState').innerHTML = moduleIsComplete
     ? `<div class="module-complete-state"><strong>Module complete.</strong> ${nextModule ? `Keep moving while the work is fresh.<br><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="openModuleDetail(${nextModule.n})">Continue to Module ${nextModule.n} →</button>` : 'You completed the full Surplus course path. Revisit the lesson that will create the most useful action this week.'}</div>`
     : `<div style="font-size:12px; color:var(--ink-dim); line-height:1.55">Complete each written lesson to finish this module. Completion is saved to your member account.</div>`;
@@ -7385,6 +7847,7 @@ renderOfferTracker();
 renderAiWorkbench();
 renderServiceOperations();
 renderPropertyReadiness();
+renderPracticalTools();
 renderToolAccountabilityHandoffs();
 if (IS_PREVIEW_MODE) {
   document.body.classList.add('preview-mode');
@@ -7407,6 +7870,7 @@ if (IS_PREVIEW_MODE) {
   renderAiWorkbench();
   renderServiceOperations();
   renderPropertyReadiness();
+  renderPracticalTools();
   const homeCta = document.querySelector('#section-home .page-head .btn-primary');
   if (homeCta) {
     homeCta.textContent = 'See the modules';
