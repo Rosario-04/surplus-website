@@ -187,10 +187,11 @@
   body.preview-mode .sidebar{width:250px}
   body.preview-mode .main{padding-bottom:112px}
   body.preview-mode .topbar{justify-content:flex-end}
-  body.preview-mode #section-home .page-head .btn-primary{display:none !important}
+  body.preview-mode #section-home .page-head .btn-primary{display:inline-flex}
   body.preview-mode .toast{display:none !important}
+  body.preview-mode .nav-lock{display:none !important}
   body.preview-mode .nav-item:not([data-section="home"]){
-    opacity:.72;
+    opacity:1;
     cursor:pointer;
   }
   body.preview-mode .nav-item:not([data-section="home"]):hover{
@@ -2705,6 +2706,7 @@
           <div class="page-eyebrow">Module 2 Member Tool</div>
           <h1 class="page-title">Money System <em>Planner.</em></h1>
           <p class="page-sub">Get your real monthly number, give each dollar a job, and build the buffer that keeps surprises from becoming debt.</p>
+          <p class="page-sub"><a href="/assets/surplus-money-system-planner.xlsx">Download the Money System Planner workbook</a></p>
         </div>
       </div>
 
@@ -2794,6 +2796,7 @@
           <div class="page-eyebrow">Module 3 Member Tool</div>
           <h1 class="page-title">Offer &amp; Outreach <em>Tracker.</em></h1>
           <p class="page-sub">Turn one useful skill into a clear offer, then use real outreach to learn what the market responds to.</p>
+          <p class="page-sub"><a href="/assets/surplus-offer-outreach-tracker.xlsx">Download the Offer &amp; Outreach Tracker workbook</a></p>
         </div>
       </div>
 
@@ -5452,6 +5455,10 @@ function setState(state){
 }
 
 function resubscribe(){
+  if (IS_PREVIEW_MODE) {
+    showToast('Members only. Join the waitlist to save your work and open the full lessons.');
+    return;
+  }
   window.location.href = '/surplus.html#pricing';
 }
 
@@ -5659,7 +5666,7 @@ function renderFoundationPlan(){
   const workspace = document.getElementById('foundationPlanWorkspace');
   const locked = document.getElementById('foundationPlanLocked');
   if (!workspace || !locked) return;
-  const allowed = canUseFoundationPlan();
+  const allowed = canUseFoundationPlan() || IS_PREVIEW_MODE;
   workspace.hidden = !allowed;
   locked.hidden = allowed;
   if (!allowed) return;
@@ -5679,7 +5686,6 @@ function renderFoundationPlan(){
 }
 
 function openFoundationPlan(){
-  if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; }
   renderFoundationPlan();
   analytics('foundation_plan_opened');
   navigateTo('foundation-plan');
@@ -5860,7 +5866,7 @@ function renderMoneyPlanner(){
   const workspace = document.getElementById('moneyPlannerWorkspace');
   const locked = document.getElementById('moneyPlannerLocked');
   if (!workspace || !locked) return;
-  const allowed = canUseMoneyPlanner();
+  const allowed = canUseMoneyPlanner() || IS_PREVIEW_MODE;
   workspace.hidden = !allowed;
   locked.hidden = allowed;
   if (!allowed) return;
@@ -5870,14 +5876,13 @@ function renderMoneyPlanner(){
   document.querySelectorAll('[data-money-plan]').forEach(input => { input.value = plannerInputValue(data.monthlyPlan[input.dataset.moneyPlan]); });
   document.querySelectorAll('[data-money-buffer]').forEach(input => { input.value = plannerInputValue(data.buffer[input.dataset.moneyBuffer]); });
   setMoneyPlannerSaveStatus(
-    data.updatedAt ? `Saved · ${new Date(data.updatedAt).toLocaleString()}.` : 'Your entries save only when you choose Save Money Plan.',
-    data.updatedAt ? 'success' : ''
+    IS_PREVIEW_MODE ? 'Example numbers. Saving is for members.' : (data.updatedAt ? `Saved · ${new Date(data.updatedAt).toLocaleString()}.` : 'Your entries save only when you choose Save Money Plan.'),
+    data.updatedAt && !IS_PREVIEW_MODE ? 'success' : ''
   );
   updateMoneyPlannerCalculations();
 }
 
 function openMoneyPlanner(){
-  if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; }
   renderMoneyPlanner();
   analytics('money_planner_opened');
   navigateTo('money-planner');
@@ -6049,7 +6054,7 @@ function renderOfferTracker(){
   const workspace = document.getElementById('offerTrackerWorkspace');
   const locked = document.getElementById('offerTrackerLocked');
   if (!workspace || !locked) return;
-  const allowed = canUseOfferTracker();
+  const allowed = canUseOfferTracker() || IS_PREVIEW_MODE;
   workspace.hidden = !allowed;
   locked.hidden = allowed;
   if (!allowed) return;
@@ -6065,7 +6070,6 @@ function renderOfferTracker(){
 }
 
 function openOfferTracker(){
-  if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; }
   renderOfferTracker();
   analytics('offer_tracker_opened');
   navigateTo('offer-tracker');
@@ -6247,7 +6251,7 @@ function renderAiWorkbench(){
   const workspace = document.getElementById('aiWorkbenchWorkspace');
   const locked = document.getElementById('aiWorkbenchLocked');
   if (!workspace || !locked) return;
-  const allowed = canUseAiWorkbench();
+  const allowed = canUseAiWorkbench() || IS_PREVIEW_MODE;
   workspace.hidden = !allowed;
   locked.hidden = allowed;
   if (!allowed) return;
@@ -6259,7 +6263,6 @@ function renderAiWorkbench(){
   setAiWorkbenchStatus('workflow','Workflows save only when you choose Save Workflow.');
 }
 function openAiWorkbench(){
-  if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; }
   renderAiWorkbench(); analytics('ai_workbench_opened'); navigateTo('ai-workbench');
 }
 function newAiPrompt(){ AI_PROMPT_DRAFT = createAiPrompt(); renderAiPromptForm(); setAiWorkbenchStatus('prompt','New prompt draft.'); }
@@ -6363,14 +6366,14 @@ function renderServiceChecklist(kind){
 }
 function renderServiceOperations(){
   const workspace = document.getElementById('serviceOperationsWorkspace'); const locked = document.getElementById('serviceOperationsLocked'); if (!workspace || !locked) return;
-  const allowed = canUseServiceOperations(); workspace.hidden = !allowed; locked.hidden = allowed; if (!allowed) return;
+  const allowed = canUseServiceOperations() || IS_PREVIEW_MODE; workspace.hidden = !allowed; locked.hidden = allowed; if (!allowed) return;
   SERVICE_OPERATIONS_DRAFT = getServiceOperationsData();
   document.querySelectorAll('[data-service-offer-field]').forEach(input => { input.value = SERVICE_OPERATIONS_DRAFT.offer[input.dataset.serviceOfferField] || ''; });
   document.querySelectorAll('[data-service-message-field]').forEach(input => { input.value = SERVICE_OPERATIONS_DRAFT.messages[input.dataset.serviceMessageField] || ''; });
   renderServiceScopeLists(); renderServiceChecklist('quality'); renderServiceChecklist('closeout');
   setServiceOperationsStatus(SERVICE_OPERATIONS_DRAFT.updatedAt ? 'Saved · ' + new Date(SERVICE_OPERATIONS_DRAFT.updatedAt).toLocaleString() + '.' : 'Your service system saves only when you choose Save Service Operations.',SERVICE_OPERATIONS_DRAFT.updatedAt ? 'success' : '');
 }
-function openServiceOperations(){ if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; } renderServiceOperations(); analytics('service_operations_opened'); navigateTo('service-operations'); }
+function openServiceOperations(){ renderServiceOperations(); analytics('service_operations_opened'); navigateTo('service-operations'); }
 function addServiceScopeItem(key){
   if (!canUseServiceOperations()) { resubscribe(); return; } const config = SERVICE_SCOPE_LISTS[key]; const list = SERVICE_OPERATIONS_DRAFT.scopeChecklist[key];
   if (list.length >= config.limit) { showToast('This list supports up to ' + config.limit + ' items.'); return; } list.push(''); renderServiceScopeLists(); setServiceOperationsStatus('Unsaved changes');
@@ -6471,7 +6474,7 @@ function renderPropertyCapitalOrder(){
 }
 function renderPropertyReadiness(){
   const workspace = document.getElementById('propertyReadinessWorkspace'); const locked = document.getElementById('propertyReadinessLocked'); if (!workspace || !locked) return;
-  const allowed = canUsePropertyReadiness(); workspace.hidden = !allowed; locked.hidden = allowed; if (!allowed) return;
+  const allowed = canUsePropertyReadiness() || IS_PREVIEW_MODE; workspace.hidden = !allowed; locked.hidden = allowed; if (!allowed) return;
   PROPERTY_READINESS_DRAFT = getPropertyReadinessData();
   document.querySelectorAll('[data-property-readiness-field]').forEach(input => { input.value = ['monthlyIncome','monthlySurplus','emergencyReserve','consumerDebt','repairReserve'].includes(input.dataset.propertyReadinessField) ? propertyInputValue(PROPERTY_READINESS_DRAFT.readiness[input.dataset.propertyReadinessField]) : PROPERTY_READINESS_DRAFT.readiness[input.dataset.propertyReadinessField] || ''; });
   document.querySelectorAll('[data-property-carrying-field]').forEach(input => { input.value = propertyInputValue(PROPERTY_READINESS_DRAFT.carryingCost[input.dataset.propertyCarryingField]); });
@@ -6480,7 +6483,7 @@ function renderPropertyReadiness(){
   renderPropertyCalculations(); renderPropertyCapitalOrder();
   setPropertyReadinessStatus(PROPERTY_READINESS_DRAFT.updatedAt ? 'Saved · ' + new Date(PROPERTY_READINESS_DRAFT.updatedAt).toLocaleString() + '.' : 'Your property plan saves only when you choose Save Property Plan.',PROPERTY_READINESS_DRAFT.updatedAt ? 'success' : '');
 }
-function openPropertyReadiness(){ if (IS_PREVIEW_MODE) { window.location.href = '/surplus.html#pricing'; return; } renderPropertyReadiness(); analytics('property_readiness_opened'); navigateTo('property-readiness'); }
+function openPropertyReadiness(){ renderPropertyReadiness(); analytics('property_readiness_opened'); navigateTo('property-readiness'); }
 function updatePropertyReadinessControl(input){
   if (!PROPERTY_READINESS_DRAFT) return;
   if (input.dataset.propertyReadinessField) { const key = input.dataset.propertyReadinessField; PROPERTY_READINESS_DRAFT.readiness[key] = ['creditReady','financingNotes'].includes(key) ? propertyText(input.value,key === 'financingNotes' ? 2000 : 100) : propertyOptionalNumber(input.value,key === 'monthlySurplus'); }
@@ -7174,7 +7177,11 @@ function renderModuleDetail(){
     <div class="lesson-reader-kicker">Lesson ${currentIndex + 1} of ${module.lessons.length}</div>
     <h2>${currentLesson.title}</h2>
     <p class="lesson-summary">${currentLesson.summary}</p>`;
-  if (!hasLessonAccess) {
+  if (IS_PREVIEW_MODE) {
+    document.getElementById('lessonContent').innerHTML = `${lessonHeader}
+      <div class="lesson-action"><div class="lesson-action-label">Members only</div><p>This tour shows the lesson title and summary. The written lesson and assignment open with an active membership.</p><a class="btn btn-primary btn-sm" href="/surplus.html#signup" style="margin-top:12px;display:inline-flex">Join the waitlist</a></div>`;
+    document.getElementById('lessonControls').innerHTML = '';
+  } else if (!hasLessonAccess) {
     document.getElementById('lessonContent').innerHTML = `${lessonHeader}
       <div class="lesson-action"><div class="lesson-action-label">Membership required</div><p>Your saved progress is still here. Reactivate your membership to continue this lesson.</p><button class="btn btn-primary btn-sm" type="button" style="margin-top:12px" onclick="resubscribe()">View membership options →</button></div>`;
     document.getElementById('lessonControls').innerHTML = '';
@@ -7312,6 +7319,42 @@ async function completeActiveLesson(){
 }
 
 // ---------- INIT ----------
+if (IS_PREVIEW_MODE) {
+  MEMBER_PROGRESS = {
+    ...MEMBER_PROGRESS,
+    curriculumVersion: 2,
+    lessonProgress: {
+      '2': { completedLessonIds: ['2-1'], currentLessonId: '2-2', updatedAt: '2026-04-12T15:00:00.000Z' }
+    },
+    tools: {
+      moneyPlanner: {
+        snapshot: { takeHomeIncome: 4200, housing: 1600, utilities: 180, transportation: 320, insurance: 140, groceries: 450, otherEssentials: 120, debtMinimums: 280, discretionarySpending: 350, otherOutflow: 80 },
+        monthlyPlan: { billsEssentials: 2810, debtPayoff: 200, emergencySavings: 400, investing: 100, skillBusinessReinvestment: 150, discretionary: 340, other: 200 },
+        buffer: { targetAmount: 1000, currentAmount: 250, monthlyContribution: 150 }
+      },
+      foundationPlan: {
+        target: {
+          twelveMonthVision: 'Example: bills are planned and there is a $1,000 buffer.',
+          incomeTarget: 'Example: $500 a month from one offer.',
+          debtCashTarget: 'Example: one card paid down by $1,000.',
+          skillBusinessTarget: 'Example: ten real outreach attempts.',
+          personalOperatingTarget: 'Example: two protected weeknight blocks.',
+          successDefinition: 'Example: I know the monthly number and I sent the offer.'
+        },
+        standards: [
+          { id: 'standard-1', name: 'Friday money check', whyItMatters: 'Example standard.', minimumWeeklyBehavior: '15 minutes with the real numbers.' },
+          { id: 'standard-2', name: 'One outreach block', whyItMatters: 'Example standard.', minimumWeeklyBehavior: 'Five messages or follow-ups.' }
+        ],
+        weeklyBlocks: [
+          { id: 'block-1', label: 'Money check', day: 'Friday', startTime: '18:00', durationMinutes: '15' },
+          { id: 'block-2', label: 'Outreach', day: 'Tuesday', startTime: '19:00', durationMinutes: '45' }
+        ],
+        stopDoing: 'Example: guessing the month from memory.',
+        startDate: '2026-04-07'
+      }
+    }
+  };
+}
 renderModules();
 document.querySelectorAll('[data-module-filter]').forEach((button) => {
   button.addEventListener('click', () => {
@@ -7347,21 +7390,27 @@ if (IS_PREVIEW_MODE) {
   document.body.classList.add('preview-mode');
   document.getElementById('signin')?.classList.add('hidden');
   document.getElementById('wizard')?.classList.remove('open');
-  document.getElementById('statusText').textContent = 'Limited access';
-  document.getElementById('settingsName').textContent = 'Jordan Morales';
-  document.querySelectorAll('.section:not(#section-home)').forEach((section) => {
-    section.classList.add('preview-locked-section');
-    section.insertAdjacentHTML('afterbegin', `
-      <div class="preview-section-gate">
-        <strong>Included with membership</strong>
-        <span>This preview shows the structure. Join Surplus to use the lessons, member tools, community, and saved progress.</span>
-        <a class="btn btn-primary btn-sm" href="/surplus.html#pricing">View membership →</a>
-      </div>`);
-  });
+  document.getElementById('statusText').textContent = 'Sample tour';
+  document.getElementById('settingsName').textContent = 'Sample tour';
+  document.getElementById('userName').textContent = 'Sample tour';
+  document.getElementById('greetingName').textContent = 'builder.';
+  const profileName = document.getElementById('profileName');
+  if (profileName) profileName.textContent = 'Sample tour';
+  const previewBanner = document.getElementById('previewBanner');
+  if (previewBanner) {
+    previewBanner.innerHTML = '<strong>Sample tour</strong><span>Example data, not your account. Full lessons and saving are members only.</span><a href="/surplus.html#signup">Join the waitlist</a>';
+  }
+  renderModules();
+  renderFoundationPlan();
+  renderMoneyPlanner();
+  renderOfferTracker();
+  renderAiWorkbench();
+  renderServiceOperations();
+  renderPropertyReadiness();
   const homeCta = document.querySelector('#section-home .page-head .btn-primary');
   if (homeCta) {
-    homeCta.textContent = 'Return to website';
-    homeCta.onclick = () => { window.location.href = '/surplus.html'; };
+    homeCta.textContent = 'See the modules';
+    homeCta.onclick = () => navigateTo('modules');
   }
   const profileButtons = document.querySelectorAll('.profile-cta button, #section-settings button');
   profileButtons.forEach((button) => {
