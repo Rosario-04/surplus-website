@@ -123,40 +123,9 @@ const MEMBER_LESSONS = {
       }
     },
     "4": {
-      "assignment": "Create and save three prompts using Role, Context, Goal, Constraints, Input, and Output format.",
-      "lessons": {
-        "4-1": {
-          "content": [
-            "AI is useful when you give it context, a clear outcome, and something to work from. Treat it like a first-pass assistant: <strong>Task before AI → what AI helps with → what the human verifies → final output.</strong> That sequence keeps the work useful without pretending the tool is responsible for the result. AI can organize ideas, draft a first version, compare public information, explain unfamiliar material, and turn messy notes into a checklist. You still own the decision and the quality.",
-            "Example one: before AI, you spend 25 minutes drafting a customer follow-up. Ask AI to turn your job notes into a short, polite message with a clear next step. You verify the dates, scope, price, and tone before sending it. Example two: before AI, you open ten browser tabs to compare tools or vendors. Ask AI to create a comparison table from the sources you provide, then open the original sources and verify cost, availability, and terms. In both cases, AI removes blank-page work; it does not replace your judgment.",
-            "Use extra care with safety, licensing, legal, financial, medical, or other professional decisions. AI can help you make a question list or summarize information, but it cannot certify work, interpret a contract for you, give individualized financial advice, or take responsibility for a high-stakes decision. Start with a low-risk, repetitive task that you understand well. Better instructions and a clear verification step create better output."
-          ],
-          "action": "Choose one repetitive task that takes at least 20 minutes. Write: Task before AI → what AI can help with → what you will verify → the final output you want to test this week."
-        },
-        "4-2": {
-          "content": [
-            "<strong>The six-part prompt.</strong><br>A reusable prompt needs more than a question. Give AI a Role, Context, Goal, Constraints, Input, and Output format. Role tells it the perspective to take. Context gives your real situation. Goal says what must be produced. Constraints set boundaries such as tone, length, or what not to assume. Input is the notes, numbers, or draft you provide. Output format tells it whether you need a checklist, table, message, or plan.",
-            "<strong>Weekly planning prompt.</strong><br>“Role: practical operations assistant. Context: I work a full-time maintenance job and build a service business on evenings and weekends. Goal: turn my commitments into a realistic weekly plan. Constraints: protect two 45-minute income blocks, do not schedule more than one major task per evening, flag conflicts. Input: [paste appointments, shifts, and priorities]. Output: a Monday-Sunday table with top three priorities and a short risk list.”",
-            "<strong>Communication prompt.</strong><br>“Role: professional customer-service writer. Context: I need to follow up after a service visit. Goal: write a clear, respectful message. Constraints: no pressure, no promises beyond the approved scope, under 120 words. Input: [paste job notes]. Output: subject line, message, and one simple next step.”<br><strong>Research prompt.</strong><br>“Role: research assistant. Context: I am comparing [options]. Goal: help me identify questions and tradeoffs. Constraints: separate facts from assumptions and cite sources I should verify. Input: [paste options and budget]. Output: comparison table, missing information, and three verification questions.”",
-            "<strong>Save what works.</strong><br>Run the prompt, correct the weak parts, then save the improved version in one note. Important outputs still need your review. AI can draft, organize, and surface questions; it should not make your financial, legal, safety, pricing, or customer promises for you."
-          ],
-          "action": "Create and save three prompts: one weekly-planning prompt, one communication prompt, and one research or decision-support prompt. Test each with your real information and revise it once."
-        },
-        "4-3": {
-          "content": [
-            "<strong>Map the work before adding AI.</strong><br>Choose a task you repeat: drafting an estimate scope, sending a client follow-up, creating a job checklist, comparing options, summarizing notes, or planning the week. Write the current steps in order. Then decide where AI can help with a first draft or analysis without making the final decision. The basic pattern is: <strong>Raw input → AI draft or analysis → human review → final output → saved template.</strong>",
-            "<strong>Worked example: client follow-up.</strong><br>Raw input: “Replaced two shutoff valves, tested for leaks, customer needs to monitor cabinet for 24 hours.” AI draft: turn those notes into a short, plain-language follow-up. Human review: confirm the work, safety language, and next step are accurate. Final output: send the approved message. Saved template: keep the prompt and message format for the next job. The AI saves drafting time, but you are responsible for whether the statement is true and appropriate.",
-            "<strong>Use review gates.</strong><br>Before anything leaves your hands, check facts, names, pricing, scope, dates, and safety implications. Do not use AI to replace licensing requirements, trade-specific judgment, inspections, safety decisions, or professional responsibility. For option comparisons, ask it to show assumptions and missing information instead of asking it to choose for you.",
-            "<strong>Measure usefulness.</strong><br>A workflow is worth keeping if it saves time, improves clarity, or reduces missed steps without creating cleanup work. Test it three times. If the output is inconsistent, add better context or constraints. If it is reliable, save the prompt, source-input format, and review checklist together."
-          ],
-          "action": "Choose one repeated task and document its five steps: raw input, AI draft, your review checklist, final output, and where you will save the reusable template."
-        }
-      }
-    },
-    "5": {
       "assignment": "Create a clear scope message, five-point quality checklist, customer follow-up text, and first-customer plan.",
       "lessons": {
-        "5-1": {
+        "4-1": {
           "content": [
             "Most people wait to feel qualified before they start. In practice, confidence usually arrives after you take a responsible first step. Define a small offer with five parts: <strong>one service, one customer type, one result, one starting price or pricing method, and one way to find prospects.</strong> That turns “I want to start something” into a clear test someone can understand and say yes to.",
             "For example: “I help busy homeowners with furniture assembly. I complete a room setup cleanly and on time. My starting price is $85 per project plus materials if needed. I will find prospects through local referrals and neighborhood groups.” The offer is specific enough to explain, price, and deliver. It also gives you something real to improve after the first conversations instead of keeping the idea in your head.",
@@ -164,7 +133,7 @@ const MEMBER_LESSONS = {
           ],
           "action": "Write one offer with your service, customer type, result, starting price or pricing method, and prospect source. Name one audience and set one date to begin outreach."
         },
-        "5-2": {
+        "4-2": {
           "content": [
             "<strong>Trust starts before the job.</strong><br>Before you arrive, confirm the scope, price, and schedule in writing. A simple message can say: “To confirm, I will [work to be completed] on [day/time] for [price or estimate range]. This includes [included work]. It does not include [boundary]. If anything changes, I will discuss it with you before moving forward.” That is not paperwork for its own sake. It prevents confusion and protects your reputation.",
             "<strong>Run the job in three stages.</strong><br>Before: confirm access, protect the work area, and verify the task. During: keep the area orderly, communicate changes before they become surprises, and document unexpected conditions with notes or photos when appropriate. Before leaving: verify the result works, clean the area, complete a walkthrough, capture final photos if useful, and make sure the customer understands what was done and what to watch next. These steps support good work; they do not replace trade-specific codes, inspections, licensing, safety rules, or manufacturer requirements.",
@@ -173,13 +142,44 @@ const MEMBER_LESSONS = {
           ],
           "action": "Create a five-point checklist for one real service or project, then draft the scope-confirmation message and follow-up text you will use on the next job."
         },
-        "5-3": {
+        "4-3": {
           "content": [
             "Being good at the work is the beginning. An operator builds a way to do the work consistently: <strong>Do the work → document the process → create a checklist or template → measure quality and time → improve or delegate carefully.</strong> You do not have to quit your job or hire someone to think this way. The shift is simply from solving the same problem from scratch every time to making your best process repeatable.",
             "Start with a task that repeats. It could be an estimating template, a scheduling message, a material-prep list, a job-closeout checklist, or a customer follow-up text. After you complete the task once, write down the order of operations while it is fresh. Turn the parts you repeat into a checklist or template. Then note what took too long, what caused confusion, and what a customer would notice if it went wrong. That gives you a real basis for improvement.",
             "Delegation is not automatically the goal. Sometimes the right move is to keep doing the work yourself but make it faster, safer, and easier to review. If you ever involve someone else, only hand off a documented process you can check and remain responsible for the outcome. Small systems protect quality, make your time more valuable, and let you take better work without constantly reinventing the process."
           ],
           "action": "Choose one repeated task from estimating, scheduling, material prep, job closeout, or customer follow-up. Document the steps in a checklist or template, then note one quality or time measure you will improve next time."
+        }
+      }
+    },
+    "5": {
+      "assignment": "Create and save three prompts using Role, Context, Goal, Constraints, Input, and Output format.",
+      "lessons": {
+        "5-1": {
+          "content": [
+            "AI is useful when you give it context, a clear outcome, and something to work from. Treat it like a first-pass assistant: <strong>Task before AI → what AI helps with → what the human verifies → final output.</strong> That sequence keeps the work useful without pretending the tool is responsible for the result. AI can organize ideas, draft a first version, compare public information, explain unfamiliar material, and turn messy notes into a checklist. You still own the decision and the quality.",
+            "Example one: before AI, you spend 25 minutes drafting a customer follow-up. Ask AI to turn your job notes into a short, polite message with a clear next step. You verify the dates, scope, price, and tone before sending it. Example two: before AI, you open ten browser tabs to compare tools or vendors. Ask AI to create a comparison table from the sources you provide, then open the original sources and verify cost, availability, and terms. In both cases, AI removes blank-page work; it does not replace your judgment.",
+            "Use extra care with safety, licensing, legal, financial, medical, or other professional decisions. AI can help you make a question list or summarize information, but it cannot certify work, interpret a contract for you, give individualized financial advice, or take responsibility for a high-stakes decision. Start with a low-risk, repetitive task that you understand well. Better instructions and a clear verification step create better output."
+          ],
+          "action": "Choose one repetitive task that takes at least 20 minutes. Write: Task before AI → what AI can help with → what you will verify → the final output you want to test this week."
+        },
+        "5-2": {
+          "content": [
+            "<strong>The six-part prompt.</strong><br>A reusable prompt needs more than a question. Give AI a Role, Context, Goal, Constraints, Input, and Output format. Role tells it the perspective to take. Context gives your real situation. Goal says what must be produced. Constraints set boundaries such as tone, length, or what not to assume. Input is the notes, numbers, or draft you provide. Output format tells it whether you need a checklist, table, message, or plan.",
+            "<strong>Weekly planning prompt.</strong><br>“Role: practical operations assistant. Context: I work a full-time maintenance job and build a service business on evenings and weekends. Goal: turn my commitments into a realistic weekly plan. Constraints: protect two 45-minute income blocks, do not schedule more than one major task per evening, flag conflicts. Input: [paste appointments, shifts, and priorities]. Output: a Monday-Sunday table with top three priorities and a short risk list.”",
+            "<strong>Communication prompt.</strong><br>“Role: professional customer-service writer. Context: I need to follow up after a service visit. Goal: write a clear, respectful message. Constraints: no pressure, no promises beyond the approved scope, under 120 words. Input: [paste job notes]. Output: subject line, message, and one simple next step.”<br><strong>Research prompt.</strong><br>“Role: research assistant. Context: I am comparing [options]. Goal: help me identify questions and tradeoffs. Constraints: separate facts from assumptions and cite sources I should verify. Input: [paste options and budget]. Output: comparison table, missing information, and three verification questions.”",
+            "<strong>Save what works.</strong><br>Run the prompt, correct the weak parts, then save the improved version in one note. Important outputs still need your review. AI can draft, organize, and surface questions; it should not make your financial, legal, safety, pricing, or customer promises for you."
+          ],
+          "action": "Create and save three prompts: one weekly-planning prompt, one communication prompt, and one research or decision-support prompt. Test each with your real information and revise it once."
+        },
+        "5-3": {
+          "content": [
+            "<strong>Map the work before adding AI.</strong><br>Choose a task you repeat: drafting an estimate scope, sending a client follow-up, creating a job checklist, comparing options, summarizing notes, or planning the week. Write the current steps in order. Then decide where AI can help with a first draft or analysis without making the final decision. The basic pattern is: <strong>Raw input → AI draft or analysis → human review → final output → saved template.</strong>",
+            "<strong>Worked example: client follow-up.</strong><br>Raw input: “Replaced two shutoff valves, tested for leaks, customer needs to monitor cabinet for 24 hours.” AI draft: turn those notes into a short, plain-language follow-up. Human review: confirm the work, safety language, and next step are accurate. Final output: send the approved message. Saved template: keep the prompt and message format for the next job. The AI saves drafting time, but you are responsible for whether the statement is true and appropriate.",
+            "<strong>Use review gates.</strong><br>Before anything leaves your hands, check facts, names, pricing, scope, dates, and safety implications. Do not use AI to replace licensing requirements, trade-specific judgment, inspections, safety decisions, or professional responsibility. For option comparisons, ask it to show assumptions and missing information instead of asking it to choose for you.",
+            "<strong>Measure usefulness.</strong><br>A workflow is worth keeping if it saves time, improves clarity, or reduces missed steps without creating cleanup work. Test it three times. If the output is inconsistent, add better context or constraints. If it is reliable, save the prompt, source-input format, and review checklist together."
+          ],
+          "action": "Choose one repeated task and document its five steps: raw input, AI draft, your review checklist, final output, and where you will save the reusable template."
         }
       }
     },
@@ -208,7 +208,7 @@ const MEMBER_LESSONS = {
           "content": [
             "Surplus is the gap between what you earn and what your life requires. When that gap appears, give it an order before it disappears into unplanned spending. A practical starting framework is: <strong>1. Keep required bills current. 2. Maintain an emergency reserve. 3. Address expensive or high-risk debt. 4. Reinvest selectively in earning capacity or business. 5. Invest for long-term growth. 6. Consider property or larger opportunities when financially ready.</strong> The exact order can vary by your circumstances. This is a decision framework, not individualized financial advice.",
             "For example, with a $1,000 monthly surplus, someone without a full reserve might direct $400 to cash savings, $300 to high-interest debt, $200 to a skill or business tool with a clear expected use, and $100 to long-term investing. Once the reserve is built and high-cost debt is gone, that order may change. The important move is choosing the order ahead of time, documenting why, and reviewing it when your income, obligations, or risk changes.",
-            "This is the conclusion of the course sequence: <strong>control yourself → control cash → increase income → use leverage → operate well → allocate surplus intentionally.</strong> Property, investing, and business opportunities are not a finish line you rush toward. They are decisions you make with cash flow, reserves, skill, and a clear buy box or capital order behind you. Consistency over years matters more than one exciting move. Use qualified professionals where a decision requires it."
+            "This is the conclusion of the course sequence: <strong>control yourself → control cash → increase income → start the side business → work smarter with AI → allocate surplus intentionally.</strong> Property, investing, and business opportunities are not a finish line you rush toward. They are decisions you make with cash flow, reserves, skill, and a clear buy box or capital order behind you. Consistency over years matters more than one exciting move. Use qualified professionals where a decision requires it."
           ],
           "action": "Write your capital order from first priority to last. For your next monthly surplus, assign a dollar amount or percentage to each current priority and choose the first dollar you will direct."
         }

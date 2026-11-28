@@ -5,6 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0a0a0c" />
 <title>Surplus by Rosario - Build Income, Skills, and Options</title>
+<meta name="description" content="Internal review draft of the Surplus homepage. The live homepage is https://liveinsurplus.com/." />
+<link rel="canonical" href="https://liveinsurplus.com/" />
+<meta name="robots" content="noindex" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Surplus by Rosario" />
+<meta property="og:title" content="Surplus by Rosario" />
+<meta property="og:description" content="Nobody is coming to save you. Founding Beta is $30/month, invite-only, and capped at 10 members." />
+<meta property="og:url" content="https://liveinsurplus.com/" />
+<meta property="og:image" content="https://liveinsurplus.com/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Surplus by Rosario" />
+<meta name="twitter:description" content="Nobody is coming to save you. Founding Beta is $30/month, invite-only, and capped at 10 members." />
+<meta name="twitter:image" content="https://liveinsurplus.com/assets/og-image.png" />
+<meta name="twitter:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 <style>
   html,body{background:#0a0a0c;color:#f4efe2;color-scheme:dark}
   html.preload-transition::before{
@@ -32,7 +53,7 @@
     --bg-2:#101013;
     --ink:#f4efe2;
     --ink-dim:#c2bbb0;
-    --ink-faint:#6e685f;
+    --ink-faint:#888278;
     --gold:#b99a55;
     --gold-bright:#d8bb70;
     --gold-deep:#806936;
@@ -110,7 +131,7 @@
   .nav-links{display:flex;align-items:center;gap:24px}
   .nav-links a{color:var(--ink-dim);text-decoration:none;font-size:14px;transition:.25s color,.25s background}
   .nav-links a:hover,.nav-links a.is-active{color:var(--gold-bright)}
-  .nav-links a.nav-cta{color:var(--ink)}
+  .nav-links a.nav-cta,.nav-links a.nav-cta:hover{color:#0a0a0c}
   .nav-menu-toggle{
     display:none;
     width:42px;
@@ -128,12 +149,11 @@
     border-radius:999px;
     padding:11px 18px;
     background:var(--gold);
-    color:var(--ink);
+    color:#0a0a0c;
     font-family:inherit;
     font-size:14px;
     font-weight:600;
     cursor:pointer;
-    text-shadow:0 1px 10px rgba(0,0,0,.28);
   }
   .nav-cta:hover{background:var(--gold-bright)}
   body.nav-scrolled nav{
@@ -1048,9 +1068,7 @@
     justify-content:center;
     padding:0;
     cursor:pointer;
-    background:
-      url("https://img.youtube.com/vi/aOQndPlfNhU/maxresdefault.jpg") center/cover,
-      linear-gradient(145deg,#18171a,#050506);
+    background:linear-gradient(145deg,#18171a,#050506);
     opacity:1;
     transition:opacity .28s ease,transform .28s ease;
   }
@@ -2107,45 +2125,12 @@
       <h2 class="section-title">Built from real experience. Not theory.</h2>
       <p class="section-lede">I am not selling rented success. I built Surplus for people who want a starting point, a system, and real momentum.</p>
 
-      <div class="story-grid">
-        <div class="video-shell">
-          <div class="video-frame">
-            <iframe
-              id="storyVideo"
-              title="Surplus story video example"
-              src=""
-              data-video-id="aOQndPlfNhU"
-              data-src="https://www.youtube.com/embed/aOQndPlfNhU?autoplay=1&rel=0&enablejsapi=1"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen>
-            </iframe>
-            <div class="video-poster" id="videoPoster">
-              <div class="video-poster-content">
-                <div class="video-topline">
-                  <span>Story video</span>
-                  <span>Example - YouTube</span>
-                </div>
-                <div class="video-main-action">
-                  <button class="play" type="button" aria-label="Play Rosario story video">&#9654;</button>
-                  <div class="video-copy">
-                    <h3>Watch the climb first.</h3>
-                    <p>This example video holds the place for your final Rosario story: what changed, why Surplus exists, and where members should start.</p>
-                  </div>
-                </div>
-                <div class="video-progress" aria-hidden="true"><span></span></div>
-              </div>
-            </div>
-          </div>
-          <div class="video-caption">
-            <div>
-              <strong>Watch the story first</strong>
-              <span>Then start with the exact next step.</span>
-            </div>
-            <a class="btn btn-ghost" href="#framework" data-scroll="#framework">Learn the Framework</a>
-          </div>
+      <div class="story-layout">
+        <div class="story-video-slot" hidden>
+          <!-- Drop the finished story video in .story-video-frame and remove hidden. -->
+          <div class="story-video-frame" data-story-video></div>
         </div>
-
-        <div>
+        <div class="story-copy">
           <p class="story-quote">The moment it clicked: nobody is coming to save you. You either take control, or you stay where you are.</p>
           <div class="story-panel">
             <article class="story-card">
@@ -2332,11 +2317,10 @@
     </div>
   </section>
 
-  <section id="proof">
+  <section id="proof" hidden>
     <div class="wrap">
       <div class="section-eyebrow">What Members See</div>
       <h2 class="section-title">Proof beats promises.</h2>
-      <p class="section-lede">Use these sections to drop real screenshots and wins so first-time visitors can see the product instead of imagining it.</p>
       <div class="proof-showcase">
         <article class="proof-panel">
           <small>Discord screenshots</small>
@@ -2347,7 +2331,6 @@
             <li>Weekly accountability check-ins</li>
             <li>Member questions and wins</li>
           </ul>
-          <div class="placeholder-frame">Drop Discord screenshots here</div>
         </article>
         <article class="proof-panel">
           <small>Course dashboard screenshots</small>
@@ -2358,7 +2341,6 @@
             <li>Course module view</li>
             <li>Locked vs unlocked content</li>
           </ul>
-          <div class="placeholder-frame">Drop dashboard screenshots here</div>
         </article>
         <article class="proof-panel">
           <small>Member wins</small>
@@ -2369,7 +2351,6 @@
             <li>Income wins</li>
             <li>Consistency wins</li>
           </ul>
-          <div class="placeholder-frame">Drop member win screenshots here</div>
         </article>
         <article class="proof-panel">
           <small>Templates and tools preview</small>
@@ -2380,7 +2361,6 @@
             <li>Budget system preview</li>
             <li>AI prompt library</li>
           </ul>
-          <div class="placeholder-frame">Drop tools previews here</div>
         </article>
       </div>
       <div class="cta-strip">
@@ -2480,7 +2460,7 @@
         <div class="modules-grid">
           <article class="module-card">
             <div class="module-kicker">Module 01</div>
-            <h3>The Wake-Up</h3>
+            <h3>Own Your Future</h3>
             <p>The mindset shift that starts everything: nobody is coming to save you, so you need a system and a standard.</p>
             <ul class="lesson-list">
               <li>My story from helper to business owner</li>
@@ -2490,7 +2470,7 @@
           </article>
           <article class="module-card">
             <div class="module-kicker">Module 02</div>
-            <h3>Money Control</h3>
+            <h3>Take Control of Your Money</h3>
             <p>Budgeting for people who hate budgeting. Know the number, find the leak, and stop letting money disappear.</p>
             <ul class="lesson-list">
               <li>Zero-based budget setup</li>
@@ -2500,7 +2480,7 @@
           </article>
           <article class="module-card">
             <div class="module-kicker">Module 03</div>
-            <h3>Income Ladder</h3>
+            <h3>Grow Your Income</h3>
             <p>How to think about growing income from where you are, whether that is a job, trade, side hustle, or service business.</p>
             <ul class="lesson-list">
               <li>First $500/month side-income plan</li>
@@ -2510,7 +2490,17 @@
           </article>
           <article class="module-card">
             <div class="module-kicker">Module 04</div>
-            <h3>AI as a Tool</h3>
+            <h3>Start Your Side Business</h3>
+            <p>Lessons for starting a side business or trade while still working a job and learning through real pressure.</p>
+            <ul class="lesson-list">
+              <li>Turning a skill into a paid offer</li>
+              <li>Getting first customers and referrals</li>
+              <li>Keeping standards when you are tired</li>
+            </ul>
+          </article>
+          <article class="module-card">
+            <div class="module-kicker">Module 05</div>
+            <h3>Work Smarter with AI</h3>
             <p>Practical AI for people who want to move faster, plan better, and create more without pretending AI replaces work.</p>
             <ul class="lesson-list">
               <li>AI for personal planning and decisions</li>
@@ -2519,18 +2509,8 @@
             </ul>
           </article>
           <article class="module-card">
-            <div class="module-kicker">Module 05</div>
-            <h3>Business and Trades</h3>
-            <p>Lessons from starting a contracting company young while still working a job and learning through real pressure.</p>
-            <ul class="lesson-list">
-              <li>Turning a skill into a paid offer</li>
-              <li>Getting first customers and referrals</li>
-              <li>Keeping standards when you are tired</li>
-            </ul>
-          </article>
-          <article class="module-card">
             <div class="module-kicker">Module 06</div>
-            <h3>Property and Wealth Basics</h3>
+            <h3>Build Long-Term Wealth</h3>
             <p>How to think about first property decisions, renovation plans, long-term investing, and putting surplus to work.</p>
             <ul class="lesson-list">
               <li>Primary home as an investment mindset</li>
@@ -2541,17 +2521,6 @@
         </div>
       </div>
 
-      <div class="recording-card">
-        <div>
-          <h3>Record this intro first.</h3>
-          <p>This is the video that can live on the site and get chopped into TikToks, Reels, and shorts. Keep it raw, direct, and specific.</p>
-        </div>
-        <div class="hook-lines">
-          <div>"I went from zero to roughly $200K across income streams by 21, and I am still not pretending I made it."</div>
-          <div>"Most courses are sold by people at the finish line. Surplus is from someone still doing the work in real time."</div>
-          <div>"Nobody is coming to save you. That thought changed my life, and this community is built for people ready to act on it."</div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -2820,7 +2789,6 @@
 
 <script>
   const CONTACT_EMAIL = "hello@liveinsurplus.com";
-  const VIDEO_URL = "https://www.youtube.com/embed/aOQndPlfNhU?autoplay=1&rel=0&enablejsapi=1";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PAGE_TRANSITION_MS = 0;
   const query = new URLSearchParams(location.search);
@@ -3029,87 +2997,6 @@
       button.closest(".faq-item").classList.toggle("is-open");
     });
   });
-
-  const video = document.getElementById("storyVideo");
-  const source = document.getElementById("storyVideoSource");
-  const poster = document.getElementById("videoPoster");
-  let storyPlayer = null;
-  let youtubeApiPromise = null;
-  const getStoryEmbedUrl = () => {
-    const next = new URL(video.dataset.src || VIDEO_URL);
-    next.searchParams.set("origin", window.location.origin);
-    return next.href;
-  };
-  const loadYouTubeApi = () => {
-    if (window.YT?.Player) return Promise.resolve();
-    if (youtubeApiPromise) return youtubeApiPromise;
-    youtubeApiPromise = new Promise((resolve) => {
-      const previousReady = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => {
-        if (typeof previousReady === "function") previousReady();
-        resolve();
-      };
-      const script = document.createElement("script");
-      script.src = "https://www.youtube.com/iframe_api";
-      script.async = true;
-      document.head.appendChild(script);
-    });
-    return youtubeApiPromise;
-  };
-  const resetStoryThumbnail = () => {
-    poster.classList.remove("is-hidden");
-    if (video.tagName === "IFRAME") {
-      try { storyPlayer?.stopVideo?.(); } catch {}
-      storyPlayer = null;
-      video.src = "";
-      return;
-    }
-    video.pause?.();
-    video.currentTime = 0;
-  };
-  const attachStoryPlayer = async () => {
-    if (video.tagName !== "IFRAME" || storyPlayer || !video.src) return;
-    await loadYouTubeApi();
-    storyPlayer = new YT.Player(video, {
-      events: {
-        onStateChange(event) {
-          if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
-            resetStoryThumbnail();
-          }
-        }
-      }
-    });
-  };
-  if (VIDEO_URL && source) {
-    source.src = VIDEO_URL;
-    video.load();
-  }
-  poster.addEventListener("click", () => {
-    if (!VIDEO_URL) {
-      showToast("Add your video URL in VIDEO_URL to enable playback.");
-      return;
-    }
-    poster.classList.add("is-hidden");
-    trackEvent("story_video_started");
-    if (video.tagName === "IFRAME") {
-      video.src = getStoryEmbedUrl();
-      attachStoryPlayer();
-      return;
-    }
-    video.play().catch(() => showToast("Press play in the video controls to start."));
-  });
-  const videoShell = document.querySelector(".video-shell");
-  if (videoShell) {
-    const videoVisibility = new IntersectionObserver(([entry]) => {
-      if (!poster.classList.contains("is-hidden")) return;
-      if (!entry.isIntersecting || entry.intersectionRatio < .35) resetStoryThumbnail();
-    }, { threshold: [0, .35, .7] });
-    videoVisibility.observe(videoShell);
-  }
-  video?.addEventListener?.("pause", () => {
-    if (video.tagName !== "IFRAME") resetStoryThumbnail();
-  });
-  window.addEventListener("pagehide", resetStoryThumbnail);
 
   document.getElementById("signupForm").addEventListener("submit", async (event) => {
     event.preventDefault();

@@ -5,6 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0a0a0c" />
 <title>Surplus by Rosario - Build Income, Skills, and Options</title>
+<meta name="description" content="Surplus by Rosario helps job-holders and trades workers build income and money skills. Founding Beta is $30/month, invite-only, and capped at 10." />
+<link rel="canonical" href="https://liveinsurplus.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Surplus by Rosario" />
+<meta property="og:title" content="Surplus by Rosario" />
+<meta property="og:description" content="Nobody is coming to save you. Founding Beta is $30/month, invite-only, and capped at 10 members. The waitlist is free and does not reserve a spot." />
+<meta property="og:url" content="https://liveinsurplus.com/" />
+<meta property="og:image" content="https://liveinsurplus.com/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Surplus by Rosario" />
+<meta name="twitter:description" content="Nobody is coming to save you. Founding Beta is $30/month, invite-only, and capped at 10 members." />
+<meta name="twitter:image" content="https://liveinsurplus.com/assets/og-image.png" />
+<meta name="twitter:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 <style>
   html,body{background:#0a0a0c;color:#f4efe2;color-scheme:dark}
   html.preload-transition::before{
@@ -32,7 +52,7 @@
     --bg-2:#101013;
     --ink:#f4efe2;
     --ink-dim:#c2bbb0;
-    --ink-faint:#6e685f;
+    --ink-faint:#888278;
     --gold:#b99a55;
     --gold-bright:#d8bb70;
     --gold-deep:#806936;
@@ -110,16 +130,19 @@
   .nav-links{display:flex;align-items:center;gap:24px}
   .nav-links a{color:var(--ink-dim);text-decoration:none;font-size:14px;transition:.25s color,.25s background}
   .nav-links a:hover,.nav-links a.is-active{color:var(--gold-bright)}
-  .nav-links a.nav-cta{color:var(--ink)}
+  .nav-links a.nav-cta{color:#0a0a0c}
+  .nav-links a.nav-cta:hover{color:#0a0a0c}
   .nav-menu-toggle{
     display:none;
-    width:42px;
+    min-width:72px;
     height:42px;
+    padding:0 12px;
     border-radius:14px;
     border:1px solid var(--line);
     background:rgba(255,255,255,.035);
     color:var(--ink);
     font-family:inherit;
+    font-size:13px;
     font-weight:700;
     cursor:pointer;
   }
@@ -128,12 +151,11 @@
     border-radius:999px;
     padding:11px 18px;
     background:var(--gold);
-    color:var(--ink);
+    color:#0a0a0c;
     font-family:inherit;
     font-size:14px;
     font-weight:600;
     cursor:pointer;
-    text-shadow:0 1px 10px rgba(0,0,0,.28);
   }
   .nav-cta:hover{background:var(--gold-bright)}
   body.nav-scrolled nav{
@@ -143,7 +165,7 @@
     box-shadow:0 16px 50px rgba(0,0,0,.34);
   }
   body.nav-scrolled .logo-mark{box-shadow:0 0 20px rgba(185,154,85,.25),inset 0 1px 0 rgba(255,255,255,.32)}
-  @media(max-width:860px){
+  @media(max-width:1100px){
     body.nav-open{overflow:hidden}
     .nav-menu-toggle{display:grid;place-items:center}
     .nav-links{
@@ -169,9 +191,12 @@
     body.nav-open .nav-links{opacity:1;transform:translateY(0);pointer-events:auto}
     .nav-links a{padding:12px 14px;border-radius:14px}
     .nav-links a:hover{background:rgba(185,154,85,.08)}
+    .nav-links a.nav-cta:hover{color:#0a0a0c;background:var(--gold-bright)}
     .nav-links .nav-cta{display:flex;justify-content:center;margin-top:4px}
     nav{padding:14px 18px}
     body.nav-scrolled nav{padding:12px 18px}
+  }
+  @media(max-width:860px){
     .wrap{padding:0 20px}
   }
   .page-transition{
@@ -739,6 +764,7 @@
   .hero .btn-row,.hero .hero-meta{transform:translate3d(0,calc(var(--hero-progress,0) * 8px),0)}
   em{font-style:italic;color:var(--gold-bright);font-weight:300}
   .lede{max-width:610px;color:var(--ink-dim);font-size:20px;line-height:1.58;margin-bottom:36px}
+  .hero-offer{max-width:640px;margin:-12px 0 32px;color:var(--ink);font-size:17px;line-height:1.55;font-weight:500}
   .btn-row{display:flex;flex-wrap:wrap;gap:14px}
   .btn{
     display:inline-flex;
@@ -1024,7 +1050,12 @@
   }
   .section-lede{max-width:700px;color:var(--ink-dim);font-size:18px;line-height:1.65;margin-bottom:46px}
 
-  .story-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr);gap:48px;align-items:start}
+  .story-layout{display:grid;gap:8px}
+  .story-layout:has(.story-video-slot:not([hidden])){grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:48px;align-items:start}
+  .story-video-slot{position:sticky;top:104px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018));overflow:hidden;box-shadow:0 36px 90px rgba(0,0,0,.48)}
+  .story-video-slot[hidden]{display:none !important}
+  .story-video-frame{aspect-ratio:16/9;background:#000}
+  .story-video-frame iframe,.story-video-frame video{width:100%;height:100%;border:0;display:block;background:#000}
   .video-shell{
     position:sticky;
     top:104px;
@@ -1048,9 +1079,7 @@
     justify-content:center;
     padding:0;
     cursor:pointer;
-    background:
-      url("https://img.youtube.com/vi/aOQndPlfNhU/maxresdefault.jpg") center/cover,
-      linear-gradient(145deg,#18171a,#050506);
+    background:linear-gradient(145deg,#18171a,#050506);
     opacity:1;
     transition:opacity .28s ease,transform .28s ease;
   }
@@ -1109,8 +1138,10 @@
   .video-caption span{color:var(--ink-dim);font-size:13px}
   .story-panel{
     display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
     gap:16px;
   }
+  .story-layout:has(.story-video-slot:not([hidden])) .story-panel{grid-template-columns:1fr}
   .story-card{
     border:1px solid var(--line);
     border-radius:18px;
@@ -1857,6 +1888,7 @@
 
   footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:42px 0;color:var(--ink-faint);font-size:13px}
   .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .footer-explore{margin-bottom:22px}
   .footer-links{display:flex;gap:20px;flex-wrap:wrap}
   .footer-links a{color:var(--ink-faint);text-decoration:none}
   .footer-links a:hover{color:var(--gold-bright)}
@@ -1879,12 +1911,12 @@
   .toast.is-visible{transform:translate(-50%,0)}
 
   @media(max-width:980px){
-    .hero-grid,.story-grid,.pricing-card,.signup-grid,.sheets-grid,.modules-head,.recording-card,.audience-grid,.compare-grid,.course-preview{grid-template-columns:1fr}
+    .hero-grid,.story-layout,.story-panel,.pricing-card,.signup-grid,.sheets-grid,.modules-head,.recording-card,.audience-grid,.compare-grid,.course-preview{grid-template-columns:1fr}
     .hero{align-items:flex-start}
     .hero-card{min-height:430px}
     .hero-orbit{inset:22px}
     .insight-left{display:none}
-    .video-shell{position:relative;top:0;max-width:none}
+    .story-video-slot{position:relative;top:0}
     .features-grid{grid-template-columns:repeat(2,1fr)}
     .outcomes-grid{grid-template-columns:repeat(2,1fr)}
     .proof-stats{grid-template-columns:repeat(2,1fr)}
@@ -1929,7 +1961,7 @@
     .motion-ready .scroll-reveal[data-reveal="right"]{transform:translate3d(0,30px,0) scale(.985)}
     .motion-ready .scroll-reveal[data-reveal="left"].is-visible,
     .motion-ready .scroll-reveal[data-reveal="right"].is-visible{transform:translate3d(0,0,0) scale(1)}
-    .story-grid{gap:30px}
+    .story-layout{gap:22px}
     .story-quote{font-size:clamp(25px,8vw,34px)}
     .story-card h3{font-size:22px}
     .features-grid,.proof-grid,.proof-stats,.modules-grid,.thirty-grid,.preview-grid,.wins-grid,.outcomes-grid,.proof-showcase{grid-template-columns:1fr}
@@ -1991,14 +2023,9 @@
     <button class="nav-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primaryNav">Menu</button>
     <div class="nav-links" id="primaryNav">
       <a href="#fit" data-scroll="#fit">For You</a>
-      <a href="#story" data-scroll="#story">My Story</a>
-      <a href="#framework" data-scroll="#framework">Framework</a>
-      <a href="#build" data-scroll="#build">What You Build</a>
-      <a href="#community" data-scroll="#community">Community</a>
-      <a href="/surplus-course.html">Inside</a>
-      <a href="/surplus-member.html?limited=1">Portal Preview</a>
-      <a id="memberPortalLink" href="/surplus-member.html" aria-label="Member sign in to Surplus">Member sign in</a>
+      <a href="/surplus-course.html">What's Inside</a>
       <a href="#pricing" data-scroll="#pricing">Pricing</a>
+      <a id="memberPortalLink" href="/surplus-member.html" aria-label="Sign in to Surplus">Sign in</a>
       <a class="nav-cta nav-cta-link" href="#signup" data-scroll="#signup">Join Waitlist</a>
     </div>
   </div>
@@ -2015,9 +2042,10 @@
         <div class="eyebrow">Transformation system for builders</div>
         <h1>Nobody is coming to <em>save you.</em></h1>
         <p class="lede">Surplus is the roadmap for people ready to stop surviving, start building income, and create a life with more options.</p>
-        <p class="lede" style="font-size:17px;margin-top:-18px">No hype. No fake guru promises. Just practical lessons, real assignments, and a community built to help you turn skills into income and income into freedom.</p>
+        <p class="lede" style="font-size:17px;margin-top:-18px;margin-bottom:18px">No hype. No fake guru promises. Just practical lessons, real assignments, and a community built to help you turn skills into income and income into freedom.</p>
+        <p class="hero-offer">Founding Beta is $30/month, invite-only, and capped at 10 members. The waitlist is free and does not reserve a spot.</p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="#signup" data-scroll="#signup">Join the Waitlist <span aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn-primary" href="#signup" data-scroll="#signup">Join the Free Waitlist <span aria-hidden="true">&rarr;</span></a>
           <a class="btn btn-ghost" href="#build" data-scroll="#build">See What's Inside</a>
         </div>
         <div class="hero-meta" aria-label="Membership highlights">
@@ -2124,45 +2152,12 @@
       <h2 class="section-title">Built from real experience. Not theory.</h2>
       <p class="section-lede">I am not selling rented success. I built Surplus for people who want a starting point, a system, and real momentum.</p>
 
-      <div class="story-grid">
-        <div class="video-shell">
-          <div class="video-frame">
-            <iframe
-              id="storyVideo"
-              title="Surplus story video example"
-              src=""
-              data-video-id="aOQndPlfNhU"
-              data-src="https://www.youtube.com/embed/aOQndPlfNhU?autoplay=1&rel=0&enablejsapi=1"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen>
-            </iframe>
-            <div class="video-poster" id="videoPoster">
-              <div class="video-poster-content">
-                <div class="video-topline">
-                  <span>Story video</span>
-                  <span>Example - YouTube</span>
-                </div>
-                <div class="video-main-action">
-                  <button class="play" type="button" aria-label="Play Rosario story video">&#9654;</button>
-                  <div class="video-copy">
-                    <h3>Watch the climb first.</h3>
-                    <p>This example video holds the place for your final Rosario story: what changed, why Surplus exists, and where members should start.</p>
-                  </div>
-                </div>
-                <div class="video-progress" aria-hidden="true"><span></span></div>
-              </div>
-            </div>
-          </div>
-          <div class="video-caption">
-            <div>
-              <strong>Watch the story first</strong>
-              <span>Then start with the exact next step.</span>
-            </div>
-            <a class="btn btn-ghost" href="#framework" data-scroll="#framework">Learn the Framework</a>
-          </div>
+      <div class="story-layout">
+        <div class="story-video-slot" hidden>
+          <!-- Drop the finished story video in .story-video-frame and remove hidden. -->
+          <div class="story-video-frame" data-story-video></div>
         </div>
-
-        <div>
+        <div class="story-copy">
           <p class="story-quote">The moment it clicked: nobody is coming to save you. You either take control, or you stay where you are.</p>
           <div class="story-panel">
             <article class="story-card">
@@ -2353,11 +2348,10 @@
     </div>
   </section>
 
-  <section id="proof">
+  <section id="proof" hidden>
     <div class="wrap">
       <div class="section-eyebrow">What Members See</div>
       <h2 class="section-title">Proof beats promises.</h2>
-      <p class="section-lede">Use these sections to drop real screenshots and wins so first-time visitors can see the product instead of imagining it.</p>
       <div class="proof-showcase">
         <article class="proof-panel">
           <small>Discord screenshots</small>
@@ -2368,7 +2362,6 @@
             <li>Weekly accountability check-ins</li>
             <li>Member questions and wins</li>
           </ul>
-          <div class="placeholder-frame">Drop Discord screenshots here</div>
         </article>
         <article class="proof-panel">
           <small>Course dashboard screenshots</small>
@@ -2379,7 +2372,6 @@
             <li>Course module view</li>
             <li>Locked vs unlocked content</li>
           </ul>
-          <div class="placeholder-frame">Drop dashboard screenshots here</div>
         </article>
         <article class="proof-panel">
           <small>Member wins</small>
@@ -2390,7 +2382,6 @@
             <li>Income wins</li>
             <li>Consistency wins</li>
           </ul>
-          <div class="placeholder-frame">Drop member win screenshots here</div>
         </article>
         <article class="proof-panel">
           <small>Templates and tools preview</small>
@@ -2401,7 +2392,6 @@
             <li>Budget system preview</li>
             <li>AI prompt library</li>
           </ul>
-          <div class="placeholder-frame">Drop tools previews here</div>
         </article>
       </div>
       <div class="cta-strip">
@@ -2495,13 +2485,13 @@
             <div class="section-eyebrow">Course Modules</div>
             <h2 class="section-title" style="margin-bottom:0">What members unlock inside Surplus.</h2>
           </div>
-          <p>Start with personal foundation, then move into money control, income growth, AI, business, and wealth building. The point is not to watch everything in one weekend. The point is to run the system, post wins, ask questions, and keep climbing with people doing the same thing.</p>
+          <p>Start by owning your future, then move into money, income, a side business, AI, and long-term wealth. The point is not to watch everything in one weekend. The point is to run the system, post wins, ask questions, and keep climbing with people doing the same thing.</p>
         </div>
 
         <div class="modules-grid">
           <article class="module-card">
             <div class="module-kicker">Module 01</div>
-            <h3>The Wake-Up</h3>
+            <h3>Own Your Future</h3>
             <p>The mindset shift that starts everything: nobody is coming to save you, so you need a system and a standard.</p>
             <ul class="lesson-list">
               <li>My story from helper to business owner</li>
@@ -2511,7 +2501,7 @@
           </article>
           <article class="module-card">
             <div class="module-kicker">Module 02</div>
-            <h3>Money Control</h3>
+            <h3>Take Control of Your Money</h3>
             <p>Budgeting for people who hate budgeting. Know the number, find the leak, and stop letting money disappear.</p>
             <ul class="lesson-list">
               <li>Zero-based budget setup</li>
@@ -2521,7 +2511,7 @@
           </article>
           <article class="module-card">
             <div class="module-kicker">Module 03</div>
-            <h3>Income Ladder</h3>
+            <h3>Grow Your Income</h3>
             <p>How to think about growing income from where you are, whether that is a job, trade, side hustle, or service business.</p>
             <ul class="lesson-list">
               <li>First $500/month side-income plan</li>
@@ -2531,7 +2521,17 @@
           </article>
           <article class="module-card">
             <div class="module-kicker">Module 04</div>
-            <h3>AI as a Tool</h3>
+            <h3>Start Your Side Business</h3>
+            <p>Lessons for starting a side business or trade while still working a job and learning through real pressure.</p>
+            <ul class="lesson-list">
+              <li>Turning a skill into a paid offer</li>
+              <li>Getting first customers and referrals</li>
+              <li>Keeping standards when you are tired</li>
+            </ul>
+          </article>
+          <article class="module-card">
+            <div class="module-kicker">Module 05</div>
+            <h3>Work Smarter with AI</h3>
             <p>Practical AI for people who want to move faster, plan better, and create more without pretending AI replaces work.</p>
             <ul class="lesson-list">
               <li>AI for personal planning and decisions</li>
@@ -2540,18 +2540,8 @@
             </ul>
           </article>
           <article class="module-card">
-            <div class="module-kicker">Module 05</div>
-            <h3>Business and Trades</h3>
-            <p>Lessons from starting a contracting company young while still working a job and learning through real pressure.</p>
-            <ul class="lesson-list">
-              <li>Turning a skill into a paid offer</li>
-              <li>Getting first customers and referrals</li>
-              <li>Keeping standards when you are tired</li>
-            </ul>
-          </article>
-          <article class="module-card">
             <div class="module-kicker">Module 06</div>
-            <h3>Property and Wealth Basics</h3>
+            <h3>Build Long-Term Wealth</h3>
             <p>How to think about first property decisions, renovation plans, long-term investing, and putting surplus to work.</p>
             <ul class="lesson-list">
               <li>Primary home as an investment mindset</li>
@@ -2562,17 +2552,6 @@
         </div>
       </div>
 
-      <div class="recording-card">
-        <div>
-          <h3>Record this intro first.</h3>
-          <p>This is the video that can live on the site and get chopped into TikToks, Reels, and shorts. Keep it raw, direct, and specific.</p>
-        </div>
-        <div class="hook-lines">
-          <div>"I went from zero to roughly $200K across income streams by 21, and I am still not pretending I made it."</div>
-          <div>"Most courses are sold by people at the finish line. Surplus is from someone still doing the work in real time."</div>
-          <div>"Nobody is coming to save you. That thought changed my life, and this community is built for people ready to act on it."</div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -2821,17 +2800,27 @@
 </main>
 
 <footer>
-  <div class="wrap footer-inner">
-    <div class="logo" aria-label="Surplus by Rosario">
-      <span class="logo-mark" style="width:28px;height:28px;border-radius:8px;font-size:16px">S</span>
-      <span>&copy; 2026 Surplus by Rosario. All rights reserved.</span>
-    </div>
-    <div class="footer-links">
-      <a href="/terms.html">Terms</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/refund-policy.html">Refunds</a>
-      <a href="/disclaimer.html">Disclaimer</a>
-      <a href="mailto:hello@liveinsurplus.com?subject=Surplus%20Question">Contact</a>
+  <div class="wrap">
+    <nav class="footer-links footer-explore" aria-label="More on this page">
+      <a href="#story" data-scroll="#story">My Story</a>
+      <a href="#framework" data-scroll="#framework">Framework</a>
+      <a href="#build" data-scroll="#build">What You Build</a>
+      <a href="#community" data-scroll="#community">Community</a>
+      <a href="/surplus-course.html">What's Inside</a>
+      <a href="/surplus-member.html?limited=1">Portal Preview</a>
+    </nav>
+    <div class="footer-inner">
+      <div class="logo" aria-label="Surplus by Rosario">
+        <span class="logo-mark" style="width:28px;height:28px;border-radius:8px;font-size:16px">S</span>
+        <span>&copy; 2026 Surplus by Rosario. All rights reserved.</span>
+      </div>
+      <div class="footer-links">
+        <a href="/terms.html">Terms</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/refund-policy.html">Refunds</a>
+        <a href="/disclaimer.html">Disclaimer</a>
+        <a href="mailto:hello@liveinsurplus.com?subject=Surplus%20Question">Contact</a>
+      </div>
     </div>
   </div>
 </footer>
@@ -2840,7 +2829,6 @@
 
 <script>
   const CONTACT_EMAIL = "hello@liveinsurplus.com";
-  const VIDEO_URL = "https://www.youtube.com/embed/aOQndPlfNhU?autoplay=1&rel=0&enablejsapi=1";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PAGE_TRANSITION_MS = 0;
   const query = new URLSearchParams(location.search);
@@ -2894,7 +2882,7 @@
       ".section-title",
       ".section-lede",
       ".fit-card",
-      ".story-grid > *",
+      ".story-copy",
       ".framework-card",
       ".feature",
       ".story-card",
@@ -2916,8 +2904,8 @@
     revealItems.forEach((item, index) => {
       item.classList.add("scroll-reveal");
       item.style.setProperty("--reveal-delay", `${Math.min(index % 6, 5) * 70}ms`);
-      if (item.matches(".story-grid > :first-child,.course-preview > :first-child,.pricing-card > :first-child,.signup-grid > :first-child")) item.dataset.reveal = "left";
-      if (item.matches(".story-grid > :last-child,.course-preview > :last-child,.pricing-card > :last-child,.signup-grid > :last-child")) item.dataset.reveal = "right";
+      if (item.matches(".course-preview > :first-child,.pricing-card > :first-child,.signup-grid > :first-child")) item.dataset.reveal = "left";
+      if (item.matches(".course-preview > :last-child,.pricing-card > :last-child,.signup-grid > :last-child")) item.dataset.reveal = "right";
     });
     document.body.classList.add("motion-ready");
 
@@ -3005,29 +2993,37 @@
   }, { rootMargin: "-34% 0px -54% 0px", threshold: [.12, .28, .45] });
   sectionLinks.forEach(({ section }) => activeObserver.observe(section));
 
+  const menuToggle = document.querySelector(".nav-menu-toggle");
+  const setNavOpen = (isOpen) => {
+    document.body.classList.toggle("nav-open", isOpen);
+    if (!menuToggle) return;
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.textContent = isOpen ? "Close" : "Menu";
+    menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+  };
   document.querySelectorAll("[data-scroll]").forEach((item) => {
     item.addEventListener("click", (event) => {
       const selector = item.getAttribute("data-scroll");
       const target = selector ? document.querySelector(selector) : null;
       if (!target) return;
       event.preventDefault();
-      document.body.classList.remove("nav-open");
-      document.querySelector(".nav-menu-toggle")?.setAttribute("aria-expanded", "false");
+      setNavOpen(false);
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   });
 
-  const menuToggle = document.querySelector(".nav-menu-toggle");
   menuToggle?.addEventListener("click", () => {
-    const isOpen = document.body.classList.toggle("nav-open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    setNavOpen(!document.body.classList.contains("nav-open"));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
+      setNavOpen(false);
+      menuToggle?.focus();
+    }
   });
 
   document.querySelectorAll('a[href]').forEach((link) => {
-    link.addEventListener("click", () => {
-      document.body.classList.remove("nav-open");
-      document.querySelector(".nav-menu-toggle")?.setAttribute("aria-expanded", "false");
-    });
+    link.addEventListener("click", () => setNavOpen(false));
   });
 
   document.querySelectorAll(".faq-button").forEach((button) => {
@@ -3035,87 +3031,6 @@
       button.closest(".faq-item").classList.toggle("is-open");
     });
   });
-
-  const video = document.getElementById("storyVideo");
-  const source = document.getElementById("storyVideoSource");
-  const poster = document.getElementById("videoPoster");
-  let storyPlayer = null;
-  let youtubeApiPromise = null;
-  const getStoryEmbedUrl = () => {
-    const next = new URL(video.dataset.src || VIDEO_URL);
-    next.searchParams.set("origin", window.location.origin);
-    return next.href;
-  };
-  const loadYouTubeApi = () => {
-    if (window.YT?.Player) return Promise.resolve();
-    if (youtubeApiPromise) return youtubeApiPromise;
-    youtubeApiPromise = new Promise((resolve) => {
-      const previousReady = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => {
-        if (typeof previousReady === "function") previousReady();
-        resolve();
-      };
-      const script = document.createElement("script");
-      script.src = "https://www.youtube.com/iframe_api";
-      script.async = true;
-      document.head.appendChild(script);
-    });
-    return youtubeApiPromise;
-  };
-  const resetStoryThumbnail = () => {
-    poster.classList.remove("is-hidden");
-    if (video.tagName === "IFRAME") {
-      try { storyPlayer?.stopVideo?.(); } catch {}
-      storyPlayer = null;
-      video.src = "";
-      return;
-    }
-    video.pause?.();
-    video.currentTime = 0;
-  };
-  const attachStoryPlayer = async () => {
-    if (video.tagName !== "IFRAME" || storyPlayer || !video.src) return;
-    await loadYouTubeApi();
-    storyPlayer = new YT.Player(video, {
-      events: {
-        onStateChange(event) {
-          if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
-            resetStoryThumbnail();
-          }
-        }
-      }
-    });
-  };
-  if (VIDEO_URL && source) {
-    source.src = VIDEO_URL;
-    video.load();
-  }
-  poster.addEventListener("click", () => {
-    if (!VIDEO_URL) {
-      showToast("Add your video URL in VIDEO_URL to enable playback.");
-      return;
-    }
-    poster.classList.add("is-hidden");
-    trackEvent("story_video_started");
-    if (video.tagName === "IFRAME") {
-      video.src = getStoryEmbedUrl();
-      attachStoryPlayer();
-      return;
-    }
-    video.play().catch(() => showToast("Press play in the video controls to start."));
-  });
-  const videoShell = document.querySelector(".video-shell");
-  if (videoShell) {
-    const videoVisibility = new IntersectionObserver(([entry]) => {
-      if (!poster.classList.contains("is-hidden")) return;
-      if (!entry.isIntersecting || entry.intersectionRatio < .35) resetStoryThumbnail();
-    }, { threshold: [0, .35, .7] });
-    videoVisibility.observe(videoShell);
-  }
-  video?.addEventListener?.("pause", () => {
-    if (video.tagName !== "IFRAME") resetStoryThumbnail();
-  });
-  window.addEventListener("pagehide", resetStoryThumbnail);
 
   document.getElementById("signupForm").addEventListener("submit", async (event) => {
     event.preventDefault();

@@ -4,13 +4,33 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
 <title>Surplus — Member Dashboard</title>
+<meta name="description" content="Sign in to the Surplus member dashboard for the six modules, templates, AI prompts, and Discord." />
+<link rel="canonical" href="https://liveinsurplus.com/surplus-member.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Surplus by Rosario" />
+<meta property="og:title" content="Surplus member sign in" />
+<meta property="og:description" content="Sign in to the Surplus member dashboard for the six modules, templates, AI prompts, and Discord." />
+<meta property="og:url" content="https://liveinsurplus.com/surplus-member.html" />
+<meta property="og:image" content="https://liveinsurplus.com/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Surplus member sign in" />
+<meta name="twitter:description" content="Sign in to the Surplus member dashboard for the six modules, templates, AI prompts, and Discord." />
+<meta name="twitter:image" content="https://liveinsurplus.com/assets/og-image.png" />
+<meta name="twitter:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0a0a0c; --bg-2:#101013; --bg-3:#16161a;
-    --ink:#f4efe2; --ink-dim:#9d9890; --ink-faint:#5e5a52;
+    --ink:#f4efe2; --ink-dim:#9d9890; --ink-faint:#888278;
     --gold:#b99a55; --gold-bright:#d4b66a; --gold-deep:#8a7340;
     --gold-text:var(--gold-bright);
     /* Neutral borders by default — gold ONLY when something is active or featured */
@@ -2523,7 +2543,7 @@
             <div class="module-badge" id="continueModuleBadge">Module 1 · Foundation</div>
           </div>
           <div class="continue-body">
-            <h3 class="card-title" id="continueModuleTitle">The Wake-Up</h3>
+            <h3 class="card-title" id="continueModuleTitle">Own Your Future</h3>
             <div class="continue-meta">
               <span id="continueModuleDuration">38 min</span>
               <span id="continueModuleContext">Assignment included</span>
@@ -2838,7 +2858,7 @@
       <button class="module-detail-back" type="button" onclick="navigateTo('spreadsheets')">← Back to member tools</button>
       <div class="page-head">
         <div>
-          <div class="page-eyebrow">Module 4 Member Tool</div>
+          <div class="page-eyebrow">Module 5 Member Tool</div>
           <h1 class="page-title">AI <em>Workbench.</em></h1>
           <p class="page-sub">Build reusable prompts and reviewable workflows for work you already understand. AI drafts. You verify the final result.</p>
         </div>
@@ -2919,14 +2939,14 @@ Reusable template</div>
             <div class="ai-library" id="aiWorkflowLibrary"></div>
           </section>
         </div>
-        <div class="ai-workbench-actions"><div class="ai-save-status">Use this workbench to build drafts and systems. You remain responsible for facts, safety, scope, pricing, and final decisions.</div><button class="btn btn-ghost btn-sm" type="button" onclick="openModuleDetail(4)">Return to Module 4</button></div>
+        <div class="ai-workbench-actions"><div class="ai-save-status">Use this workbench to build drafts and systems. You remain responsible for facts, safety, scope, pricing, and final decisions.</div><button class="btn btn-ghost btn-sm" type="button" onclick="openModuleDetail(5)">Return to Module 5</button></div>
       </div>
     </section>
 
     <!-- ===== SERVICE OPERATIONS ===== -->
     <section class="section" id="section-service-operations">
       <button class="module-detail-back" type="button" onclick="navigateTo('spreadsheets')">← Back to member tools</button>
-      <div class="page-head"><div><div class="page-eyebrow">Module 5 Member Tool</div><h1 class="page-title">Service <em>Operations.</em></h1><p class="page-sub">Turn a service offer into a repeatable delivery process: clear scope, consistent quality, and better customer follow-through.</p></div></div>
+      <div class="page-head"><div><div class="page-eyebrow">Module 4 Member Tool</div><h1 class="page-title">Service <em>Operations.</em></h1><p class="page-sub">Turn a service offer into a repeatable delivery process: clear scope, consistent quality, and better customer follow-through.</p></div></div>
       <div class="card service-operations-locked" id="serviceOperationsLocked" hidden><div class="page-eyebrow">Membership required</div><h2>Your service system is saved.</h2><p>An active Surplus membership is required to use and update Service Operations. Resubscribe to return to your work.</p><button class="btn btn-primary" type="button" onclick="resubscribe()">View membership options →</button></div>
       <div id="serviceOperationsWorkspace">
         <div class="service-operations-grid">
@@ -2958,7 +2978,7 @@ Reusable template</div>
           <aside class="card service-operations-card"><h2>Message starters</h2><p>Load concise professional templates as drafts, then make them yours.</p><div class="ai-starter-list"><button class="service-starter" type="button" onclick="loadServiceMessageStarter('scopeConfirmation')"><strong>Scope confirmation</strong><span>Confirm scope, price, timing, and approval for changes.</span></button><button class="service-starter" type="button" onclick="loadServiceMessageStarter('scheduleConfirmation')"><strong>Schedule confirmation</strong><span>Confirm arrival window and any preparation needed.</span></button><button class="service-starter" type="button" onclick="loadServiceMessageStarter('completionFollowUp')"><strong>Completion follow-up</strong><span>Close the loop after the work is complete.</span></button></div></aside>
         </div>
 
-        <div class="service-operations-actions"><div class="service-operations-status" id="serviceOperationsSaveStatus" aria-live="polite">Your service system saves only when you choose Save Service Operations.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" onclick="openModuleDetail(5)">Return to Module 5</button><button class="btn btn-primary" type="button" id="saveServiceOperationsButton" onclick="saveServiceOperations()">Save Service Operations</button></div></div>
+        <div class="service-operations-actions"><div class="service-operations-status" id="serviceOperationsSaveStatus" aria-live="polite">Your service system saves only when you choose Save Service Operations.</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" onclick="openModuleDetail(4)">Return to Module 4</button><button class="btn btn-primary" type="button" id="saveServiceOperationsButton" onclick="saveServiceOperations()">Save Service Operations</button></div></div>
       </div>
     </section>
 
@@ -3828,7 +3848,7 @@ const MODULES = [
   {
     "n": 1,
     "stage": "Foundation",
-    "title": "The Wake-Up",
+    "title": "Own Your Future",
     "desc": "Your story, standards, schedule, and the “nobody is coming to save you” operating system.",
     "duration": "38 min",
     "lessons": [
@@ -3851,8 +3871,8 @@ const MODULES = [
   },
   {
     "n": 2,
-    "stage": "Money Control",
-    "title": "Control the Number",
+    "stage": "Money",
+    "title": "Take Control of Your Money",
     "desc": "Audit cash flow, install a simple budget, build a buffer, and stop reacting to every expense.",
     "duration": "64 min",
     "lessons": [
@@ -3876,7 +3896,7 @@ const MODULES = [
   {
     "n": 3,
     "stage": "Income",
-    "title": "Build the Income Ladder",
+    "title": "Grow Your Income",
     "desc": "Turn your current job, trade, service, or skill into the next $500 and then the next level.",
     "duration": "72 min",
     "lessons": [
@@ -3899,56 +3919,56 @@ const MODULES = [
   },
   {
     "n": 4,
-    "stage": "Leverage",
-    "title": "AI as a Daily Tool",
-    "desc": "Use AI for planning, research, communication, operations, and producing better work faster.",
-    "duration": "55 min",
-    "lessons": [
-      {
-        "id": "4-1",
-        "title": "AI fundamentals without the hype",
-        "summary": "Treat AI like a practical assistant, not a shortcut to expertise."
-      },
-      {
-        "id": "4-2",
-        "title": "Your personal AI operating system",
-        "summary": "Build reusable prompts that produce a useful first draft every time."
-      },
-      {
-        "id": "4-3",
-        "title": "Business workflows and reusable prompts",
-        "summary": "Turn one repeated task into a reviewable AI-assisted workflow."
-      }
-    ]
-  },
-  {
-    "n": 5,
-    "stage": "Operator",
-    "title": "Business and Trades",
+    "stage": "Side Business",
+    "title": "Start Your Side Business",
     "desc": "Lessons from learning the trades, working a full-time job, earning trust, and building a service company.",
     "duration": "61 min",
     "lessons": [
       {
-        "id": "5-1",
+        "id": "4-1",
         "title": "Starting before you feel ready",
         "summary": "Use small, responsible reps to earn confidence."
       },
       {
-        "id": "5-2",
+        "id": "4-2",
         "title": "Standards, estimates, and customer trust",
         "summary": "Use a simple quality system so customers know what to expect and can trust the result."
       },
       {
-        "id": "5-3",
+        "id": "4-3",
         "title": "From helper to owner-operator",
         "summary": "Shift from doing tasks to building repeatable systems."
       }
     ]
   },
   {
+    "n": 5,
+    "stage": "AI",
+    "title": "Work Smarter with AI",
+    "desc": "Use AI for planning, research, communication, operations, and producing better work faster.",
+    "duration": "55 min",
+    "lessons": [
+      {
+        "id": "5-1",
+        "title": "AI fundamentals without the hype",
+        "summary": "Treat AI like a practical assistant, not a shortcut to expertise."
+      },
+      {
+        "id": "5-2",
+        "title": "Your personal AI operating system",
+        "summary": "Build reusable prompts that produce a useful first draft every time."
+      },
+      {
+        "id": "5-3",
+        "title": "Business workflows and reusable prompts",
+        "summary": "Turn one repeated task into a reviewable AI-assisted workflow."
+      }
+    ]
+  },
+  {
     "n": 6,
     "stage": "Surplus",
-    "title": "Property and Wealth Basics",
+    "title": "Build Long-Term Wealth",
     "desc": "Make better first-property decisions and learn what to do with the gap once income exceeds lifestyle.",
     "duration": "58 min",
     "lessons": [
@@ -3975,8 +3995,8 @@ const SHEETS = [
   { module:1, name:'Foundation Plan', desc:'Set a 12-month target, two operating standards, and protected weekly blocks.', tool:'foundation-plan', action:'Open Foundation Plan', format:'Interactive member tool' },
   { module:2, name:'Money System Planner', desc:'Use your real numbers to see your surplus, assign each dollar, and build your buffer.', tool:'money-planner', action:'Open Money Planner', format:'Interactive member tool' },
   { module:3, name:'Offer & Outreach Tracker', desc:'Build one useful offer, track real outreach, and use the replies to improve your next move.', tool:'offer-tracker', action:'Open Offer Tracker', format:'Interactive member tool' },
-  { module:4, name:'AI Workbench', desc:'Build reusable prompts and human-reviewed workflows for planning, communication, and research.', tool:'ai-workbench', action:'Open AI Workbench', format:'Interactive member tool' },
-  { module:5, name:'Service Operations', desc:'Build the scope, quality checks, closeout process, and messages that make delivery repeatable.', tool:'service-operations', action:'Open Service Operations', format:'Interactive member tool' },
+  { module:4, name:'Service Operations', desc:'Build the scope, quality checks, closeout process, and messages that make delivery repeatable.', tool:'service-operations', action:'Open Service Operations', format:'Interactive member tool' },
+  { module:5, name:'AI Workbench', desc:'Build reusable prompts and human-reviewed workflows for planning, communication, and research.', tool:'ai-workbench', action:'Open AI Workbench', format:'Interactive member tool' },
   { module:6, name:'Property Readiness', desc:'Plan your readiness, carrying costs, buy box, reserves, and capital order before pursuing property.', tool:'property-readiness', action:'Open Property Readiness', format:'Interactive member tool' },
 ];
 
@@ -3984,8 +4004,8 @@ const MODULE_TOOLS = {
   1: { title:'Open Foundation Plan', copy:'Interactive Module 1 operating-plan tool', icon:'1', section:'foundation-plan' },
   2: { title:'Open Money System Planner', copy:'Interactive Module 2 money tool', icon:'2', section:'money-planner' },
   3: { title:'Open Offer & Outreach Tracker', copy:'Interactive Module 3 offer and outreach tool', icon:'3', section:'offer-tracker' },
-  4: { title:'Open AI Workbench', copy:'Interactive Module 4 prompt and workflow tool', icon:'4', section:'ai-workbench' },
-  5: { title:'Open Service Operations', copy:'Interactive Module 5 delivery-system tool', icon:'5', section:'service-operations' },
+  4: { title:'Open Service Operations', copy:'Interactive Module 4 delivery-system tool', icon:'4', section:'service-operations' },
+  5: { title:'Open AI Workbench', copy:'Interactive Module 5 prompt and workflow tool', icon:'5', section:'ai-workbench' },
   6: { title:'Open Property Readiness', copy:'Interactive Module 6 property-planning tool', icon:'6', section:'property-readiness' },
 };
 
@@ -3993,8 +4013,8 @@ const MODULE_TOOL_STATE_KEYS = {
   1:'foundationPlan',
   2:'moneyPlanner',
   3:'offerOutreach',
-  4:'aiWorkbench',
-  5:'serviceOperations',
+  4:'serviceOperations',
+  5:'aiWorkbench',
   6:'propertyReadiness'
 };
 
@@ -4002,8 +4022,8 @@ const MODULE_TOOL_RECOMMENDATIONS = {
   1:'Turn your target and standards into a weekly operating plan.',
   2:'Turn your money audit into a working monthly plan.',
   3:'Put your offer into the market and track your outreach.',
-  4:'Turn this module into reusable prompts and workflows.',
-  5:'Turn your service into a repeatable delivery process.',
+  4:'Turn your service into a repeatable delivery process.',
+  5:'Turn this module into reusable prompts and workflows.',
   6:'Put your property assumptions into one working plan.'
 };
 
@@ -4027,8 +4047,8 @@ const WINS = [
   { name:'Money control', initial:'1', amount:'Baseline', label:'Know exactly what comes in, what leaves, and what remains.', time:'Module 2' },
   { name:'First buffer', initial:'2', amount:'$1,000', label:'Break the cycle of putting every surprise on a card.', time:'Ladder rung 2' },
   { name:'Income move', initial:'3', amount:'+$500/mo', label:'Prove you can create income outside your current paycheck.', time:'Module 3' },
-  { name:'Better systems', initial:'4', amount:'3 workflows', label:'Use AI to reduce repeated work and improve output.', time:'Module 4' },
-  { name:'First offer', initial:'5', amount:'10 asks', label:'Put a real service or skill in front of potential customers.', time:'Module 5' },
+  { name:'First offer', initial:'4', amount:'10 asks', label:'Put a real service or skill in front of potential customers.', time:'Module 4' },
+  { name:'Better systems', initial:'5', amount:'3 workflows', label:'Use AI to reduce repeated work and improve output.', time:'Module 5' },
   { name:'Capital plan', initial:'6', amount:'Written', label:'Know the order your future surplus will follow.', time:'Module 6' },
 ];
 
