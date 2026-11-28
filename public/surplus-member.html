@@ -499,10 +499,12 @@
   /* MODULES */
   .filter-row{display:flex; gap:8px; margin-bottom:28px; flex-wrap:wrap}
   .chip{
-    padding:7px 14px; border-radius:100px; cursor:default;
+    padding:7px 14px; border-radius:100px; cursor:pointer;
     background:transparent; border:1px solid var(--line); color:var(--ink-dim);
-    font-size:13px; font-weight:500; transition:all .2s;
+    font:inherit; font-size:13px; font-weight:500; transition:all .2s;
   }
+  button.chip{appearance:none}
+  .filter-empty{color:var(--ink-dim); font-size:14px; line-height:1.5; margin:4px 0 8px}
   .chip.active{background:var(--ink); color:var(--bg); border-color:var(--ink)}
 
   .modules-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:20px}
@@ -1275,7 +1277,7 @@
   .mobile-more-sheet{display:none}
   @media(max-width:700px){
     .mobile-nav{display:flex}
-    .main{padding:24px 16px calc(96px + env(safe-area-inset-bottom))}
+    .main{padding:24px 16px calc(108px + env(safe-area-inset-bottom))}
     .sidebar{display:none}
     .mobile-more-overlay.open{
       display:block; position:fixed; inset:0; z-index:120;
@@ -1791,7 +1793,8 @@
   @media(max-width:700px){
     html{scroll-padding-top:72px}
     body{font-size:14px}
-    body.preview-mode .main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+    body.preview-mode .preview-banner{bottom:calc(84px + env(safe-area-inset-bottom))}
+    body.preview-mode .main{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
 
     .page-head{align-items:stretch; gap:16px; margin-bottom:28px}
     .page-head > div{min-width:0}
@@ -2362,7 +2365,7 @@
     <a class="nav-item" data-section="modules">
       <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg>
       <span>Modules</span>
-      <span class="nav-meta"><span class="nav-badge">2</span><span class="nav-lock" aria-label="Locked">🔒</span></span>
+      <span class="nav-meta"><span class="nav-badge" id="sidebarModulesBadge" hidden></span><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
     <a class="nav-item" data-section="goals">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
@@ -2372,7 +2375,7 @@
     <a class="nav-item" data-section="community">
       <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span>Community</span>
-      <span class="nav-meta"><span class="nav-badge" style="background:#5865f2; color:#fff">Live</span><span class="nav-lock" aria-label="Locked">🔒</span></span>
+      <span class="nav-meta"><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
     <a class="nav-item" data-section="ladder">
       <svg class="ico" viewBox="0 0 24 24"><path d="M7 3v18"/><path d="M17 3v18"/><path d="M7 7h10"/><path d="M7 12h10"/><path d="M7 17h10"/></svg>
@@ -2500,7 +2503,7 @@
       <div class="stats-grid">
         <div class="card stat-card">
           <div class="stat-label">Starting rung</div>
-          <div class="stat-value" id="homeCurrentRung">— / 7</div>
+          <div class="stat-value" id="homeCurrentRung">Not set</div>
           <div class="stat-meta" id="homeCurrentStage">Complete onboarding to set your starting stage</div>
         </div>
         <div class="card stat-card">
@@ -2584,14 +2587,10 @@
         </div>
       </div>
 
-      <div class="filter-row">
-        <div class="chip active">All modules</div>
-        <div class="chip">In progress</div>
-        <div class="chip">Completed</div>
-        <div class="chip">Cash flow</div>
-        <div class="chip">Income</div>
-        <div class="chip">Debt</div>
-        <div class="chip">Investing</div>
+      <div class="filter-row" role="toolbar" aria-label="Filter modules">
+        <button class="chip active" type="button" data-module-filter="all">All modules</button>
+        <button class="chip" type="button" data-module-filter="progress">In progress</button>
+        <button class="chip" type="button" data-module-filter="complete">Completed</button>
       </div>
 
       <div class="modules-grid" id="modulesGrid"></div>
@@ -3603,7 +3602,7 @@ Reusable template</div>
         </div>
         <div class="card stat-card">
           <div class="stat-label">Starting rung</div>
-          <div class="stat-value" id="profileCurrentRung">— / 7</div>
+          <div class="stat-value" id="profileCurrentRung">Not set</div>
           <div class="stat-meta" id="profileCurrentStage">Complete onboarding to set your starting stage</div>
         </div>
         <div class="card stat-card">
@@ -5132,8 +5131,8 @@ function applyMember(member){
     : 'Start with onboarding so Surplus can place you on the right path.';
   document.getElementById('homeModuleCount').textContent = `${completedCount} / ${MODULES.length}`;
   document.getElementById('profileModuleCount').textContent = `${completedCount} / ${MODULES.length}`;
-  document.getElementById('homeCurrentRung').textContent = currentRung ? `${currentRung} / 7` : '— / 7';
-  document.getElementById('profileCurrentRung').textContent = currentRung ? `${currentRung} / 7` : '— / 7';
+  document.getElementById('homeCurrentRung').textContent = currentRung ? `${currentRung} / 7` : 'Not set';
+  document.getElementById('profileCurrentRung').textContent = currentRung ? `${currentRung} / 7` : 'Not set';
   document.getElementById('homeCurrentStage').textContent = MEMBER_ONBOARDING.completed ? `${stageName} · ${primaryGoal}` : 'Complete onboarding to set your starting stage';
   document.getElementById('profileCurrentStage').textContent = stageName;
   document.getElementById('profileHandle').textContent = member.foundingMember ? 'Founding Surplus member' : 'Surplus member';
@@ -5407,9 +5406,35 @@ function resubscribe(){
 }
 
 // ---------- RENDER MODULES ----------
+let moduleFilter = 'all';
+
+function moduleMatchesFilter(module){
+  const progress = getModuleProgressPercent(module);
+  if (moduleFilter === 'progress') return progress > 0 && progress < 100;
+  if (moduleFilter === 'complete') return progress === 100;
+  return true;
+}
+
+function updateSidebarModulesBadge(){
+  const badge = document.getElementById('sidebarModulesBadge');
+  if (!badge) return;
+  const inProgress = MODULES.filter(module => {
+    const progress = getModuleProgressPercent(module);
+    return progress > 0 && progress < 100;
+  }).length;
+  badge.hidden = inProgress === 0;
+  badge.textContent = inProgress ? String(inProgress) : '';
+}
+
 function renderModules(){
   const grid = document.getElementById('modulesGrid');
-  grid.innerHTML = MODULES.map(m => {
+  const visible = MODULES.filter(moduleMatchesFilter);
+  updateSidebarModulesBadge();
+  if (!visible.length) {
+    grid.innerHTML = '<p class="filter-empty">No modules in this view yet.</p>';
+    return;
+  }
+  grid.innerHTML = visible.map(m => {
     const progress = getModuleProgressPercent(m);
     const lessonState = getModuleLessonState(m);
     const completedLessons = lessonState.completedLessonIds.length;
@@ -7238,6 +7263,15 @@ async function completeActiveLesson(){
 
 // ---------- INIT ----------
 renderModules();
+document.querySelectorAll('[data-module-filter]').forEach((button) => {
+  button.addEventListener('click', () => {
+    moduleFilter = button.dataset.moduleFilter || 'all';
+    document.querySelectorAll('[data-module-filter]').forEach((chip) => {
+      chip.classList.toggle('active', chip === button);
+    });
+    renderModules();
+  });
+});
 renderSheets();
 renderLadder();
 renderCalendar();

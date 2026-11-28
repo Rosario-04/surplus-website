@@ -9,7 +9,8 @@ Standalone website project for Surplus by Rosario.
 - `/surplus-member.html` - member portal preview
 - `/surplus-admin.html` - owner-only student and traffic dashboard
 - `/checkout-success.html` - post-purchase activation page
-- `/editor.html` - local preview editor for mobile, tablet, desktop, and wide layouts
+
+The layout preview (`editor.html`) and the old homepage draft (`surplus-chatgpt-review.html`) are not part of the public site.
 
 ## Run Locally
 
