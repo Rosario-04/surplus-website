@@ -7,7 +7,7 @@ Standalone website project for Surplus by Rosario.
 - `/surplus.html` - main landing page
 - `/surplus-course.html` - course/modules page
 - `/surplus-member.html` - member portal preview
-- `/surplus-admin.html` - owner-only student and traffic dashboard
+- `/surplus-admin.html` - owner console, served only to a signed-in allowlisted admin
 - `/checkout-success.html` - post-purchase activation page
 
 The layout preview (`editor.html`) and the old homepage draft (`surplus-chatgpt-review.html`) are not part of the public site.
@@ -71,7 +71,7 @@ Configure Stripe's Customer Portal so members can update payment methods, view i
 
 ## Owner Dashboard
 
-Set `ADMIN_EMAILS` in Render to the email address you use to sign in, then sign in normally at `/surplus-member.html`. Your member dashboard will show an **Owner dashboard** link. The same server-side allowlist protects `/api/admin/overview`, so the student roster and traffic reports are never exposed by the static admin page alone.
+Set `ADMIN_EMAILS` in Render to the email address you use to sign in, then sign in at `/surplus-member.html`. The member dashboard shows an **Owner dashboard** link to `/surplus-admin.html`. The server returns that page only for a signed-in allowlisted admin, and the response includes `noindex` headers. Other requests receive a 404. `robots.txt` disallows the URL. The same allowlist protects `/api/admin/overview`.
 
 The owner dashboard reports member activity and the latest 30 days of first-party website events stored in `analytics_events`. It intentionally reports only high-level student progress, subscription status, Discord connection, and referral totals.
 

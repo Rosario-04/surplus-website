@@ -7,7 +7,7 @@
   <title>Surplus Admin</title>
   <meta name="description" content="Owner dashboard for Surplus membership, billing, and site activity. Sign-in is required for the data.">
   <link rel="canonical" href="https://liveinsurplus.com/surplus-admin.html">
-  <meta name="robots" content="noindex">
+  <meta name="robots" content="noindex, nofollow">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Surplus by Rosario">
   <meta property="og:title" content="Surplus Admin">
@@ -68,7 +68,7 @@
       <section class="panel recent-activity" aria-labelledby="recentActivityTitle"><div class="students-head"><div><div class="eyebrow">Live signal</div><h2 id="recentActivityTitle">Recent Activity</h2></div></div><p class="panel-copy">The latest meaningful website, member, and billing events.</p><ul class="activity-list" id="recentActivity"></ul></section>
       <section class="students" id="memberRoster"><div class="students-head"><div><div class="eyebrow">Students</div><h2>Member roster</h2></div><input class="search" id="studentSearch" type="search" placeholder="Search name or email"></div><div class="table-wrap"><table><thead><tr><th>Member</th><th>Status</th><th>Progress</th><th>Discord</th><th>Referrals</th><th>Joined</th></tr></thead><tbody id="studentRows"></tbody></table></div></section>
     </main>
-    <section class="access-denied hidden" id="accessDenied"><h2>Owner access only.</h2><p>Sign in with an email listed in the server’s <code>ADMIN_EMAILS</code> setting. The member dashboard stays available separately.</p><p><a class="btn btn-primary" href="/surplus-member.html">Go to member sign in</a></p></section>
+    <section class="access-denied hidden" id="accessDenied"><h2>Owner access only.</h2><p>Use the owner account from the member dashboard. The member dashboard stays available separately.</p><p><a class="btn btn-primary" href="/surplus-member.html">Go to member sign in</a></p></section>
     <section class="empty hidden" id="loadError"><h2>Could not load the console.</h2><p id="errorMessage">Please refresh and try again.</p><p><button class="btn btn-primary" id="retryButton" type="button">Try again</button></p></section>
   </div>
   <script>

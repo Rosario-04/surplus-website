@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /surplus-admin.html
 
 Sitemap: https://liveinsurplus.com/sitemap.xml
