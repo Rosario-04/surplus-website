@@ -62,7 +62,8 @@
 
     const body = {
       householdType: withPartner ? "with_partner" : "just_me",
-      income
+      income,
+      asOf: new Date().toISOString().slice(0, 10)
     };
     if (withPartner && (source.moneySplit === "share_everything" || source.moneySplit === "separate")) {
       body.moneySplit = source.moneySplit;
@@ -364,43 +365,256 @@
       const household = plan.household || {};
       const yearly = household.yearly || {};
       const monthly = household.monthly || {};
+      const streams = household.streams || [];
+      const debts = (household.debts && household.debts.items) || [];
+      const order = (household.debts && household.debts.order) || [];
+      const withPartner = plan.householdType === "with_partner" && plan.people && plan.people.partner;
       const separate = plan.follows === "each-person";
-      const people = ["me", "partner"].filter(who => plan.people && plan.people[who]).map(who => {
-        const person = plan.people[who];
-        const personal = person.plan;
-        return `<section class="snapshot-person">
-          <h3>${escapeHtml(person.label)}</h3>
-          <p>Brings in ${escapeHtml(formatMoney(person.bringsIn && person.bringsIn.monthly))} a month. Owes ${escapeHtml(formatMoney(person.owes && person.owes.balance))} in their name${person.owes && person.owes.sharedBalance ? ` and ${escapeHtml(formatMoney(person.owes.sharedBalance))} shared` : ""}. Bills share ${escapeHtml(formatMoney(person.bills && person.bills.monthly))}. Goal money ${escapeHtml(formatMoney(person.goalMoney))}.</p>
-          ${personal ? `<p><strong>${escapeHtml(personal.stage && personal.stage.label)}</strong> ${escapeHtml(personal.stage && personal.stage.detail || "")}</p>
-            <ol class="snapshot-moves">${(personal.moves || []).map(move => `<li><strong>${escapeHtml(move.title)}</strong><br>${escapeHtml(move.detail)}</li>`).join("")}</ol>` : ""}
-        </section>`;
-      }).join("");
-      const moves = separate ? "" : `<ol class="snapshot-moves">${(household.moves || []).map(move => `<li><strong>${escapeHtml(move.title)}</strong><br>${escapeHtml(move.detail)}</li>`).join("")}</ol>`;
-      const streams = (household.streams || []).map(stream => `<li><strong>${escapeHtml(stream.label)}</strong> · ${escapeHtml(stream.whoLabel || "")} · ${escapeHtml(formatMoney(stream.amount))} ${escapeHtml(stream.frequencyLabel || "")}. About ${escapeHtml(formatMoney(stream.monthly))} a month.${stream.changesALot ? ` The plan uses ${escapeHtml(formatMoney(stream.plannedMonthly))}. ${escapeHtml(formatMoney(stream.extraMonthly))} goes to the goal.` : ""}</li>`).join("");
-      return `<p class="snapshot-stage">${escapeHtml(household.stage && household.stage.label)}</p>
-        <p class="wizard-help">${escapeHtml(household.stage && household.stage.detail || "")}</p>
-        <div class="snapshot-number"><span>Slow-month number</span><strong>${escapeHtml(formatMoney(household.slowMonthNumber))}</strong></div>
-        <p class="wizard-help">${escapeHtml(household.note || "")}</p>
-        ${separate ? `<p class="wizard-help">You keep money separate, so each person follows their own plan. The household total is for reference.</p>` : moves}
-        <h3 class="snapshot-subhead">How the pay is split</h3>
-        <ul class="snapshot-list">${streams}</ul>
-        <ul class="snapshot-list">
-          <li>Bills ${escapeHtml(formatMoney(monthly.mustPay))} a month</li>
-          <li>Debt payments ${escapeHtml(formatMoney(monthly.debtMinimums))} a month</li>
-          <li>Set-asides ${escapeHtml(formatMoney(monthly.setAsides))} a month</li>
-          <li>To the goal ${escapeHtml(formatMoney((Number(household.goalAmount) || 0) + (Number(household.extraToGoal) || 0)))} a month${household.extraToGoal ? `, including ${escapeHtml(formatMoney(household.extraToGoal))} from pay above the slow-month amount` : ""}</li>
-          <li>Yours to spend ${escapeHtml(formatMoney(household.spendingAmount))} a month</li>
-        </ul>
-        <h3 class="snapshot-subhead">Over a year</h3>
-        <ul class="snapshot-list">
-          <li>Take-home about ${escapeHtml(formatMoney(yearly.takeHome))}</li>
-          <li>Must-pay bills about ${escapeHtml(formatMoney(yearly.mustPay))}</li>
-          <li>Slow-month number about ${escapeHtml(formatMoney(yearly.slowMonthNumber))}</li>
-        </ul>
-        ${plan.householdType === "with_partner" ? `<h3 class="snapshot-subhead">Each person</h3>${people}` : ""}
-        ${(plan.notes || []).map(line => `<p class="snapshot-nudge">${escapeHtml(line)}</p>`).join("")}
-        ${(plan.completeness && plan.completeness.nudges || []).slice(0, 2).map(line => `<p class="snapshot-nudge">${escapeHtml(line)}</p>`).join("")}
+      const checks = checksEachMonth(streams);
+      const goalMonthly = (Number(household.goalAmount) || 0) + (Number(household.extraToGoal) || 0);
+      const debtBalance = debts.reduce((sum, debt) => sum + (Number(debt.balance) || 0), 0);
+      const slow = Number(household.slowMonthNumber) || 0;
+      const billItems = ((plan.people && plan.people.me && plan.people.me.bills && plan.people.me.bills.items) || [])
+        .filter(item => Number(item.monthly) > 0);
+      const incomeMonthly = streams.reduce((sum, stream) => sum + (Number(stream.monthly) || 0), 0);
+      const incomeYearly = streams.reduce((sum, stream) => sum + (Number(stream.yearly) || 0), 0);
+      const sameFrequency = streams.length > 0 && streams.every(stream => stream.frequency === streams[0].frequency);
+
+      const moneyRows = [
+        ["Bills", Number(monthly.mustPay) || 0],
+        ["Debt payments", Number(monthly.debtMinimums) || 0],
+        ["Set-asides", Number(monthly.setAsides) || 0],
+        ["Goal", goalMonthly],
+        ["Yours to spend", Number(household.spendingAmount) || 0]
+      ];
+
+      return `<div class="snapshot-cards">
+          ${statCard("Monthly income", formatMoney(monthly.takeHome))}
+          ${statCard("Monthly bills", formatMoney(monthly.mustPay))}
+          ${statCard("Slow-month number", formatMoney(slow), slow < 0 ? "bad" : "good")}
+          ${statCard("Total debt", formatMoney(debtBalance))}
+          ${statCard(`Stage ${household.stage && household.stage.number || ""}`, household.stage && household.stage.name || "Not set", "stage")}
+        </div>
+        ${household.note ? `<p class="snapshot-note">${escapeHtml(household.note)}</p>` : ""}
+        ${separate ? `<p class="snapshot-note">Each person follows their own plan. The household column is the combined total.</p>` : ""}
+        <div class="snapshot-charts">
+          ${moneyChart(moneyRows)}
+          ${withPartner ? coupleChart(plan.people.me, plan.people.partner) : ""}
+          ${debtChart(order.length ? order : debts, household.debts || {})}
+        </div>
+        ${incomeTable(streams, incomeMonthly, incomeYearly, sameFrequency)}
+        ${billsTable(billItems, Number(monthly.mustPay) || 0)}
+        ${debtsTable(debts, order)}
+        ${splitTable(moneyRows, checks, sameFrequency)}
+        ${peopleTable(plan, withPartner, monthly, goalMonthly, debtBalance)}
+        ${moveCards(separate ? null : household.moves, separate ? plan.people : null)}
         <p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p>`;
+    }
+
+    function statCard(label, value, tone) {
+      return `<article class="snapshot-card${tone ? ` ${tone}` : ""}"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></article>`;
+    }
+
+    function checksEachMonth(streams) {
+      const per = { weekly: 4.33, biweekly: 2.17, semimonthly: 2, monthly: 1, varies: 1 };
+      const income = streams.reduce((sum, stream) => sum + (Number(stream.monthly) || 0), 0);
+      if (income <= 0) return per[streams[0] && streams[0].frequency] || 1;
+      return streams.reduce((sum, stream) => sum + (Number(stream.monthly) || 0) * (per[stream.frequency] || 1), 0) / income;
+    }
+
+    function sheet(title, table) {
+      return `<section class="snapshot-sheet"><h3>${escapeHtml(title)}</h3><div class="snapshot-table-wrap">${table}</div></section>`;
+    }
+
+    function incomeTable(streams, monthlyTotal, yearlyTotal, sameFrequency) {
+      const paycheckTotal = sameFrequency
+        ? streams.reduce((sum, stream) => sum + (Number(stream.amount) || 0), 0)
+        : null;
+      const rows = streams.map(stream => `<tr>
+          <th scope="row">${escapeHtml(stream.label)}</th>
+          <td>${escapeHtml(stream.whoLabel || "")}</td>
+          <td class="num">${escapeHtml(formatMoney(stream.amount))}</td>
+          <td>${escapeHtml(stream.frequencyLabel || "")}</td>
+          <td class="num">${escapeHtml(formatMoney(stream.monthly))}</td>
+          <td class="num">${escapeHtml(formatMoney(stream.yearly))}</td>
+        </tr>`).join("");
+      return sheet("Income", `<table class="snapshot-table">
+        <caption>Income streams</caption>
+        <thead><tr><th>Name</th><th>Whose</th><th class="num">Per paycheck</th><th>How often</th><th class="num">Monthly</th><th class="num">Yearly</th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="6">No paycheck yet</td></tr>`}</tbody>
+        <tfoot><tr><th scope="row">Total</th><td></td><td class="num">${paycheckTotal == null ? "—" : escapeHtml(formatMoney(paycheckTotal))}</td><td></td><td class="num">${escapeHtml(formatMoney(monthlyTotal))}</td><td class="num">${escapeHtml(formatMoney(yearlyTotal))}</td></tr></tfoot>
+      </table>`);
+    }
+
+    function billsTable(items, monthlyTotal) {
+      const rows = (items.length ? items : [{ label: "Must-pay bills", monthly: monthlyTotal }]).map(item => `<tr>
+          <th scope="row">${escapeHtml(item.label || "Bills")}</th>
+          <td class="num">${escapeHtml(formatMoney(item.monthly))}</td>
+          <td class="num">${escapeHtml(formatMoney((Number(item.monthly) || 0) * 12))}</td>
+        </tr>`).join("");
+      const total = items.length ? items.reduce((sum, item) => sum + (Number(item.monthly) || 0), 0) : monthlyTotal;
+      return sheet("Bills", `<table class="snapshot-table">
+        <caption>Monthly bills</caption>
+        <thead><tr><th>Name</th><th class="num">Monthly</th><th class="num">Yearly</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><th scope="row">Total</th><td class="num">${escapeHtml(formatMoney(total))}</td><td class="num">${escapeHtml(formatMoney(total * 12))}</td></tr></tfoot>
+      </table>`);
+    }
+
+    function debtsTable(debts, order) {
+      if (!debts.length) {
+        return sheet("Debts", `<table class="snapshot-table"><caption>Debts</caption><tbody><tr><td>No debt listed</td></tr></tbody></table>`);
+      }
+      const rows = debts.map(debt => {
+        const rank = order.findIndex(item => item.name === debt.name && item.who === debt.who);
+        const rate = debt.rateAssumed ? "24%" : (debt.interestRate ? `${debt.interestRate}%` : "—");
+        return `<tr>
+          <th scope="row">${escapeHtml(debt.name)}</th>
+          <td>${escapeHtml(debt.whoLabel || "")}</td>
+          <td class="num">${escapeHtml(formatMoney(debt.balance))}</td>
+          <td class="num">${escapeHtml(formatMoney(debt.minimum))}</td>
+          <td class="num">${escapeHtml(rate)}</td>
+          <td class="num">${rank >= 0 ? rank + 1 : "—"}</td>
+        </tr>`;
+      }).join("");
+      const balance = debts.reduce((sum, debt) => sum + (Number(debt.balance) || 0), 0);
+      const minimum = debts.reduce((sum, debt) => sum + (Number(debt.minimum) || 0), 0);
+      return sheet("Debts", `<table class="snapshot-table">
+        <caption>Debts, highest interest first in the payoff order</caption>
+        <thead><tr><th>Name</th><th>Whose</th><th class="num">Balance</th><th class="num">Minimum</th><th class="num">Rate</th><th class="num">Payoff order</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><th scope="row">Total</th><td></td><td class="num">${escapeHtml(formatMoney(balance))}</td><td class="num">${escapeHtml(formatMoney(minimum))}</td><td></td><td></td></tr></tfoot>
+      </table>`);
+    }
+
+    function splitTable(rows, checks, sameFrequency) {
+      const body = rows.map(([label, monthly]) => `<tr>
+          <th scope="row">${escapeHtml(label)}</th>
+          <td class="num">${escapeHtml(formatMoney(monthly / (checks || 1)))}</td>
+          <td class="num">${escapeHtml(formatMoney(monthly))}</td>
+          <td class="num">${escapeHtml(formatMoney(monthly * 12))}</td>
+        </tr>`).join("");
+      const total = rows.reduce((sum, row) => sum + row[1], 0);
+      return sheet("Paycheck split", `<table class="snapshot-table">
+        <caption>Where each paycheck goes${sameFrequency ? "" : ". Per paycheck is averaged because the paychecks come on different schedules."}</caption>
+        <thead><tr><th>Bucket</th><th class="num">Per paycheck</th><th class="num">Monthly</th><th class="num">Yearly</th></tr></thead>
+        <tbody>${body}</tbody>
+        <tfoot><tr><th scope="row">Total</th><td class="num">${escapeHtml(formatMoney(total / (checks || 1)))}</td><td class="num">${escapeHtml(formatMoney(total))}</td><td class="num">${escapeHtml(formatMoney(total * 12))}</td></tr></tfoot>
+      </table>`);
+    }
+
+    function peopleTable(plan, withPartner, monthly, goalMonthly, debtBalance) {
+      const me = plan.people && plan.people.me;
+      const partner = withPartner ? plan.people.partner : null;
+      if (!me) return "";
+      const cell = person => ({
+        income: person && person.bringsIn ? person.bringsIn.monthly : 0,
+        bills: person && person.bills ? person.bills.monthly : 0,
+        debt: person && person.owes ? Number(person.owes.balance) || 0 : 0,
+        goal: person ? person.goalMoney : 0,
+        spend: person ? person.spendingMoney : 0
+      });
+      const mine = cell(me);
+      const theirs = cell(partner);
+      const rows = [
+        ["Monthly income", mine.income, theirs.income, monthly.takeHome],
+        ["Bills", mine.bills, theirs.bills, monthly.mustPay],
+        ["Debt", mine.debt, theirs.debt, debtBalance],
+        ["Goal money", mine.goal, theirs.goal, goalMonthly],
+        ["Yours to spend", mine.spend, theirs.spend, plan.household && plan.household.spendingAmount]
+      ];
+      return sheet("Each person", `<table class="snapshot-table">
+        <caption>You, your partner, and the household</caption>
+        <thead><tr><th></th><th class="num">You</th>${withPartner ? `<th class="num">Partner</th>` : ""}<th class="num">Household</th></tr></thead>
+        <tbody>${rows.map(row => `<tr><th scope="row">${escapeHtml(row[0])}</th><td class="num">${escapeHtml(formatMoney(row[1]))}</td>${withPartner ? `<td class="num">${escapeHtml(formatMoney(row[2]))}</td>` : ""}<td class="num">${escapeHtml(formatMoney(row[3]))}</td></tr>`).join("")}</tbody>
+      </table>`);
+    }
+
+    function moveCards(moves, people) {
+      const cards = list => (list || []).map((move, index) => `<article class="snapshot-move"><strong>${index + 1}. ${escapeHtml(move.title)}</strong><p>${escapeHtml(move.detail)}</p></article>`).join("");
+      if (moves && moves.length) {
+        return `<section class="snapshot-sheet"><h3>Next 3 moves</h3><div class="snapshot-move-row">${cards(moves)}</div></section>`;
+      }
+      if (!people) return "";
+      return ["me", "partner"].filter(who => people[who] && people[who].plan).map(who => {
+        const person = people[who];
+        return `<section class="snapshot-sheet"><h3>${escapeHtml(person.label)}: next 3 moves</h3><div class="snapshot-move-row">${cards(person.plan.moves)}</div></section>`;
+      }).join("");
+    }
+
+    function moneyChart(rows) {
+      const slices = rows.filter(row => row[1] > 0);
+      const total = slices.reduce((sum, row) => sum + row[1], 0);
+      const colors = ["#c4a15a", "#d7c4a1", "#7f9a78", "#efe2b8", "#8d8880"];
+      const label = slices.map(row => `${row[0]} ${formatMoney(row[1])}`).join(", ") || "No money assigned yet";
+      let offset = 0;
+      const radius = 36;
+      const circumference = 2 * Math.PI * radius;
+      const rings = total > 0 ? slices.map((row, index) => {
+        const length = row[1] / total * circumference;
+        const circle = `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="${colors[index % colors.length]}" stroke-width="14" stroke-dasharray="${length} ${circumference - length}" stroke-dashoffset="${-offset}"></circle>`;
+        offset += length;
+        return circle;
+      }).join("") : `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="#3a3834" stroke-width="14"></circle>`;
+      const legend = slices.map((row, index) => `<li><i style="background:${colors[index % colors.length]}"></i>${escapeHtml(row[0])}<b>${escapeHtml(formatMoney(row[1]))}</b></li>`).join("");
+      return `<section class="snapshot-chart"><h3>Where the month goes</h3>
+        <div class="snapshot-donut">
+          <svg viewBox="0 0 112 112" role="img" aria-label="Where the monthly money goes: ${escapeHtml(label)}">
+            <title>Where the monthly money goes</title>
+            <g transform="rotate(-90 56 56)">${rings}</g>
+          </svg>
+          <ul class="snapshot-legend">${legend || "<li>Nothing to chart yet</li>"}</ul>
+        </div>
+      </section>`;
+    }
+
+    function coupleChart(me, partner) {
+      const owed = person => (Number(person.owes && person.owes.balance) || 0) + (Number(person.owes && person.owes.sharedBalance) || 0);
+      const values = [
+        ["You", Number(me.bringsIn && me.bringsIn.monthly) || 0, owed(me)],
+        ["Partner", Number(partner.bringsIn && partner.bringsIn.monthly) || 0, owed(partner)]
+      ];
+      const max = Math.max(1, ...values.flatMap(row => [row[1], row[2]]));
+      const height = value => Math.max(value > 0 ? 3 : 0, value / max * 72);
+      const bars = values.map((row, index) => {
+        const x = 28 + index * 110;
+        const incomeH = height(row[1]);
+        const debtH = height(row[2]);
+        return `<text x="${x + 20}" y="102" text-anchor="middle" fill="currentColor" font-size="11">${escapeHtml(row[0])}</text>
+          <rect x="${x}" y="${88 - incomeH}" width="16" height="${incomeH}" fill="#c4a15a" rx="2"><title>${escapeHtml(row[0])} income ${escapeHtml(formatMoney(row[1]))}</title></rect>
+          <rect x="${x + 22}" y="${88 - debtH}" width="16" height="${debtH}" fill="#c47b7b" rx="2"><title>${escapeHtml(row[0])} debt ${escapeHtml(formatMoney(row[2]))}</title></rect>`;
+      }).join("");
+      const summary = values.map(row => `${row[0]} income ${formatMoney(row[1])}, debt ${formatMoney(row[2])}`).join(". ");
+      return `<section class="snapshot-chart"><h3>Income and debt</h3>
+        <svg viewBox="0 0 240 112" role="img" aria-label="Income and debt by person. ${escapeHtml(summary)}">
+          <title>Income and debt by person</title>
+          ${bars}
+        </svg>
+        <ul class="snapshot-legend"><li><i style="background:#c4a15a"></i>Income</li><li><i style="background:#c47b7b"></i>Debt</li></ul>
+      </section>`;
+    }
+
+    function debtChart(debts, payoff) {
+      const dated = payoff.debtFreeLabel ? `Debt-free ${payoff.debtFreeLabel}` : (payoff.warning ? "Not paid off within 50 years" : "No payoff date yet");
+      if (!debts.length) {
+        return `<section class="snapshot-chart wide"><h3>Debt payoff</h3><p class="snapshot-note">No debt listed.</p></section>`;
+      }
+      const max = Math.max(1, ...debts.map(debt => Number(debt.balance) || 0));
+      const height = 28 + debts.length * 26;
+      const bars = debts.map((debt, index) => {
+        const width = Math.max(4, ((Number(debt.balance) || 0) / max) * 150);
+        const y = 16 + index * 26;
+        return `<text x="0" y="${y + 10}" fill="currentColor" font-size="11">${index + 1}. ${escapeHtml(debt.name)}</text>
+          <rect x="118" y="${y}" width="${width}" height="12" fill="#c4a15a" rx="2"></rect>
+          <text x="${124 + width}" y="${y + 10}" fill="currentColor" font-size="11">${escapeHtml(formatMoney(debt.balance))}</text>`;
+      }).join("");
+      return `<section class="snapshot-chart wide"><h3>Debt payoff</h3>
+        <svg viewBox="0 0 360 ${height}" role="img" aria-label="Debts in payoff order. ${escapeHtml(dated)}. ${debts.map(debt => `${debt.name} ${formatMoney(debt.balance)}`).join(", ")}">
+          <title>${escapeHtml(dated)}</title>
+          ${bars}
+        </svg>
+        <p class="snapshot-note">${escapeHtml(dated)}${payoff.payoffMonths ? ` · ${escapeHtml(String(payoff.payoffMonths))} ${payoff.payoffMonths === 1 ? "month" : "months"}` : ""}</p>
+      </section>`;
     }
 
     function render() {
@@ -409,6 +623,8 @@
       const copy = STEP_COPY[step];
       const steps = stepsFor(draft);
       renderProgress();
+      const card = overlay && overlay.querySelector(".wizard-card");
+      if (card) card.classList.toggle("snapshot-result-card", step === "result");
       let fields = "";
       if (step === "household") {
         fields = `<div class="wizard-options">
