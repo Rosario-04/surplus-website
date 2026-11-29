@@ -674,7 +674,8 @@ test("Migration fixes capacity at ten, keeps paid claims on cancellation, and lo
     "rotate_founding_beta_checkout_attempt",
     "release_founding_beta_checkout_reservation",
     "claim_founding_beta_spot",
-    "mark_founding_beta_subscription_canceled"
+    "mark_founding_beta_subscription_canceled",
+    "erase_ended_member_profile"
   ]) {
     assert.match(sql, new RegExp(`grant execute on function public\\.${rpc}\\([^;]+\\) to service_role;`, "i"));
     assert.match(sql, new RegExp(`revoke all on function public\\.${rpc}\\([^;]+\\) from authenticated;`, "i"));

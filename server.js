@@ -2799,17 +2799,17 @@ async function revokeDiscordRolesForErasure(member) {
     });
     return { skipped: true, reason: "discord_not_configured" };
   }
-  await syncDiscordRoles(member.id);
+  // Remove the roles directly. A full resync would grant them again if a renewal landed mid-erasure.
+  await withDiscordSyncLease(member.id, (leaseContext) => revokeDiscordRoles(member, leaseContext));
   return { ok: true };
 }
 
-async function deleteMemberProfileRows(member) {
-  if (!supabaseUrl || !supabaseSecretKey) {
-    throw new Error("Member storage is not configured");
-  }
-  for (const step of memberProfileDeletionPlan(member.id)) {
-    await supabaseDelete(step.table, step.filters);
-  }
+async function commitEndedMemberErasure(member, now = new Date()) {
+  const erased = await supabaseRpc("erase_ended_member_profile", {
+    p_member_id: member.id,
+    p_now: now.toISOString()
+  });
+  return erased === true;
 }
 
 async function eraseMemberProfile(member, dependencies = {}) {
@@ -2817,16 +2817,42 @@ async function eraseMemberProfile(member, dependencies = {}) {
   if (!memberProfileShouldBeErased(member, now)) {
     return { erased: false, memberId: member?.id || null };
   }
-  const removeRows = dependencies.removeRows || deleteMemberProfileRows;
-  if (removeRows === deleteMemberProfileRows && (!supabaseUrl || !supabaseSecretKey)) {
+  const removeRows = dependencies.removeRows || null;
+  const commitErasure = dependencies.commitErasure || (removeRows ? null : commitEndedMemberErasure);
+  if (!removeRows && commitErasure === commitEndedMemberErasure && (!supabaseUrl || !supabaseSecretKey)) {
     return { erased: false, memberId: member.id, skipped: "storage_unconfigured" };
   }
-  if (member.discord_user_id && !dependencies.discordAlreadyRevoked) {
-    const revokeDiscord = dependencies.revokeDiscord || revokeDiscordRolesForErasure;
-    await revokeDiscord(member);
+
+  const reread = dependencies.rereadMember || (commitErasure === commitEndedMemberErasure ? findMemberById : null);
+  let current = member;
+  if (reread) {
+    current = await reread(member.id);
+    if (!memberProfileShouldBeErased(current, now)) {
+      return { erased: false, memberId: member.id, reason: "no_longer_eligible" };
+    }
   }
-  await removeRows(member);
-  return { erased: true, memberId: member.id };
+
+  let revokedDiscord = false;
+  if (current.discord_user_id && !dependencies.discordAlreadyRevoked) {
+    const revokeDiscord = dependencies.revokeDiscord || revokeDiscordRolesForErasure;
+    await revokeDiscord(current);
+    revokedDiscord = true;
+  }
+
+  if (removeRows) {
+    await removeRows(current);
+    return { erased: true, memberId: current.id };
+  }
+
+  const erased = await commitErasure(current, now);
+  if (!erased) {
+    if (revokedDiscord) {
+      const restoreDiscord = dependencies.restoreDiscord || ((memberId) => syncDiscordRoles(memberId));
+      await restoreDiscord(current.id);
+    }
+    return { erased: false, memberId: current.id, reason: "membership_renewed" };
+  }
+  return { erased: true, memberId: current.id };
 }
 
 async function listCanceledMembers() {
