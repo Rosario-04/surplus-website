@@ -648,9 +648,17 @@ test("Canceled members remain locked and the Modules UI has no automatic-unlock 
   assert.equal(membershipAllowsAccess("canceled"), false);
   assert.equal(membershipAllowsAccess("inactive"), false);
   assert.equal(membershipAllowsAccess("active"), true);
+  assert.equal(membershipAllowsAccess({
+    subscription_status: "canceled",
+    current_period_end: "2000-01-01T00:00:00.000Z"
+  }), false);
+  assert.equal(membershipAllowsAccess({
+    subscription_status: "past_due",
+    current_period_end: "2999-01-01T00:00:00.000Z"
+  }), false);
   assert.match(html, /Library locked · Membership required/);
   assert.doesNotMatch(html, /seconds to unlock/i);
-  assert.match(html, /\['active','trialing'\]\.includes\(CURRENT_MEMBER\?\.subscriptionStatus\)/);
+  assert.match(html, /function memberHasAccess/);
   assert.doesNotMatch(html, /setTimeout\([^\n]*setState\(['"]active['"]/);
 });
 

@@ -651,8 +651,63 @@ async function runWaitlistEmailTasks(entry, position, recordId) {
   }
 }
 
-function membershipAllowsAccess(status) {
+function subscriptionStatusAllowsAccess(status) {
   return ["active", "trialing"].includes(status);
+}
+
+function paidPeriodStillOpen(member, now = new Date()) {
+  if (!member?.current_period_end) return false;
+  const end = new Date(member.current_period_end).getTime();
+  return Number.isFinite(end) && end > now.getTime();
+}
+
+function subscriptionIsSetToCancel(subscription) {
+  if (!subscription || subscription.status === "canceled") return false;
+  if (subscription.cancel_at_period_end) return true;
+  const cancelAt = Number(subscription.cancel_at);
+  return Number.isFinite(cancelAt) && cancelAt > 0;
+}
+
+function subscriptionPeriodEndIso(subscription) {
+  const timestamp = subscription?.items?.data?.[0]?.current_period_end ?? subscription?.current_period_end;
+  return stripeTimestampToIso(timestamp);
+}
+
+// A string keeps the historical status check. A member record also honors a
+// cancellation that still has paid time left.
+function membershipAllowsAccess(statusOrMember, now = new Date()) {
+  if (statusOrMember && typeof statusOrMember === "object") {
+    const status = statusOrMember.subscription_status;
+    if (subscriptionStatusAllowsAccess(status)) {
+      if (statusOrMember.cancel_at_period_end && statusOrMember.current_period_end && !paidPeriodStillOpen(statusOrMember, now)) {
+        return false;
+      }
+      return true;
+    }
+    return status === "canceled" && paidPeriodStillOpen(statusOrMember, now);
+  }
+  return subscriptionStatusAllowsAccess(statusOrMember);
+}
+
+function memberProfileShouldBeErased(member, now = new Date()) {
+  if (!member || typeof member !== "object") return false;
+  if (isAdminMember(member)) return false;
+  if (subscriptionStatusAllowsAccess(member.subscription_status)) return false;
+  if (member.subscription_status !== "canceled") return false;
+  return !paidPeriodStillOpen(member, now);
+}
+
+function memberProfileDeletionPlan(memberId) {
+  return [
+    { table: "member_auth_tokens", filters: { member_id: `eq.${memberId}` } },
+    { table: "member_sessions", filters: { member_id: `eq.${memberId}` } },
+    { table: "discord_role_revocations", filters: { member_id: `eq.${memberId}` } },
+    { table: "discord_sync_leases", filters: { member_id: `eq.${memberId}` } },
+    { table: "referral_events", filters: { referrer_member_id: `eq.${memberId}` } },
+    { table: "referral_events", filters: { referred_member_id: `eq.${memberId}` } },
+    { table: "analytics_events", filters: { member_id: `eq.${memberId}` } },
+    { table: "members", filters: { id: `eq.${memberId}` } }
+  ];
 }
 
 function calculateFoundingBetaCapacity(spots = []) {
@@ -674,7 +729,7 @@ function isAdminMember(member) {
 // Paid access is the same Stripe status the rest of the site already trusts.
 // checkout.session.completed writes that status before it emails a new member.
 function memberCanSignIn(member) {
-  return Boolean(member && (membershipAllowsAccess(member.subscription_status) || isAdminMember(member)));
+  return Boolean(member && (membershipAllowsAccess(member) || isAdminMember(member)));
 }
 
 function notAMemberResponse() {
@@ -938,7 +993,7 @@ async function syncDiscordRolesWithLease(memberId, leaseContext) {
       continue;
     }
 
-    const hasAccess = membershipAllowsAccess(member.subscription_status);
+    const hasAccess = membershipAllowsAccess(member);
     // Persist a conservative cleanup path before any operation can grant access.
     // A later successful verification resolves this exact token generation.
     if (hasAccess) await ensureDiscordLeaseForMutation(leaseContext);
@@ -1454,9 +1509,8 @@ function subscriptionMemberPayload(subscription, member, extra = {}) {
     stripe_subscription_id: subscription.id,
     subscription_status: subscription.status,
     ...subscriptionBillingFields(subscription),
-    current_period_end: subscription.items?.data?.[0]?.current_period_end
-      ? new Date(subscription.items.data[0].current_period_end * 1000).toISOString()
-      : null,
+    cancel_at_period_end: subscriptionIsSetToCancel(subscription),
+    current_period_end: subscriptionPeriodEndIso(subscription),
     discord_role_synced_at: member?.discord_user_id ? null : member?.discord_role_synced_at || null,
     ...extra,
     updated_at: new Date().toISOString()
@@ -1879,6 +1933,7 @@ function devMemberSessionPayload() {
       subscriptionStatus: devMemberFixture.subscription_status,
       foundingMember: devMemberFixture.founding_member,
       currentPeriodEnd: devMemberFixture.current_period_end,
+      cancelAtPeriodEnd: false,
       onboarding: devMemberFixture.onboarding,
       progress: devMemberFixture.progress,
       progressVersion: Number(devMemberFixture.progress_version || 0),
@@ -1904,6 +1959,7 @@ async function handleMemberSession(req, res) {
       subscriptionStatus: member.subscription_status,
       foundingMember: member.founding_member,
       currentPeriodEnd: member.current_period_end,
+      cancelAtPeriodEnd: Boolean(member.cancel_at_period_end),
       onboarding: member.onboarding || {},
       progress: member.progress || {},
       progressVersion: Number(member.progress_version || 0),
@@ -2263,7 +2319,7 @@ async function handleDiscordConnect(req, res) {
     return res.end();
   }
   const member = await getAuthenticatedMember(req);
-  if (!member || !membershipAllowsAccess(member.subscription_status)) {
+  if (!member || !membershipAllowsAccess(member)) {
     res.writeHead(302, { Location: "/surplus-member.html?discord=sign-in#community" });
     return res.end();
   }
@@ -2295,7 +2351,7 @@ async function handleDiscordCallback(req, res) {
     return res.end();
   }
   const member = await getAuthenticatedMember(req);
-  if (!member || !membershipAllowsAccess(member.subscription_status)) {
+  if (!member || !membershipAllowsAccess(member)) {
     res.writeHead(302, { Location: "/surplus-member.html?discord=sign-in#community" });
     return res.end();
   }
@@ -2326,7 +2382,7 @@ async function handleDiscordCallback(req, res) {
     });
     await withDiscordSyncLease(member.id, async (leaseContext) => {
       const currentMember = await findMemberById(member.id);
-      if (!currentMember || !membershipAllowsAccess(currentMember.subscription_status)) {
+      if (!currentMember || !membershipAllowsAccess(currentMember)) {
         throw new Error("Member is no longer eligible for Discord access");
       }
       if (currentMember.discord_user_id && currentMember.discord_user_id !== discordUser.id) {
@@ -2479,7 +2535,7 @@ async function handleMemberState(req, res) {
     }
     expectedProgressVersion = body.expectedProgressVersion;
     const changedProtectedTool = getChangedProtectedMemberTool(member.progress, body.progress);
-    if (changedProtectedTool && !membershipAllowsAccess(member.subscription_status)) {
+    if (changedProtectedTool && !membershipAllowsAccess(member)) {
       return sendJson(res, 403, {
         error: `An active Surplus membership is required to update the ${PROTECTED_MEMBER_TOOLS.get(changedProtectedTool)}.`
       });
@@ -2519,7 +2575,7 @@ async function handleMemberLessons(req, res) {
     if (!member) {
       return sendPrivateJson(res, 401, { error: "Sign in to access lessons." });
     }
-    if (!membershipAllowsAccess(member.subscription_status)) {
+    if (!membershipAllowsAccess(member)) {
       return sendPrivateJson(res, 403, {
         error: "An active Surplus membership is required to access lessons."
       });
@@ -2682,9 +2738,9 @@ async function syncCheckoutMember(session) {
     }
   }
   if (
-    (!existingMember || !membershipAllowsAccess(existingMember.subscription_status)) &&
+    (!existingMember || !membershipAllowsAccess(existingMember)) &&
     member &&
-    membershipAllowsAccess(member.subscription_status)
+    membershipAllowsAccess(member)
   ) {
     await issueMagicLink(member).catch((error) => {
       console.error("Unable to send new member access email:", error);
@@ -2733,6 +2789,85 @@ function subscriptionCancellationTimestamp(subscription, event) {
     new Date().toISOString();
 }
 
+const memberErasureSweepMs = 15 * 60 * 1000;
+
+async function revokeDiscordRolesForErasure(member) {
+  if (!member?.discord_user_id) return { skipped: true };
+  if (!discordConfigured()) {
+    console.warn("Discord roles were not removed before profile erasure because Discord is not configured", {
+      memberId: member.id
+    });
+    return { skipped: true, reason: "discord_not_configured" };
+  }
+  await syncDiscordRoles(member.id);
+  return { ok: true };
+}
+
+async function deleteMemberProfileRows(member) {
+  if (!supabaseUrl || !supabaseSecretKey) {
+    throw new Error("Member storage is not configured");
+  }
+  for (const step of memberProfileDeletionPlan(member.id)) {
+    await supabaseDelete(step.table, step.filters);
+  }
+}
+
+async function eraseMemberProfile(member, dependencies = {}) {
+  const now = dependencies.now || new Date();
+  if (!memberProfileShouldBeErased(member, now)) {
+    return { erased: false, memberId: member?.id || null };
+  }
+  const removeRows = dependencies.removeRows || deleteMemberProfileRows;
+  if (removeRows === deleteMemberProfileRows && (!supabaseUrl || !supabaseSecretKey)) {
+    return { erased: false, memberId: member.id, skipped: "storage_unconfigured" };
+  }
+  if (member.discord_user_id && !dependencies.discordAlreadyRevoked) {
+    const revokeDiscord = dependencies.revokeDiscord || revokeDiscordRolesForErasure;
+    await revokeDiscord(member);
+  }
+  await removeRows(member);
+  return { erased: true, memberId: member.id };
+}
+
+async function listCanceledMembers() {
+  return supabaseSelect("members", {
+    select: "*",
+    subscription_status: "eq.canceled",
+    order: "current_period_end.asc",
+    limit: "200"
+  });
+}
+
+async function eraseEndedMemberProfiles(dependencies = {}) {
+  const list = dependencies.listCanceledMembers || listCanceledMembers;
+  const erase = dependencies.eraseMember || eraseMemberProfile;
+  const now = dependencies.now || new Date();
+  const members = await list();
+  const results = [];
+  for (const member of members) {
+    try {
+      results.push(await erase(member, { ...dependencies, now }));
+    } catch (error) {
+      console.error("Member profile erasure failed:", member?.id || "unknown", error.message);
+      results.push({ erased: false, memberId: member?.id || null, failed: true });
+    }
+  }
+  return results;
+}
+
+function startEndedMembershipSweep() {
+  if (!supabaseUrl || !supabaseSecretKey) return;
+  const run = () => {
+    eraseEndedMemberProfiles().catch((error) => {
+      console.error("Ended membership sweep failed:", error.message);
+    });
+  };
+  const startup = setTimeout(run, 20_000);
+  const timer = setInterval(run, memberErasureSweepMs);
+  if (typeof startup.unref === "function") startup.unref();
+  if (typeof timer.unref === "function") timer.unref();
+}
+
 async function syncDeletedSubscription(subscription, event, dependencies = {}) {
   const syncEntitlement = dependencies.syncEntitlement || syncSubscriptionEntitlement;
   const rpc = dependencies.rpc || supabaseRpc;
@@ -2759,7 +2894,16 @@ async function syncDeletedSubscription(subscription, event, dependencies = {}) {
       throw error;
     }
   }
-  return { accepted: true, member, cancellationStamped: true, canceledAt };
+  let profileErased = false;
+  if (memberProfileShouldBeErased(member, dependencies.now)) {
+    const erase = dependencies.eraseMember || eraseMemberProfile;
+    const erasure = await erase(member, {
+      ...dependencies,
+      discordAlreadyRevoked: Boolean(shouldSyncDiscord && member.discord_user_id && discordConfigured())
+    });
+    profileErased = Boolean(erasure?.erased);
+  }
+  return { accepted: true, member, cancellationStamped: true, canceledAt, profileErased };
 }
 
 async function syncStripeSubscriptionEvent(event, dependencies = {}) {
@@ -3088,6 +3232,7 @@ const server = http.createServer((req, res) => {
 if (require.main === module) {
   server.listen(port, host, () => {
     console.log(`Surplus website running at http://${host}:${port}/surplus.html`);
+    startEndedMembershipSweep();
   });
 }
 
@@ -3103,6 +3248,12 @@ module.exports = {
     foundingInvoiceQualifies,
     hashFoundingInvitationToken,
     membershipAllowsAccess,
+    memberProfileDeletionPlan,
+    memberProfileShouldBeErased,
+    eraseMemberProfile,
+    eraseEndedMemberProfiles,
+    subscriptionIsSetToCancel,
+    subscriptionPeriodEndIso,
     memberStripeIdentityFilters,
     resolveCheckoutMember,
     resolveSubscriptionOwnership,

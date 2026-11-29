@@ -150,6 +150,14 @@
   }
   .signin-demo-note strong{color:var(--gold-text); display:block; margin-bottom:4px; font-family:var(--serif); font-style:italic}
   .signin-demo-note a{color:var(--gold-text); font-weight:500}
+  .cancel-notice{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;
+    margin:0 0 22px; padding:16px 18px; border-radius:14px;
+    background:rgba(185,154,85,.08); border:1px solid var(--line);
+    color:var(--ink-dim); font-size:14px; line-height:1.5;
+  }
+  .cancel-notice[hidden]{display:none !important}
+  .cancel-notice strong{display:block; color:var(--gold-text); font-weight:600; margin-bottom:4px}
 
   /* ---------- APP SHELL ---------- */
   .app{display:flex; min-height:100vh; position:relative; z-index:1}
@@ -2496,6 +2504,14 @@
         <button class="btn btn-primary" id="homePrimaryAction" onclick="navigateTo('modules')">Continue learning →</button>
       </div>
 
+      <div class="cancel-notice" id="cancellationNotice" hidden>
+        <div>
+          <strong>Your access ends on <span id="cancellationNoticeDate"></span>.</strong>
+          You can resume anytime before then. After that, this profile is deleted.
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="openBillingPortal()">Resume in billing</button>
+      </div>
+
       <!-- Expired hero (shown only when expired) -->
       <div id="homeExpiredBanner" style="display:none">
         <div class="expired-hero">
@@ -3816,7 +3832,7 @@ Reusable template</div>
 
       <div class="card" style="padding:32px; margin-top:20px">
         <h3 class="card-title" style="margin-bottom:8px">Danger zone</h3>
-        <p class="card-sub" style="margin-bottom:18px">Cancel your subscription anytime. You'll keep access through the end of your current billing period. Founding pricing applies only while the original subscription stays active, and cancellation does not automatically restore a founding spot.</p>
+        <p class="card-sub" style="margin-bottom:18px">Cancel your subscription anytime. You'll keep access through the end of the billing period you already paid for, and you can resume anytime before then. After that date, this profile is deleted. Founding pricing applies only while the original subscription stays active, and cancellation does not automatically restore a founding spot.</p>
         <button class="btn btn-ghost" style="color:var(--bad); border-color:rgba(217,112,112,.3)" onclick="openBillingPortal()">Manage or cancel subscription</button>
       </div>
     </section>
@@ -4464,8 +4480,41 @@ const TOOL_ACCOUNTABILITY_KEYS = new Set(Object.keys(TOOL_ACCOUNTABILITY_HANDOFF
 let TOOL_HANDOFF_STATE = null;
 let TOOL_HANDOFF_RETURN_FOCUS = null;
 
+function memberHasAccess(member = CURRENT_MEMBER, now = new Date()){
+  if (!member) return false;
+  const status = member.subscriptionStatus;
+  const end = member.currentPeriodEnd ? new Date(member.currentPeriodEnd).getTime() : NaN;
+  const periodOpen = Number.isFinite(end) && end > now.getTime();
+  if (status === 'active' || status === 'trialing') {
+    if (member.cancelAtPeriodEnd && member.currentPeriodEnd && !periodOpen) return false;
+    return true;
+  }
+  return status === 'canceled' && periodOpen;
+}
+
+function formatAccessEnd(value){
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '';
+  return date.toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' });
+}
+
+function cancellationAccessEndsAt(member = CURRENT_MEMBER){
+  if (!member || !memberHasAccess(member) || !member.currentPeriodEnd) return null;
+  if (member.cancelAtPeriodEnd || member.subscriptionStatus === 'canceled') return member.currentPeriodEnd;
+  return null;
+}
+
+function renderCancellationNotice(member = CURRENT_MEMBER){
+  const notice = document.getElementById('cancellationNotice');
+  if (!notice) return;
+  const endsAt = cancellationAccessEndsAt(member);
+  notice.hidden = !endsAt;
+  const date = document.getElementById('cancellationNoticeDate');
+  if (date) date.textContent = endsAt ? formatAccessEnd(endsAt) : '';
+}
+
 function canUseToolAccountabilityHandoff(){
-  return !IS_PREVIEW_MODE && ['active','trialing'].includes(CURRENT_MEMBER?.subscriptionStatus);
+  return !IS_PREVIEW_MODE && memberHasAccess();
 }
 function renderToolAccountabilityHandoffs(){
   Object.entries(TOOL_ACCOUNTABILITY_HANDOFFS).forEach(([sourceTool,config]) => {
@@ -4749,7 +4798,7 @@ function ensureCurrentAccountabilityPeriod({persist = true} = {}){
     || isEarlierDate(accountability.weekly.weekStart,weekStartKey());
   if (!needsRollover) return false;
   const changed = normalizeAccountability();
-  if (persist && changed && !IS_PREVIEW_MODE && ['active','trialing'].includes(CURRENT_MEMBER?.subscriptionStatus)) {
+  if (persist && changed && !IS_PREVIEW_MODE && memberHasAccess()) {
     saveMemberState().catch(error => {
       if (error.code !== 'member_state_conflict') {
         showToast('Your current accountability period could not be saved. Please try again.');
@@ -5336,7 +5385,7 @@ function applyMember(member){
   document.getElementById('topbarAdminLink').hidden = !member.isAdmin;
   document.getElementById('mobileOwnerDashboardLink').hidden = !member.isAdmin;
   document.getElementById('mobileOwnerGroup').hidden = !member.isAdmin;
-  document.body.classList.toggle('member-access-active', ['active','trialing'].includes(member.subscriptionStatus));
+  document.body.classList.toggle('member-access-active', memberHasAccess(member));
   document.getElementById('statusText').textContent = member.foundingMember
     ? 'Founding member'
     : (member.subscriptionStatus === 'trialing' ? 'Trialing' : 'Active');
@@ -5377,7 +5426,7 @@ function applyMember(member){
     : `${member.subscriptionStatus === 'trialing' ? 'Trialing' : 'Active'} Surplus member`;
   updateDiscordConnection(member.discord);
   document.querySelector('.demo-toggle')?.remove();
-  setState(member.subscriptionStatus === 'active' || member.subscriptionStatus === 'trialing' ? 'active' : 'expired');
+  setState(memberHasAccess(member) ? 'active' : 'expired');
   renderModules();
   renderHomeNextAction();
   renderLadder();
@@ -5605,9 +5654,11 @@ function setState(state){
     pill.style.color = 'var(--bad)';
     pill.querySelector('::before');
     head.textContent = 'Your Surplus membership is inactive';
-    sub.textContent = CURRENT_MEMBER?.foundingMember
-      ? 'This original founding subscription is inactive. Your saved progress remains, but cancellation does not automatically restore a founding spot.'
-      : 'Resubscribe to restore full access. Your progress and content are preserved.';
+    sub.textContent = CURRENT_MEMBER?.subscriptionStatus === 'canceled'
+      ? 'The paid period has ended. This profile is deleted after cancellation, including goals, progress, and saved tools.'
+      : (CURRENT_MEMBER?.foundingMember
+        ? 'This original founding subscription is inactive. A past-due or unpaid renewal does not delete your saved progress, and cancellation does not automatically restore a founding spot.'
+        : 'Resubscribe to restore full access. A failed renewal keeps your progress so you can fix billing. A finished cancellation deletes the profile after the paid period.');
     banner.style.background = 'linear-gradient(135deg,rgba(217,112,112,.10),rgba(217,112,112,.02))';
     banner.style.borderColor = 'rgba(217,112,112,.3)';
     acts.innerHTML = `<button class="btn btn-primary btn-sm" onclick="resubscribe()">View membership options →</button>`;
@@ -5619,14 +5670,18 @@ function setState(state){
     head.textContent = CURRENT_MEMBER?.foundingMember
       ? '$30 / month · while this original subscription stays active'
       : 'Surplus monthly membership';
-    sub.textContent = CURRENT_MEMBER?.currentPeriodEnd
-      ? `Current access through ${new Date(CURRENT_MEMBER.currentPeriodEnd).toLocaleDateString()}`
-      : 'Manage payment details and invoices through Stripe.';
+    const endsAt = cancellationAccessEndsAt(CURRENT_MEMBER);
+    sub.textContent = endsAt
+      ? `Your access ends on ${formatAccessEnd(endsAt)}. You can resume anytime before then. After that, this profile is deleted.`
+      : (CURRENT_MEMBER?.currentPeriodEnd
+        ? `Current access through ${new Date(CURRENT_MEMBER.currentPeriodEnd).toLocaleDateString()}`
+        : 'Manage payment details and invoices through Stripe.');
     banner.style.background = '';
     banner.style.borderColor = '';
     acts.innerHTML = `
       <button class="btn btn-ghost btn-sm" onclick="openBillingPortal()">Manage billing</button>`;
   }
+  renderCancellationNotice(CURRENT_MEMBER);
 }
 
 function resubscribe(){
@@ -5774,7 +5829,7 @@ function getFoundationPlanData(){
 }
 
 function canUseFoundationPlan(){
-  return !IS_PREVIEW_MODE && ['active','trialing'].includes(CURRENT_MEMBER?.subscriptionStatus);
+  return !IS_PREVIEW_MODE && memberHasAccess();
 }
 
 function setFoundationPlanSaveStatus(message, state = ''){
@@ -5963,7 +6018,7 @@ function moneyFormat(value){
 }
 
 function canUseMoneyPlanner(){
-  return !IS_PREVIEW_MODE && ['active','trialing'].includes(CURRENT_MEMBER?.subscriptionStatus);
+  return !IS_PREVIEW_MODE && memberHasAccess();
 }
 
 function plannerInputValue(value){
@@ -6140,7 +6195,7 @@ function getOfferTrackerData(){
 }
 
 function canUseOfferTracker(){
-  return !IS_PREVIEW_MODE && ['active','trialing'].includes(CURRENT_MEMBER?.subscriptionStatus);
+  return !IS_PREVIEW_MODE && memberHasAccess();
 }
 
 function setOfferTrackerSaveStatus(message, state = ''){
@@ -6384,7 +6439,7 @@ function normalizeAiWorkbench(source = {}){
   };
 }
 function getAiWorkbenchData(){ return normalizeAiWorkbench(MEMBER_PROGRESS?.tools?.aiWorkbench || {}); }
-function canUseAiWorkbench(){ return !IS_PREVIEW_MODE && ['active','trialing'].includes(CURRENT_MEMBER?.subscriptionStatus); }
+function canUseAiWorkbench(){ return !IS_PREVIEW_MODE && memberHasAccess(); }
 function setAiWorkbenchStatus(type, message, state = ''){
   const node = document.getElementById(type === 'prompt' ? 'aiPromptSaveStatus' : 'aiWorkflowSaveStatus');
   if (!node) return;
@@ -6533,7 +6588,7 @@ function normalizeServiceOperations(source = {}){
   return {offer,scopeChecklist,qualityChecklist:normalizeServiceChecklist(source.qualityChecklist,SERVICE_CHECKLIST_LIMITS.quality),closeoutChecklist:normalizeServiceChecklist(source.closeoutChecklist,SERVICE_CHECKLIST_LIMITS.closeout),messages,updatedAt:typeof source.updatedAt === 'string' ? source.updatedAt : null};
 }
 function getServiceOperationsData(){ return normalizeServiceOperations(MEMBER_PROGRESS?.tools?.serviceOperations || {}); }
-function canUseServiceOperations(){ return !IS_PREVIEW_MODE && ['active','trialing'].includes(CURRENT_MEMBER?.subscriptionStatus); }
+function canUseServiceOperations(){ return !IS_PREVIEW_MODE && memberHasAccess(); }
 function setServiceOperationsStatus(message,state = ''){ const node = document.getElementById('serviceOperationsSaveStatus'); if (!node) return; node.className = 'service-operations-status' + (state ? ' ' + state : ''); node.textContent = message; }
 function renderServiceScopeLists(){
   const container = document.getElementById('serviceScopeLists'); if (!container || !SERVICE_OPERATIONS_DRAFT) return;
@@ -6622,7 +6677,7 @@ function normalizePropertyReadiness(source = {}){
   return {readiness,carryingCost,buyBox,rehab,capitalOrder,updatedAt:typeof source.updatedAt === 'string' ? source.updatedAt : null};
 }
 function getPropertyReadinessData(){ return normalizePropertyReadiness(MEMBER_PROGRESS?.tools?.propertyReadiness || {}); }
-function canUsePropertyReadiness(){ return !IS_PREVIEW_MODE && ['active','trialing'].includes(CURRENT_MEMBER?.subscriptionStatus); }
+function canUsePropertyReadiness(){ return !IS_PREVIEW_MODE && memberHasAccess(); }
 function setPropertyReadinessStatus(message,state = ''){ const node = document.getElementById('propertyReadinessSaveStatus'); if (!node) return; node.className = 'property-readiness-status' + (state ? ' ' + state : ''); node.textContent = message; }
 function getPropertyCalculations(){
   const carryingTotal = PROPERTY_CARRYING_FIELDS.reduce((total,field) => total + propertyNumber(PROPERTY_READINESS_DRAFT?.carryingCost?.[field]),0);
@@ -7579,7 +7634,7 @@ function getNextIncompleteLesson(module, completedLessonIds, afterLessonId = nul
 }
 
 function canAccessMemberLessons(){
-  return !IS_PREVIEW_MODE && ['active','trialing'].includes(CURRENT_MEMBER?.subscriptionStatus);
+  return !IS_PREVIEW_MODE && memberHasAccess();
 }
 
 function getProtectedModuleContent(moduleId){
