@@ -52,7 +52,8 @@ alter table public.members
   add column if not exists recurring_amount integer,
   add column if not exists recurring_interval text,
   add column if not exists subscription_sync_version bigint not null default 0,
-  add column if not exists progress_version bigint not null default 0;
+  add column if not exists progress_version bigint not null default 0,
+  add column if not exists cancel_at_period_end boolean not null default false;
 
 create unique index if not exists members_discord_user_id_idx
   on public.members (discord_user_id)
