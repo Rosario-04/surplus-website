@@ -671,6 +671,20 @@ function isAdminMember(member) {
   return Boolean(member && adminEmails.has(normalizeEmail(member.email)));
 }
 
+// Paid access is the same Stripe status the rest of the site already trusts.
+// checkout.session.completed writes that status before it emails a new member.
+function memberCanSignIn(member) {
+  return Boolean(member && (membershipAllowsAccess(member.subscription_status) || isAdminMember(member)));
+}
+
+function notAMemberResponse() {
+  return {
+    ok: false,
+    code: "not_a_member",
+    error: "This email doesn't have an active membership. Use the email you paid with."
+  };
+}
+
 function discordConfigured() {
   return Boolean(
     discordClientId &&
@@ -1709,12 +1723,13 @@ async function handleRequestLogin(req, res) {
 
   try {
     const member = await findMemberByEmail(email);
-    if (member && (membershipAllowsAccess(member.subscription_status) || isAdminMember(member))) {
-      await issueMagicLink(member);
+    if (!memberCanSignIn(member)) {
+      return sendJson(res, 403, notAMemberResponse());
     }
+    await issueMagicLink(member);
     sendJson(res, 200, {
       ok: true,
-      message: "If that email has active Surplus access, a six-digit sign-in code is on the way."
+      message: "A six-digit sign-in code is on the way. It expires in 20 minutes."
     });
   } catch (error) {
     console.error("Member login request failed:", error);
@@ -1741,8 +1756,8 @@ async function handleVerifyCode(req, res) {
 
   try {
     const member = await findMemberByEmail(email);
-    if (!member || !(membershipAllowsAccess(member.subscription_status) || isAdminMember(member))) {
-      throw new Error("Membership is not active");
+    if (!memberCanSignIn(member)) {
+      return sendJson(res, 403, notAMemberResponse());
     }
     const submittedHash = hashToken(`${member.id}:${code}`);
     const rows = await supabaseSelect("member_auth_tokens", {
@@ -1790,7 +1805,7 @@ async function handleVerifyLogin(req, res) {
       limit: "1"
     });
     const member = members[0];
-    if (!member || !(membershipAllowsAccess(member.subscription_status) || isAdminMember(member))) {
+    if (!memberCanSignIn(member)) {
       throw new Error("Membership is not active");
     }
     await supabasePatch("member_auth_tokens", { id: `eq.${authToken.id}` }, {
