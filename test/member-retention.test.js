@@ -15,6 +15,7 @@ const {
   memberProfileDeletionPlan,
   memberProfileShouldBeErased,
   membershipAllowsAccess,
+  revokeDiscordRolesForErasure,
   subscriptionIsSetToCancel,
   subscriptionPeriodEndIso
 } = require("../server").__test;
@@ -197,6 +198,41 @@ test("a renewed membership is not erased, and Discord access is restored", async
   assert.equal(alreadyRenewed.erased, false);
   assert.equal(alreadyRenewed.reason, "no_longer_eligible");
   assert.deepEqual(ops, ["revoke", "commit", `restore:${ending.id}`]);
+});
+
+test("erasure removes roles from a previous Discord account before deleting the profile", async () => {
+  const ending = member({
+    subscription_status: "canceled",
+    current_period_end: PAST,
+    discord_user_id: "discord-user-1"
+  });
+  const pending = [
+    { member_id: ending.id, discord_user_id: "old-discord", obligation_token: "old-token" },
+    { member_id: ending.id, discord_user_id: "discord-user-1", obligation_token: "current-token" }
+  ];
+  const ops = [];
+  const result = await revokeDiscordRolesForErasure(ending, {
+    findPendingDiscordRoleRevocations: async () => pending,
+    discordConfigured: () => true,
+    withDiscordSyncLease: async (memberId, operation) => operation({ memberId }),
+    processPendingDiscordRoleRevocation: async (row) => { ops.push(`pending:${row.discord_user_id}`); },
+    revokeDiscordRoles: async (target) => { ops.push(`current:${target.discord_user_id}`); },
+    completeDiscordRoleRevocation: async (row) => { ops.push(`complete:${row.discord_user_id}`); }
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(ops, ["pending:old-discord", "current:discord-user-1", "complete:discord-user-1"]);
+
+  let removed = false;
+  await assert.rejects(() => eraseMemberProfile(member({
+    subscription_status: "canceled",
+    current_period_end: PAST,
+    discord_user_id: null
+  }), {
+    now: NOW,
+    revokeDiscord: async () => { throw new Error("previous Discord role remains"); },
+    removeRows: async () => { removed = true; }
+  }), /previous Discord role remains/);
+  assert.equal(removed, false);
 });
 
 test("a Discord failure leaves the profile in place for a later retry", async () => {

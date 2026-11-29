@@ -2791,16 +2791,41 @@ function subscriptionCancellationTimestamp(subscription, event) {
 
 const memberErasureSweepMs = 15 * 60 * 1000;
 
-async function revokeDiscordRolesForErasure(member) {
-  if (!member?.discord_user_id) return { skipped: true };
-  if (!discordConfigured()) {
+async function revokeDiscordRolesForErasure(member, dependencies = {}) {
+  const findPending = dependencies.findPendingDiscordRoleRevocations || findPendingDiscordRoleRevocations;
+  const pending = await findPending(member.id);
+  const currentDiscordUserId = member.discord_user_id || null;
+  if (!currentDiscordUserId && pending.length === 0) return { skipped: true };
+  const discordIsConfigured = dependencies.discordConfigured || discordConfigured;
+  if (!discordIsConfigured()) {
     console.warn("Discord roles were not removed before profile erasure because Discord is not configured", {
       memberId: member.id
     });
-    return { skipped: true, reason: "discord_not_configured" };
+    throw new Error("Discord role sync is not configured");
   }
-  // Remove the roles directly. A full resync would grant them again if a renewal landed mid-erasure.
-  await withDiscordSyncLease(member.id, (leaseContext) => revokeDiscordRoles(member, leaseContext));
+  const withLease = dependencies.withDiscordSyncLease || withDiscordSyncLease;
+  const processPending = dependencies.processPendingDiscordRoleRevocation || processPendingDiscordRoleRevocation;
+  const revokeCurrent = dependencies.revokeDiscordRoles || revokeDiscordRoles;
+  const completePending = dependencies.completeDiscordRoleRevocation || completeDiscordRoleRevocation;
+  // Drain previous Discord identities before touching the current one. A full resync could
+  // grant the current member again if a renewal lands, and deleting the rows later would
+  // drop the only record of an old identity that still has paid roles.
+  await withLease(member.id, async (leaseContext) => {
+    const currentPending = [];
+    for (const row of await findPending(member.id)) {
+      if (row.discord_user_id === currentDiscordUserId) {
+        currentPending.push(row);
+        continue;
+      }
+      await processPending(row, leaseContext);
+    }
+    if (currentDiscordUserId) {
+      await revokeCurrent({ ...member, discord_user_id: currentDiscordUserId }, leaseContext);
+      for (const row of currentPending) {
+        await completePending(row);
+      }
+    }
+  });
   return { ok: true };
 }
 
@@ -2833,10 +2858,10 @@ async function eraseMemberProfile(member, dependencies = {}) {
   }
 
   let revokedDiscord = false;
-  if (current.discord_user_id && !dependencies.discordAlreadyRevoked) {
+  if (!dependencies.discordAlreadyRevoked) {
     const revokeDiscord = dependencies.revokeDiscord || revokeDiscordRolesForErasure;
-    await revokeDiscord(current);
-    revokedDiscord = true;
+    const revocation = await revokeDiscord(current);
+    revokedDiscord = revocation?.skipped !== true;
   }
 
   if (removeRows) {
@@ -3278,6 +3303,7 @@ module.exports = {
     memberProfileShouldBeErased,
     eraseMemberProfile,
     eraseEndedMemberProfiles,
+    revokeDiscordRolesForErasure,
     subscriptionIsSetToCancel,
     subscriptionPeriodEndIso,
     memberStripeIdentityFilters,
