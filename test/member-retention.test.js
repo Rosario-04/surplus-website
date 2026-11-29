@@ -159,6 +159,9 @@ test("erasure removes the member profile and Discord role, and can be repeated s
     "referral_events",
     "referral_events",
     "analytics_events",
+    "member_money_snapshots",
+    "member_checkins",
+    "member_plan_settings",
     "members"
   ]);
   assert.ok(!memberProfileDeletionPlan(ending.id).some((step) => (

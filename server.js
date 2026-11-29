@@ -4,6 +4,7 @@ const path = require("path");
 const crypto = require("crypto");
 const Stripe = require("stripe");
 const { MEMBER_LESSONS } = require("./member-lessons");
+const { planHousehold, snapshotInputError, PLAN_VERSION } = require("./public/member-tools");
 
 const publicDir = path.join(__dirname, "public");
 const dataDir = path.join(__dirname, "data");
@@ -706,6 +707,9 @@ function memberProfileDeletionPlan(memberId) {
     { table: "referral_events", filters: { referrer_member_id: `eq.${memberId}` } },
     { table: "referral_events", filters: { referred_member_id: `eq.${memberId}` } },
     { table: "analytics_events", filters: { member_id: `eq.${memberId}` } },
+    { table: "member_money_snapshots", filters: { member_id: `eq.${memberId}` } },
+    { table: "member_checkins", filters: { member_id: `eq.${memberId}` } },
+    { table: "member_plan_settings", filters: { member_id: `eq.${memberId}` } },
     { table: "members", filters: { id: `eq.${memberId}` } }
   ];
 }
@@ -2587,6 +2591,421 @@ async function handleMemberLessons(req, res) {
   }
 }
 
+const memberPlanBodyLimitBytes = 128 * 1024;
+
+function snapshotResponse(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    createdAt: row.created_at,
+    householdType: row.household_type,
+    moneySplit: row.money_split,
+    answers: row.answers || {},
+    plan: row.plan || {},
+    detailLevel: row.detail_level || row.plan?.detailLevel || "incomplete",
+    planVersion: Number(row.plan_version || PLAN_VERSION)
+  };
+}
+
+function checkinResponse(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    month: String(row.month || "").slice(0, 10),
+    debtTotal: row.debt_total == null ? null : Number(row.debt_total),
+    savingsTotal: row.savings_total == null ? null : Number(row.savings_total),
+    sideIncome: row.side_income == null ? null : Number(row.side_income),
+    takeHome: row.take_home == null ? null : Number(row.take_home),
+    byPerson: row.by_person || null,
+    win: row.win || "",
+    shareWin: row.share_win === true,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
+  };
+}
+
+function monthlyMoney(value) {
+  if (value === null || value === undefined || value === "") return { ok: true, value: null };
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 99_999_999) {
+    return { ok: false, error: "Enter this month's amount, or leave it blank." };
+  }
+  return { ok: true, value: Math.round(parsed * 100) / 100 };
+}
+
+function checkinMonth(value) {
+  const match = String(value || "").trim().match(/^(\d{4})-(\d{2})(?:-\d{2})?$/);
+  if (!match) return "";
+  const month = Number(match[2]);
+  if (month < 1 || month > 12) return "";
+  return `${match[1]}-${match[2]}-01`;
+}
+
+function wantsShare(value) {
+  return value === true || String(value || "").trim().toLowerCase() === "yes";
+}
+
+function normalizeByPerson(value) {
+  if (value == null || value === "") return { ok: true, value: null };
+  if (typeof value !== "object" || Array.isArray(value)) {
+    return { ok: false, error: "Enter each person's numbers for this month separately." };
+  }
+  const yearlyError = snapshotInputError(value);
+  if (yearlyError) return { ok: false, error: yearlyError };
+  const people = {};
+  for (const who of ["me", "partner"]) {
+    if (value[who] == null) continue;
+    const source = value[who];
+    if (!source || typeof source !== "object" || Array.isArray(source)) {
+      return { ok: false, error: "Enter each person's numbers for this month separately." };
+    }
+    const stored = {};
+    for (const [camel, column] of [
+      ["debtTotal", "debt_total"],
+      ["savingsTotal", "savings_total"],
+      ["sideIncome", "side_income"],
+      ["takeHome", "take_home"]
+    ]) {
+      const amount = monthlyMoney(source[camel] != null ? source[camel] : source[column]);
+      if (!amount.ok) return amount;
+      if (amount.value != null) stored[column] = amount.value;
+    }
+    if (Object.keys(stored).length) people[who] = stored;
+  }
+  return { ok: true, value: Object.keys(people).length ? people : null };
+}
+
+function normalizeCheckin(body) {
+  const source = body && typeof body === "object" && !Array.isArray(body) ? body : {};
+  const yearlyError = snapshotInputError(source);
+  if (yearlyError) return { ok: false, error: yearlyError };
+  const month = checkinMonth(source.month);
+  if (!month) return { ok: false, error: "Choose the month this check-in is for." };
+  const row = { month };
+  for (const [camel, column] of [
+    ["debtTotal", "debt_total"],
+    ["savingsTotal", "savings_total"],
+    ["sideIncome", "side_income"],
+    ["takeHome", "take_home"]
+  ]) {
+    if (source[camel] === undefined) continue;
+    const amount = monthlyMoney(source[camel]);
+    if (!amount.ok) return amount;
+    row[column] = amount.value;
+  }
+  if (source.byPerson !== undefined || source.by_person !== undefined) {
+    const byPerson = normalizeByPerson(source.byPerson != null ? source.byPerson : source.by_person);
+    if (!byPerson.ok) return byPerson;
+    row.by_person = byPerson.value;
+  }
+  if (source.win !== undefined) {
+    const win = String(source.win || "").trim();
+    if (win.length > 280) return { ok: false, error: "Keep the win to a sentence or two." };
+    row.win = win || null;
+  }
+  if (source.shareWin !== undefined || source.share_win !== undefined) {
+    row.share_win = wantsShare(source.shareWin != null ? source.shareWin : source.share_win);
+  }
+  return { ok: true, row };
+}
+
+function buildSnapshotRecord(memberId, body) {
+  const source = body && typeof body === "object" && !Array.isArray(body) ? body : {};
+  const inputError = snapshotInputError(source);
+  if (inputError) return { error: inputError };
+  const plan = planHousehold(source);
+  if (plan.moneySplitAssumed) {
+    return {
+      error: "Pick how you and your partner handle money: share everything, or keep money separate."
+    };
+  }
+  const reminder = normalizeReminder(source.reminder != null ? source.reminder : source.checkinReminder);
+  if (!reminder.ok) return { error: reminder.error };
+  return {
+    reminder: reminder.value,
+    record: {
+      member_id: memberId,
+      household_type: plan.householdType,
+      money_split: plan.moneySplit,
+      detail_level: plan.detailLevel,
+      answers: plan.inputs,
+      plan: {
+        planVersion: plan.planVersion,
+        detailLevel: plan.detailLevel,
+        completeness: plan.completeness,
+        follows: plan.follows,
+        householdType: plan.householdType,
+        householdTypeLabel: plan.householdTypeLabel,
+        moneySplit: plan.moneySplit,
+        moneySplitLabel: plan.moneySplitLabel,
+        disclaimer: plan.disclaimer,
+        notes: plan.notes,
+        household: plan.household,
+        people: plan.people,
+        separatePlans: plan.separatePlans
+      },
+      plan_version: PLAN_VERSION
+    }
+  };
+}
+
+function normalizeReminder(value) {
+  if (value == null || value === "") return { ok: true, value: null };
+  const key = String(value).trim().toLowerCase();
+  if (key === "email" || key === "off") return { ok: true, value: key };
+  return { ok: false, error: "Choose email reminders, or turn them off." };
+}
+
+function reminderResponse(settings) {
+  return {
+    reminder: settings?.checkin_reminder === "off" ? "off" : "email",
+    lastCheckinAt: settings?.last_checkin_at || null
+  };
+}
+
+function rememberPlanSettings(settings, { reminder, checkedIn }) {
+  const now = new Date().toISOString();
+  const next = {
+    checkin_reminder: settings?.checkin_reminder === "off" ? "off" : "email",
+    last_checkin_at: settings?.last_checkin_at || null,
+    updated_at: now
+  };
+  if (reminder === "email" || reminder === "off") next.checkin_reminder = reminder;
+  if (checkedIn) next.last_checkin_at = now;
+  return next;
+}
+
+function fixturePlanLists() {
+  if (!Array.isArray(devMemberFixture.moneySnapshots)) devMemberFixture.moneySnapshots = [];
+  if (!Array.isArray(devMemberFixture.checkins)) devMemberFixture.checkins = [];
+  if (!devMemberFixture.planSettings) {
+    devMemberFixture.planSettings = { checkin_reminder: "email", last_checkin_at: null };
+  }
+  return {
+    snapshots: devMemberFixture.moneySnapshots,
+    checkins: devMemberFixture.checkins,
+    settings: devMemberFixture.planSettings
+  };
+}
+
+async function loadPlanSettings(memberId) {
+  const rows = await supabaseSelect("member_plan_settings", {
+    select: "member_id,checkin_reminder,last_checkin_at",
+    member_id: `eq.${memberId}`,
+    limit: "1"
+  });
+  return rows[0] || null;
+}
+
+async function savePlanSettings(memberId, current, change) {
+  const next = rememberPlanSettings(current, change);
+  const payload = {
+    member_id: memberId,
+    checkin_reminder: next.checkin_reminder,
+    last_checkin_at: next.last_checkin_at,
+    updated_at: next.updated_at
+  };
+  if (current) {
+    await supabasePatch("member_plan_settings", { member_id: `eq.${memberId}` }, payload);
+  } else {
+    await supabaseInsert("member_plan_settings", payload);
+  }
+  return next;
+}
+
+async function paidMemberOrResponse(req, res) {
+  if (devMemberFixtureAllowed(req)) return { fixture: true };
+  if (!supabaseUrl || !supabaseSecretKey) {
+    sendPrivateJson(res, 503, { error: "Member storage is not configured." });
+    return null;
+  }
+  let member;
+  try {
+    member = await getAuthenticatedMember(req);
+  } catch (error) {
+    console.error("Member plan sign-in check failed:", error.message);
+    sendPrivateJson(res, 500, { error: "We could not confirm your membership. Please try again." });
+    return null;
+  }
+  if (!member) {
+    sendPrivateJson(res, 401, { error: "Sign in to use your money plan." });
+    return null;
+  }
+  if (!membershipAllowsAccess(member)) {
+    sendPrivateJson(res, 403, { error: "An active Surplus membership is required to use your money plan." });
+    return null;
+  }
+  return { member };
+}
+
+async function handleMemberSnapshot(req, res) {
+  if (req.method !== "GET" && req.method !== "POST") {
+    return sendPrivateJson(res, 405, { error: "Method not allowed" });
+  }
+  const access = await paidMemberOrResponse(req, res);
+  if (!access) return;
+  if (req.method === "GET") {
+    if (access.fixture) {
+      const lists = fixturePlanLists();
+      const latest = lists.snapshots.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] || null;
+      return sendPrivateJson(res, 200, {
+        ok: true,
+        snapshot: snapshotResponse(latest),
+        ...reminderResponse(lists.settings)
+      });
+    }
+    try {
+      const rows = await supabaseSelect("member_money_snapshots", {
+        select: "id,household_type,money_split,detail_level,answers,plan,plan_version,created_at",
+        member_id: `eq.${access.member.id}`,
+        order: "created_at.desc",
+        limit: "1"
+      });
+      const settings = await loadPlanSettings(access.member.id);
+      sendPrivateJson(res, 200, {
+        ok: true,
+        snapshot: snapshotResponse(rows[0]),
+        ...reminderResponse(settings)
+      });
+    } catch (error) {
+      console.error("Member snapshot read failed:", error.message);
+      sendPrivateJson(res, 500, { error: "Your money plan could not be loaded. Please try again." });
+    }
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(req, memberPlanBodyLimitBytes);
+  } catch (error) {
+    if (error.statusCode === 413) {
+      return sendPrivateJson(res, 413, { error: "That money plan is too large to save." });
+    }
+    return sendPrivateJson(res, 400, { error: "We could not read that money plan." });
+  }
+  const built = buildSnapshotRecord(access.fixture ? "local-member" : access.member.id, body);
+  if (built.error) return sendPrivateJson(res, 400, { error: built.error });
+  if (access.fixture) {
+    const lists = fixturePlanLists();
+    const row = {
+      id: crypto.randomUUID(),
+      ...built.record,
+      created_at: new Date().toISOString()
+    };
+    lists.snapshots.push(row);
+    Object.assign(lists.settings, rememberPlanSettings(lists.settings, { reminder: built.reminder, checkedIn: false }));
+    return sendPrivateJson(res, 200, {
+      ok: true,
+      snapshot: snapshotResponse(row),
+      ...reminderResponse(lists.settings)
+    });
+  }
+  try {
+    const saved = await supabaseInsert("member_money_snapshots", built.record);
+    const settings = await savePlanSettings(
+      access.member.id,
+      await loadPlanSettings(access.member.id),
+      { reminder: built.reminder, checkedIn: false }
+    );
+    sendPrivateJson(res, 200, {
+      ok: true,
+      snapshot: snapshotResponse(saved),
+      ...reminderResponse(settings)
+    });
+  } catch (error) {
+    console.error("Member snapshot save failed:", error.message);
+    sendPrivateJson(res, 500, { error: "Your money plan could not be saved. Please try again." });
+  }
+}
+
+async function handleMemberCheckins(req, res) {
+  if (req.method !== "GET" && req.method !== "POST") {
+    return sendPrivateJson(res, 405, { error: "Method not allowed" });
+  }
+  const access = await paidMemberOrResponse(req, res);
+  if (!access) return;
+  if (req.method === "GET") {
+    if (access.fixture) {
+      const lists = fixturePlanLists();
+      const rows = lists.checkins.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)));
+      return sendPrivateJson(res, 200, {
+        ok: true,
+        checkins: rows.map(checkinResponse),
+        ...reminderResponse(lists.settings)
+      });
+    }
+    try {
+      const rows = await supabaseSelect("member_checkins", {
+        select: "id,month,debt_total,savings_total,side_income,take_home,by_person,win,share_win,created_at,updated_at",
+        member_id: `eq.${access.member.id}`,
+        order: "month.asc"
+      });
+      const settings = await loadPlanSettings(access.member.id);
+      sendPrivateJson(res, 200, {
+        ok: true,
+        checkins: rows.map(checkinResponse),
+        ...reminderResponse(settings)
+      });
+    } catch (error) {
+      console.error("Member check-in read failed:", error.message);
+      sendPrivateJson(res, 500, { error: "Your check-ins could not be loaded. Please try again." });
+    }
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(req, memberPlanBodyLimitBytes);
+  } catch (error) {
+    if (error.statusCode === 413) {
+      return sendPrivateJson(res, 413, { error: "That check-in is too large to save." });
+    }
+    return sendPrivateJson(res, 400, { error: "We could not read that check-in." });
+  }
+  const normalized = normalizeCheckin(body);
+  if (!normalized.ok) return sendPrivateJson(res, 400, { error: normalized.error });
+  const reminder = normalizeReminder(body && (body.reminder != null ? body.reminder : body.checkinReminder));
+  if (!reminder.ok) return sendPrivateJson(res, 400, { error: reminder.error });
+  const now = new Date().toISOString();
+  if (access.fixture) {
+    const lists = fixturePlanLists();
+    const existing = lists.checkins.find(row => row.month === normalized.row.month);
+    const row = existing || {
+      id: crypto.randomUUID(),
+      member_id: "local-member",
+      created_at: now
+    };
+    Object.assign(row, normalized.row, { updated_at: now });
+    if (!existing) lists.checkins.push(row);
+    Object.assign(lists.settings, rememberPlanSettings(lists.settings, { reminder: reminder.value, checkedIn: true }));
+    return sendPrivateJson(res, 200, {
+      ok: true,
+      checkin: checkinResponse(row),
+      ...reminderResponse(lists.settings)
+    });
+  }
+  try {
+    const saved = await supabaseUpsert("member_checkins", {
+      member_id: access.member.id,
+      ...normalized.row,
+      updated_at: now
+    }, "member_id,month");
+    const settings = await savePlanSettings(
+      access.member.id,
+      await loadPlanSettings(access.member.id),
+      { reminder: reminder.value, checkedIn: true }
+    );
+    sendPrivateJson(res, 200, {
+      ok: true,
+      checkin: checkinResponse(saved),
+      ...reminderResponse(settings)
+    });
+  } catch (error) {
+    console.error("Member check-in save failed:", error.message);
+    sendPrivateJson(res, 500, { error: "Your check-in could not be saved. Please try again." });
+  }
+}
+
 async function handleAnalytics(req, res) {
   if (req.method !== "POST") return sendJson(res, 405, { error: "Method not allowed" });
   let body;
@@ -3215,6 +3634,16 @@ async function handleRequest(req, res) {
 
   if (requestPath === "/api/member/lessons") {
     await handleMemberLessons(req, res);
+    return;
+  }
+
+  if (requestPath === "/api/member/snapshot") {
+    await handleMemberSnapshot(req, res);
+    return;
+  }
+
+  if (requestPath === "/api/member/checkins") {
+    await handleMemberCheckins(req, res);
     return;
   }
 
