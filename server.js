@@ -2791,25 +2791,50 @@ function subscriptionCancellationTimestamp(subscription, event) {
 
 const memberErasureSweepMs = 15 * 60 * 1000;
 
-async function revokeDiscordRolesForErasure(member) {
-  if (!member?.discord_user_id) return { skipped: true };
-  if (!discordConfigured()) {
+async function revokeDiscordRolesForErasure(member, dependencies = {}) {
+  const findPending = dependencies.findPendingDiscordRoleRevocations || findPendingDiscordRoleRevocations;
+  const pending = await findPending(member.id);
+  const currentDiscordUserId = member.discord_user_id || null;
+  if (!currentDiscordUserId && pending.length === 0) return { skipped: true };
+  const discordIsConfigured = dependencies.discordConfigured || discordConfigured;
+  if (!discordIsConfigured()) {
     console.warn("Discord roles were not removed before profile erasure because Discord is not configured", {
       memberId: member.id
     });
-    return { skipped: true, reason: "discord_not_configured" };
+    throw new Error("Discord role sync is not configured");
   }
-  await syncDiscordRoles(member.id);
+  const withLease = dependencies.withDiscordSyncLease || withDiscordSyncLease;
+  const processPending = dependencies.processPendingDiscordRoleRevocation || processPendingDiscordRoleRevocation;
+  const revokeCurrent = dependencies.revokeDiscordRoles || revokeDiscordRoles;
+  const completePending = dependencies.completeDiscordRoleRevocation || completeDiscordRoleRevocation;
+  // Drain previous Discord identities before touching the current one. A full resync could
+  // grant the current member again if a renewal lands, and deleting the rows later would
+  // drop the only record of an old identity that still has paid roles.
+  await withLease(member.id, async (leaseContext) => {
+    const currentPending = [];
+    for (const row of await findPending(member.id)) {
+      if (row.discord_user_id === currentDiscordUserId) {
+        currentPending.push(row);
+        continue;
+      }
+      await processPending(row, leaseContext);
+    }
+    if (currentDiscordUserId) {
+      await revokeCurrent({ ...member, discord_user_id: currentDiscordUserId }, leaseContext);
+      for (const row of currentPending) {
+        await completePending(row);
+      }
+    }
+  });
   return { ok: true };
 }
 
-async function deleteMemberProfileRows(member) {
-  if (!supabaseUrl || !supabaseSecretKey) {
-    throw new Error("Member storage is not configured");
-  }
-  for (const step of memberProfileDeletionPlan(member.id)) {
-    await supabaseDelete(step.table, step.filters);
-  }
+async function commitEndedMemberErasure(member, now = new Date()) {
+  const erased = await supabaseRpc("erase_ended_member_profile", {
+    p_member_id: member.id,
+    p_now: now.toISOString()
+  });
+  return erased === true;
 }
 
 async function eraseMemberProfile(member, dependencies = {}) {
@@ -2817,16 +2842,42 @@ async function eraseMemberProfile(member, dependencies = {}) {
   if (!memberProfileShouldBeErased(member, now)) {
     return { erased: false, memberId: member?.id || null };
   }
-  const removeRows = dependencies.removeRows || deleteMemberProfileRows;
-  if (removeRows === deleteMemberProfileRows && (!supabaseUrl || !supabaseSecretKey)) {
+  const removeRows = dependencies.removeRows || null;
+  const commitErasure = dependencies.commitErasure || (removeRows ? null : commitEndedMemberErasure);
+  if (!removeRows && commitErasure === commitEndedMemberErasure && (!supabaseUrl || !supabaseSecretKey)) {
     return { erased: false, memberId: member.id, skipped: "storage_unconfigured" };
   }
-  if (member.discord_user_id && !dependencies.discordAlreadyRevoked) {
-    const revokeDiscord = dependencies.revokeDiscord || revokeDiscordRolesForErasure;
-    await revokeDiscord(member);
+
+  const reread = dependencies.rereadMember || (commitErasure === commitEndedMemberErasure ? findMemberById : null);
+  let current = member;
+  if (reread) {
+    current = await reread(member.id);
+    if (!memberProfileShouldBeErased(current, now)) {
+      return { erased: false, memberId: member.id, reason: "no_longer_eligible" };
+    }
   }
-  await removeRows(member);
-  return { erased: true, memberId: member.id };
+
+  let revokedDiscord = false;
+  if (!dependencies.discordAlreadyRevoked) {
+    const revokeDiscord = dependencies.revokeDiscord || revokeDiscordRolesForErasure;
+    const revocation = await revokeDiscord(current);
+    revokedDiscord = revocation?.skipped !== true;
+  }
+
+  if (removeRows) {
+    await removeRows(current);
+    return { erased: true, memberId: current.id };
+  }
+
+  const erased = await commitErasure(current, now);
+  if (!erased) {
+    if (revokedDiscord) {
+      const restoreDiscord = dependencies.restoreDiscord || ((memberId) => syncDiscordRoles(memberId));
+      await restoreDiscord(current.id);
+    }
+    return { erased: false, memberId: current.id, reason: "membership_renewed" };
+  }
+  return { erased: true, memberId: current.id };
 }
 
 async function listCanceledMembers() {
@@ -3252,6 +3303,7 @@ module.exports = {
     memberProfileShouldBeErased,
     eraseMemberProfile,
     eraseEndedMemberProfiles,
+    revokeDiscordRolesForErasure,
     subscriptionIsSetToCancel,
     subscriptionPeriodEndIso,
     memberStripeIdentityFilters,

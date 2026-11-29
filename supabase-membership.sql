@@ -155,11 +155,10 @@ create table if not exists public.founding_beta_spots (
   subscription_canceled_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check (
+  constraint founding_beta_spots_paid_claim_check check (
     paid_at is null
     or (
-      member_id is not null
-      and stripe_customer_id is not null
+      stripe_customer_id is not null
       and stripe_subscription_id is not null
       and stripe_invoice_id is not null
     )
@@ -781,3 +780,101 @@ alter table public.discord_sync_leases enable row level security;
 revoke all on table public.discord_sync_leases from public;
 revoke all on table public.discord_sync_leases from anon;
 revoke all on table public.discord_sync_leases from authenticated;
+
+-- Paid founding spots stay consumed after the member profile is erased.
+-- member_id is cleared by ON DELETE SET NULL, so it cannot be required once paid_at is set.
+do $$
+declare
+  old_constraint text;
+begin
+  for old_constraint in
+    select con.conname
+    from pg_constraint con
+    join pg_class rel on rel.oid = con.conrelid
+    join pg_namespace nsp on nsp.oid = rel.relnamespace
+    where nsp.nspname = 'public'
+      and rel.relname = 'founding_beta_spots'
+      and con.contype = 'c'
+      and pg_get_constraintdef(con.oid) ilike '%paid_at%'
+      and pg_get_constraintdef(con.oid) ilike '%member_id is not null%'
+  loop
+    execute format('alter table public.founding_beta_spots drop constraint %I', old_constraint);
+  end loop;
+
+  if not exists (
+    select 1
+    from pg_constraint con
+    join pg_class rel on rel.oid = con.conrelid
+    join pg_namespace nsp on nsp.oid = rel.relnamespace
+    where nsp.nspname = 'public'
+      and rel.relname = 'founding_beta_spots'
+      and con.conname = 'founding_beta_spots_paid_claim_check'
+  ) then
+    alter table public.founding_beta_spots
+      add constraint founding_beta_spots_paid_claim_check
+      check (
+        paid_at is null
+        or (
+          stripe_customer_id is not null
+          and stripe_subscription_id is not null
+          and stripe_invoice_id is not null
+        )
+      );
+  end if;
+end $$;
+
+-- Locks the member row so a renewal cannot land between the eligibility check and the delete.
+create or replace function public.erase_ended_member_profile(
+  p_member_id uuid,
+  p_now timestamptz
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  locked public.members%rowtype;
+  removed_count integer;
+begin
+  select *
+  into locked
+  from public.members
+  where id = p_member_id
+  for update;
+
+  if not found then
+    return false;
+  end if;
+
+  if locked.subscription_status is distinct from 'canceled' then
+    return false;
+  end if;
+
+  if locked.current_period_end is not null and locked.current_period_end > p_now then
+    return false;
+  end if;
+
+  delete from public.member_auth_tokens where member_id = p_member_id;
+  delete from public.member_sessions where member_id = p_member_id;
+  delete from public.discord_role_revocations where member_id = p_member_id;
+  delete from public.discord_sync_leases where member_id = p_member_id;
+  delete from public.referral_events
+  where referrer_member_id = p_member_id
+     or referred_member_id = p_member_id;
+  delete from public.analytics_events where member_id = p_member_id;
+
+  delete from public.members
+  where id = p_member_id
+    and subscription_status = 'canceled'
+    and (current_period_end is null or current_period_end <= p_now);
+
+  get diagnostics removed_count = row_count;
+  return removed_count = 1;
+end;
+$$;
+
+revoke all on function public.erase_ended_member_profile(uuid, timestamptz) from public;
+revoke all on function public.erase_ended_member_profile(uuid, timestamptz) from anon;
+revoke all on function public.erase_ended_member_profile(uuid, timestamptz) from authenticated;
+grant execute on function public.erase_ended_member_profile(uuid, timestamptz) to service_role;

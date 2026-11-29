@@ -15,6 +15,7 @@ const {
   memberProfileDeletionPlan,
   memberProfileShouldBeErased,
   membershipAllowsAccess,
+  revokeDiscordRolesForErasure,
   subscriptionIsSetToCancel,
   subscriptionPeriodEndIso
 } = require("../server").__test;
@@ -165,6 +166,75 @@ test("erasure removes the member profile and Discord role, and can be repeated s
   )));
 });
 
+test("a renewed membership is not erased, and Discord access is restored", async () => {
+  const ending = member({
+    subscription_status: "canceled",
+    current_period_end: PAST,
+    discord_user_id: "discord-user-1"
+  });
+  const renewed = { ...ending, subscription_status: "active", cancel_at_period_end: false };
+  const ops = [];
+  const raced = await eraseMemberProfile(ending, {
+    now: NOW,
+    rereadMember: async () => ending,
+    revokeDiscord: async () => { ops.push("revoke"); },
+    commitErasure: async () => {
+      ops.push("commit");
+      return false;
+    },
+    restoreDiscord: async (memberId) => { ops.push(`restore:${memberId}`); }
+  });
+  const alreadyRenewed = await eraseMemberProfile(ending, {
+    now: NOW,
+    rereadMember: async () => renewed,
+    revokeDiscord: async () => { ops.push("revoke-too-late"); },
+    commitErasure: async () => { ops.push("commit-too-late"); return true; },
+    restoreDiscord: async () => { ops.push("restore-too-late"); }
+  });
+
+  assert.equal(raced.erased, false);
+  assert.equal(raced.reason, "membership_renewed");
+  assert.deepEqual(ops, ["revoke", "commit", `restore:${ending.id}`]);
+  assert.equal(alreadyRenewed.erased, false);
+  assert.equal(alreadyRenewed.reason, "no_longer_eligible");
+  assert.deepEqual(ops, ["revoke", "commit", `restore:${ending.id}`]);
+});
+
+test("erasure removes roles from a previous Discord account before deleting the profile", async () => {
+  const ending = member({
+    subscription_status: "canceled",
+    current_period_end: PAST,
+    discord_user_id: "discord-user-1"
+  });
+  const pending = [
+    { member_id: ending.id, discord_user_id: "old-discord", obligation_token: "old-token" },
+    { member_id: ending.id, discord_user_id: "discord-user-1", obligation_token: "current-token" }
+  ];
+  const ops = [];
+  const result = await revokeDiscordRolesForErasure(ending, {
+    findPendingDiscordRoleRevocations: async () => pending,
+    discordConfigured: () => true,
+    withDiscordSyncLease: async (memberId, operation) => operation({ memberId }),
+    processPendingDiscordRoleRevocation: async (row) => { ops.push(`pending:${row.discord_user_id}`); },
+    revokeDiscordRoles: async (target) => { ops.push(`current:${target.discord_user_id}`); },
+    completeDiscordRoleRevocation: async (row) => { ops.push(`complete:${row.discord_user_id}`); }
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(ops, ["pending:old-discord", "current:discord-user-1", "complete:discord-user-1"]);
+
+  let removed = false;
+  await assert.rejects(() => eraseMemberProfile(member({
+    subscription_status: "canceled",
+    current_period_end: PAST,
+    discord_user_id: null
+  }), {
+    now: NOW,
+    revokeDiscord: async () => { throw new Error("previous Discord role remains"); },
+    removeRows: async () => { removed = true; }
+  }), /previous Discord role remains/);
+  assert.equal(removed, false);
+});
+
 test("a Discord failure leaves the profile in place for a later retry", async () => {
   let removed = false;
   await assert.rejects(() => eraseMemberProfile(member({
@@ -230,6 +300,22 @@ test("Stripe cancellation fields keep the paid period end", () => {
     new Date(1_800_000_000 * 1000).toISOString()
   );
   assert.equal(subscriptionPeriodEndIso({ current_period_end: 1_800_000_100 }), new Date(1_800_000_100 * 1000).toISOString());
+});
+
+test("paid founding spots can outlive the member, and erasure locks the member row", () => {
+  const sql = fs.readFileSync(path.join(__dirname, "..", "supabase-membership.sql"), "utf8");
+  const checkStart = sql.indexOf("constraint founding_beta_spots_paid_claim_check check");
+  const check = sql.slice(checkStart, sql.indexOf(")", checkStart + 80) + 1);
+  assert.match(check, /stripe_customer_id is not null/);
+  assert.match(check, /stripe_subscription_id is not null/);
+  assert.match(check, /stripe_invoice_id is not null/);
+  assert.doesNotMatch(check, /member_id is not null/);
+  assert.match(sql, /for update/);
+  assert.match(sql, /subscription_status is distinct from 'canceled'/);
+  assert.match(sql, /current_period_end > p_now/);
+  assert.match(sql, /grant execute on function public\.erase_ended_member_profile\(uuid, timestamptz\) to service_role;/);
+  assert.doesNotMatch(sql, /delete from public\.stripe_invoices/i);
+  assert.doesNotMatch(sql, /delete from public\.founding_beta_spots/i);
 });
 
 test("the dashboard tells a canceling member when access and the profile end", () => {
