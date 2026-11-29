@@ -4846,6 +4846,21 @@ function setSignInMessage(title, copy){
   document.getElementById('signinMessage').innerHTML = `<strong>${title}</strong>${copy}`;
 }
 
+function showMembershipRequired(){
+  clearInterval(resendCooldownTimer);
+  document.getElementById('emailStep').hidden = false;
+  document.getElementById('codeStep').hidden = true;
+  const resendButton = document.getElementById('resendCodeButton');
+  if (resendButton) {
+    resendButton.disabled = false;
+    resendButton.textContent = 'Resend code';
+  }
+  setSignInMessage(
+    "This email doesn't have an active membership",
+    'Use the email you paid with. If you just finished checkout, wait a moment and try that same email again. <a href="/surplus.html#signup">Join the waitlist</a> or open <a href="/founding-beta-invite.html">Founding Beta checkout</a> from your invitation.'
+  );
+}
+
 function startResendCooldown(seconds = 60){
   const button = document.getElementById('resendCodeButton');
   if (!button) return;
@@ -4891,12 +4906,16 @@ async function requestSignInCode(isResend = false){
       body:JSON.stringify({email})
     });
     const result = await response.json();
+    if (result.code === 'not_a_member') {
+      showMembershipRequired();
+      return;
+    }
     if (!response.ok) throw new Error(result.error || 'Unable to send sign-in code.');
     document.getElementById('emailStep').hidden = true;
     document.getElementById('codeStep').hidden = false;
     document.getElementById('codeEmail').textContent = email;
     document.getElementById('signinCode').focus();
-    setSignInMessage('Check your inbox', 'If you have active Surplus access, enter the six-digit code we sent. It expires in 20 minutes. If the sign-in button in the email looks expired, use the code instead.');
+    setSignInMessage('Check your inbox', 'Enter the six-digit code we sent. It expires in 20 minutes. If the sign-in button in the email looks expired, use the code instead.');
     startResendCooldown();
   } catch (error) {
     setSignInMessage('Sign-in unavailable', `${error.message} Need a hand? Email <a href="mailto:hello@liveinsurplus.com?subject=Surplus%20member%20access">support</a>.`);
@@ -4926,6 +4945,10 @@ async function verifySignInCode(){
       body:JSON.stringify({email, code})
     });
     const result = await response.json();
+    if (result.code === 'not_a_member') {
+      showMembershipRequired();
+      return;
+    }
     if (!response.ok) throw new Error(result.error || 'Unable to verify this code.');
     const sessionResponse = await fetch('/api/member/session', {headers:{Accept:'application/json'}});
     if (!sessionResponse.ok) throw new Error('Your session could not be started.');
