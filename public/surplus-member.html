@@ -1407,8 +1407,8 @@
   .wizard-opt.selected{background:rgba(185,154,85,.1); border-color:var(--gold)}
   .wizard-opt-emoji{font-size:22px; line-height:1}
   .wizard-opt-text{flex:1}
-  .wizard-opt-title{font-size:14px; font-weight:500; margin-bottom:2px}
-  .wizard-opt-desc{font-size:12px; color:var(--ink-dim)}
+  .wizard-opt-title{display:block; font-size:14px; font-weight:500; margin-bottom:2px}
+  .wizard-opt-desc{display:block; font-size:12px; color:var(--ink-dim); line-height:1.4}
   .wizard-opt-check{
     width:20px; height:20px; border-radius:50%; flex-shrink:0;
     border:1.5px solid var(--line); transition:all .25s;
@@ -1418,6 +1418,84 @@
   .wizard-foot{display:flex; justify-content:space-between; align-items:center; gap:14px}
   .wizard-skip{color:var(--ink-faint); cursor:pointer; font-size:13px; background:none; border:none; font-family:inherit}
   .wizard-skip:hover{color:var(--ink-dim)}
+  button.wizard-opt{width:100%; text-align:left; color:inherit; font:inherit}
+  .wizard-card{max-height:calc(100dvh - 32px); overflow:auto}
+  .snapshot-banner{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin:0 0 22px; padding:16px 18px; border-radius:14px; background:rgba(185,154,85,.08); border:1px solid var(--line)}
+  .snapshot-banner[hidden]{display:none !important}
+  .snapshot-banner strong{display:block; color:var(--gold-text); font-weight:600; margin-bottom:4px}
+  .snapshot-banner p{margin:0; color:var(--ink-dim); font-size:14px; line-height:1.5}
+  .snapshot-save{min-height:18px; margin:-18px 0 18px; color:var(--ink-faint); font-size:12px}
+  .snapshot-label{display:block; margin:0 0 14px; color:var(--ink-dim); font-size:13px}
+  .snapshot-input{width:100%; min-height:52px; margin-top:6px; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--glass); color:var(--ink); font:inherit; font-size:16px}
+  .snapshot-input option{color:#1c1c1f; background:#fff}
+  body.snapshot-open{overflow:hidden}
+  .snapshot-money{font-family:var(--serif); font-size:28px}
+  .snapshot-stream{margin:0 0 16px; padding:14px; border:1px solid var(--line); border-radius:14px}
+  .snapshot-stream legend{padding:0 6px; color:var(--gold-text); font-size:12px; letter-spacing:.08em; text-transform:uppercase}
+  .snapshot-pills{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px}
+  .snapshot-pill{min-height:44px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--glass); color:var(--ink); font:inherit; font-size:14px}
+  .snapshot-pill.selected{border-color:var(--gold); background:rgba(185,154,85,.12)}
+  .snapshot-check{display:flex; align-items:center; gap:10px; margin:0 0 12px; color:var(--ink); font-size:15px}
+  .snapshot-check input{width:20px; height:20px}
+  .snapshot-add{width:100%; min-height:48px; margin:0 0 18px; border-radius:12px; border:1px dashed var(--line); background:transparent; color:var(--gold-text); font:inherit}
+  .snapshot-foot-actions{display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px}
+  .snapshot-stage{font-family:var(--serif); font-size:28px; line-height:1.1; margin:0 0 8px}
+  .snapshot-number{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:0 0 16px; padding:14px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+  .snapshot-number strong{font-family:var(--serif); font-size:32px}
+  .snapshot-subhead{margin:18px 0 8px; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold-text)}
+  .snapshot-list{margin:0 0 8px; padding-left:18px; color:var(--ink); font-size:14px; line-height:1.5}
+  .snapshot-moves{margin:0 0 12px; padding-left:18px}
+  .snapshot-moves li{margin:0 0 10px}
+  .snapshot-person{margin:0 0 12px; padding-top:8px; border-top:1px solid var(--line)}
+  .snapshot-person h3{margin:0 0 6px; font-family:var(--serif); font-size:22px; font-weight:400}
+  .snapshot-nudge,.snapshot-disclaimer{color:var(--ink-dim); font-size:13px; line-height:1.45}
+  .snapshot-disclaimer{margin:8px 0 0}
+  .wizard-card.snapshot-result-card{max-width:980px}
+  .snapshot-cards{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:0 0 14px}
+  .snapshot-card{padding:12px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.03); min-width:0}
+  .snapshot-card span{display:block; margin-bottom:6px; color:var(--ink-faint); font-size:11px; letter-spacing:.08em; text-transform:uppercase}
+  .snapshot-card strong{display:block; font-family:var(--serif); font-size:22px; font-weight:500; line-height:1.15; overflow-wrap:anywhere}
+  .snapshot-card.good strong{color:#8fbf8a}
+  .snapshot-card.bad strong{color:#e08b8b}
+  .snapshot-note{margin:0 0 12px; color:var(--ink-dim); font-size:13px; line-height:1.4}
+  .snapshot-charts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 16px}
+  .snapshot-chart{border:1px solid var(--line); border-radius:12px; padding:12px; min-width:0}
+  .snapshot-chart.wide{grid-column:1 / -1}
+  .snapshot-chart h3,.snapshot-sheet h3{margin:0 0 8px; color:var(--gold-text); font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase}
+  .snapshot-chart svg{width:100%; height:auto; display:block}
+  .snapshot-donut{display:flex; align-items:center; gap:12px}
+  .snapshot-donut svg{width:112px; flex:none}
+  .snapshot-legend{list-style:none; margin:8px 0 0; padding:0; font-size:12px; color:var(--ink-dim)}
+  .snapshot-legend li{display:flex; align-items:center; gap:6px; margin:0 0 4px; white-space:nowrap}
+  .snapshot-legend i{width:10px; height:10px; border-radius:2px; flex:none}
+  .snapshot-legend b{margin-left:auto; color:var(--ink); font-weight:600}
+  .snapshot-sheet{margin:0 0 16px}
+  .snapshot-table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px}
+  .snapshot-table{width:100%; border-collapse:collapse; min-width:520px; font-size:13px}
+  .snapshot-table caption{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); border:0}
+  .snapshot-table th,.snapshot-table td{padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap}
+  .snapshot-table thead th{color:var(--gold-text); font-size:11px; letter-spacing:.08em; text-transform:uppercase; background:rgba(185,154,85,.1)}
+  .snapshot-table .num{text-align:right; font-variant-numeric:tabular-nums}
+  .snapshot-table tbody tr:nth-child(even){background:rgba(255,255,255,.035)}
+  .snapshot-table tfoot th,.snapshot-table tfoot td{font-weight:700; border-top:1px solid var(--gold); border-bottom:none; background:rgba(185,154,85,.08)}
+  .snapshot-table th:first-child,.snapshot-table td:first-child{position:sticky; left:0; z-index:1; background:var(--bg)}
+  .snapshot-table thead th:first-child{z-index:2; background:#241f18}
+  .snapshot-move-row{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+  .snapshot-move{padding:12px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.03)}
+  .snapshot-move strong{display:block; margin-bottom:4px; font-size:14px}
+  .snapshot-move p{margin:0; color:var(--ink-dim); font-size:13px; line-height:1.4}
+  @media(max-width:720px){
+    .snapshot-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .snapshot-cards .snapshot-card:last-child{grid-column:1 / -1}
+    .snapshot-charts,.snapshot-move-row{grid-template-columns:1fr}
+    .snapshot-chart.wide{grid-column:auto}
+    .wizard-card.snapshot-result-card{max-width:none}
+  }
+  [data-theme="light"] .snapshot-table th:first-child,
+  [data-theme="light"] .snapshot-table td:first-child,
+  [data-theme="light"] .snapshot-table thead th:first-child{background:#f6f1e7}
+  .snapshot-error{color:#e7b4b4; font-size:14px; margin:0 0 12px}
+  .snapshot-error[hidden]{display:none}
 
   /* ---------- MODULE DETAIL VIEW ---------- */
   .module-detail-back{
@@ -2502,6 +2580,14 @@
           <p class="greet-sub" id="personalizedSummary">Start with onboarding so Surplus can place you on the right path.</p>
         </div>
         <button class="btn btn-primary" id="homePrimaryAction" onclick="navigateTo('modules')">Continue learning →</button>
+      </div>
+
+      <div class="snapshot-banner" id="snapshotBanner" hidden>
+        <div>
+          <strong>Take your 5-minute snapshot</strong>
+          <p>Rough numbers are fine. You'll see your household plan, your next 3 moves, and how each paycheck is split.</p>
+        </div>
+        <button class="btn btn-primary" type="button" data-snapshot-start>Start</button>
       </div>
 
       <div class="cancel-notice" id="cancellationNotice" hidden>
@@ -3840,47 +3926,12 @@ Reusable template</div>
   </main>
 </div>
 
-<!-- ============ ONBOARDING WIZARD ============ -->
-<div class="wizard-overlay" id="wizard">
-  <div class="wizard-card">
-    <div class="wizard-progress">
-      <div class="wizard-dot active" id="wDot1"></div>
-      <div class="wizard-dot" id="wDot2"></div>
-      <div class="wizard-dot" id="wDot3"></div>
-    </div>
-
-    <div id="wizardStep1">
-      <div class="wizard-step-label">Step 1 of 3 · Welcome to Surplus</div>
-      <h2 class="wizard-q">Which paths are <em>you</em> building?</h2>
-      <p class="wizard-help">Pick one or more. This personalizes your dashboard. Your Discord role comes from Connect Discord on the Community page: Member, and Founding Member if you are a founder.</p>
-      <div class="wizard-options" id="wizardPaths"></div>
-      <div class="wizard-foot">
-        <button class="wizard-skip" onclick="skipWizard()">Skip for now</button>
-        <button class="btn btn-primary" onclick="wizardNext()">Continue →</button>
-      </div>
-    </div>
-
-    <div id="wizardStep2" style="display:none">
-      <div class="wizard-step-label">Step 2 of 3</div>
-      <h2 class="wizard-q">What's your <em>#1 goal</em> this quarter?</h2>
-      <p class="wizard-help">One clear target. We'll show you the right modules first and check in on this every week.</p>
-      <div class="wizard-options" id="wizardGoals"></div>
-      <div class="wizard-foot">
-        <button class="wizard-skip" onclick="wizardBack()">← Back</button>
-        <button class="btn btn-primary" onclick="wizardNext()">Continue →</button>
-      </div>
-    </div>
-
-    <div id="wizardStep3" style="display:none">
-      <div class="wizard-step-label">Step 3 of 3</div>
-      <h2 class="wizard-q">Where do you <em>stand right now?</em></h2>
-      <p class="wizard-help">No judgment — this helps the system meet you where you are. Start from the right rung of the Ladder.</p>
-      <div class="wizard-options" id="wizardStage"></div>
-      <div class="wizard-foot">
-        <button class="wizard-skip" onclick="wizardBack()">← Back</button>
-        <button class="btn btn-primary" onclick="finishWizard()">Let's build →</button>
-      </div>
-    </div>
+<!-- ============ MONEY SNAPSHOT ============ -->
+<div class="wizard-overlay" id="wizard" aria-hidden="true">
+  <div class="wizard-card" role="dialog" aria-modal="true" aria-labelledby="snapshotTitle">
+    <div class="wizard-progress" id="snapshotProgress"></div>
+    <p class="snapshot-save" id="snapshotSave" aria-live="polite"></p>
+    <div id="snapshotBody"></div>
   </div>
 </div>
 
@@ -3984,6 +4035,7 @@ Reusable template</div>
 </div>
 
 <script src="/member-tools.js"></script>
+<script src="/member-snapshot.js"></script>
 <script>
 /* ==========================================================
    Surplus Member Dashboard — frontend prototype
@@ -5093,6 +5145,8 @@ function getNextModule(){
 
 function getStartingRung(){
   if (!MEMBER_ONBOARDING.completed) return null;
+  const fromSnapshot = Number(MEMBER_ONBOARDING.currentStage);
+  if (fromSnapshot >= 1 && fromSnapshot <= 7) return fromSnapshot;
   const index = WIZARD_STAGES.findIndex(item => item.title === MEMBER_ONBOARDING.stage);
   return index >= 0 ? index + 1 : null;
 }
@@ -5159,8 +5213,8 @@ function resolveNextAction(){
     return {
       type:'onboarding',
       title:'Finish setup',
-      description:'Choose your path, primary goal, and starting stage so Surplus can guide the next move.',
-      ctaLabel:'Finish setup',
+      description:'Take the 5-minute snapshot so Surplus can show your plan and the next 3 moves.',
+      ctaLabel:'Start snapshot',
       target:'onboarding',
       context:'Member setup'
     };
@@ -5398,9 +5452,11 @@ function applyMember(member){
   const stageName = MEMBER_ONBOARDING.stage || 'Starting stage not set';
   const primaryGoal = MEMBER_ONBOARDING.goal || 'Complete onboarding and choose your first target';
   const paths = Array.isArray(MEMBER_ONBOARDING.paths) ? MEMBER_ONBOARDING.paths : [];
-  document.getElementById('personalizedSummary').textContent = MEMBER_ONBOARDING.completed
-    ? `Your current focus is ${primaryGoal.toLowerCase()}. Start with the next unfinished module and turn it into one real action.`
-    : 'Start with onboarding so Surplus can place you on the right path.';
+  document.getElementById('personalizedSummary').textContent = MEMBER_ONBOARDING.snapshotCompletedAt
+    ? `Your plan is ${stageName}. Next move: ${String(primaryGoal || '').replace(/\.+$/, '')}.`
+    : MEMBER_ONBOARDING.completed
+    ? `Your current focus is ${String(primaryGoal || '').replace(/\.+$/, '')}. Start with the next unfinished module and turn it into one real action.`
+    : 'Take the 5-minute snapshot so Surplus can show your plan.';
   document.getElementById('homeModuleCount').textContent = `${completedCount} / ${MODULES.length}`;
   document.getElementById('profileModuleCount').textContent = `${completedCount} / ${MODULES.length}`;
   document.getElementById('homeCurrentRung').textContent = currentRung ? `${currentRung} / 7` : 'Not set';
@@ -5447,7 +5503,7 @@ function applyMember(member){
         : 'Your goal migration could not be saved. Please refresh and try again.');
     });
   }
-  if (!MEMBER_ONBOARDING.completed) setTimeout(openWizard, 250);
+  setTimeout(() => { if (window.SurplusSnapshot) SurplusSnapshot.onMemberReady(); }, 250);
 }
 
 async function initializeMemberAccess(){
@@ -6987,110 +7043,9 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){ closePalette(); closeMobileMore(); closeToolAccountabilityHandoff(); }
 });
 
-// ---------- ONBOARDING WIZARD ----------
-let wizardStep = 1;
-let wizardData = { paths:[], goal:null, stage:null };
-
+// ---------- MONEY SNAPSHOT ----------
 function openWizard(){
-  document.getElementById('wizard').classList.add('open');
-  wizardStep = 1;
-  showWizardStep(1);
-  renderWizardOptions();
-}
-function showWizardStep(n){
-  wizardStep = n;
-  document.getElementById('wizardStep1').style.display = n === 1 ? '' : 'none';
-  document.getElementById('wizardStep2').style.display = n === 2 ? '' : 'none';
-  document.getElementById('wizardStep3').style.display = n === 3 ? '' : 'none';
-  document.getElementById('wDot1').classList.toggle('active', n >= 1);
-  document.getElementById('wDot2').classList.toggle('active', n >= 2);
-  document.getElementById('wDot3').classList.toggle('active', n >= 3);
-}
-function wizardNext(){ showWizardStep(wizardStep + 1); }
-function wizardBack(){ showWizardStep(wizardStep - 1); }
-function skipWizard(){
-  document.getElementById('wizard').classList.remove('open');
-}
-async function finishWizard(){
-  if (wizardData.paths.length === 0 || wizardData.goal === null || wizardData.stage === null) {
-    showToast('Choose your path, goal, and current stage first.');
-    return;
-  }
-  MEMBER_ONBOARDING = {
-    completed:true,
-    paths:wizardData.paths.map(index => WIZARD_PATHS[index].title),
-    goal:WIZARD_GOALS[wizardData.goal].title,
-    stage:WIZARD_STAGES[wizardData.stage].title,
-    completedAt:new Date().toISOString()
-  };
-  try {
-    await saveMemberState();
-    document.getElementById('wizard').classList.remove('open');
-    applyMember({...CURRENT_MEMBER,onboarding:MEMBER_ONBOARDING,progress:MEMBER_PROGRESS});
-    analytics('onboarding_completed',{stage:MEMBER_ONBOARDING.stage,goal:MEMBER_ONBOARDING.goal});
-    showToast(`Welcome to Surplus, ${CURRENT_MEMBER?.name?.split(' ')[0] || 'Builder'}. Your path is saved.`);
-  } catch (error) {
-    showToast(error.message);
-  }
-}
-function renderWizardOptions(){
-  document.getElementById('wizardPaths').innerHTML = WIZARD_PATHS.map((p,i) => `
-    <div class="wizard-opt" data-index="${i}" onclick="togglePath(${i}, this)">
-      <div class="wizard-opt-emoji">${p.emoji}</div>
-      <div class="wizard-opt-text">
-        <div class="wizard-opt-title">${p.title}</div>
-        <div class="wizard-opt-desc">${p.desc}</div>
-      </div>
-      <div class="wizard-opt-check">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
-      </div>
-    </div>`).join('');
-  document.getElementById('wizardGoals').innerHTML = WIZARD_GOALS.map((g,i) => `
-    <div class="wizard-opt" onclick="selectGoal(${i}, this)">
-      <div class="wizard-opt-emoji">${g.emoji}</div>
-      <div class="wizard-opt-text">
-        <div class="wizard-opt-title">${g.title}</div>
-        <div class="wizard-opt-desc">${g.desc}</div>
-      </div>
-      <div class="wizard-opt-check">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
-      </div>
-    </div>`).join('');
-  document.getElementById('wizardStage').innerHTML = WIZARD_STAGES.map((s,i) => `
-    <div class="wizard-opt" onclick="selectStage(${i}, this)">
-      <div class="wizard-opt-emoji">${s.emoji}</div>
-      <div class="wizard-opt-text">
-        <div class="wizard-opt-title">${s.title}</div>
-        <div class="wizard-opt-desc">${s.desc}</div>
-      </div>
-      <div class="wizard-opt-check">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="20 6 9 17 4 12"/></svg>
-      </div>
-    </div>`).join('');
-}
-function togglePath(i, el){
-  el.classList.toggle('selected');
-  el.querySelector('svg').style.display = el.classList.contains('selected') ? '' : 'none';
-  wizardData.paths = Array.from(document.querySelectorAll('#wizardPaths .wizard-opt.selected'))
-    .map(option => Number(option.dataset.index));
-}
-function selectGoal(i, el){
-  el.parentNode.querySelectorAll('.wizard-opt').forEach(o => {
-    o.classList.remove('selected');
-    o.querySelector('svg').style.display = 'none';
-  });
-  el.classList.add('selected');
-  el.querySelector('svg').style.display = '';
-  wizardData.goal = i;
-}
-function selectStage(i, el){
-  el.parentNode.querySelectorAll('.wizard-opt').forEach(o => {
-    o.classList.remove('selected');
-    o.querySelector('svg').style.display = 'none';
-  });
-  el.classList.add('selected');
-  el.querySelector('svg').style.display = '';
-  wizardData.stage = i;
+  if (window.SurplusSnapshot) SurplusSnapshot.open();
 }
 
 // ---------- RENDER RESOURCES ----------
@@ -8021,6 +7976,19 @@ if (IS_PREVIEW_MODE) {
     button.style.cursor = 'not-allowed';
   });
 } else {
+  if (window.SurplusSnapshot) {
+    SurplusSnapshot.install({
+      overlay: document.getElementById('wizard'),
+      banner: document.getElementById('snapshotBanner'),
+      getMember: () => CURRENT_MEMBER,
+      getOnboarding: () => MEMBER_ONBOARDING,
+      setOnboarding: (value) => { MEMBER_ONBOARDING = value; },
+      saveDashboard: () => saveMemberState(),
+      refresh: () => applyMember({ ...CURRENT_MEMBER, onboarding: MEMBER_ONBOARDING, progress: MEMBER_PROGRESS }),
+      toast: showToast,
+      plan: (input) => window.SurplusMemberTools.planHousehold(input)
+    });
+  }
   initializeMemberAccess();
 }
 
