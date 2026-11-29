@@ -168,6 +168,32 @@ function safePath(urlPath) {
   return filePath;
 }
 
+const adminConsolePath = path.join(publicDir, "surplus-admin.html");
+
+function sendNotFound(res) {
+  res.writeHead(404, {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "no-store"
+  });
+  res.end("Not found");
+}
+
+function sendStaticFile(res, filePath, headers = {}) {
+  fs.readFile(filePath, (error, data) => {
+    if (error) {
+      sendNotFound(res);
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    res.writeHead(200, {
+      "Content-Type": types[ext] || "application/octet-stream",
+      "X-Content-Type-Options": "nosniff",
+      ...headers
+    });
+    res.end(data);
+  });
+}
+
 function readJsonBody(req, maxBytes = defaultJsonBodyLimitBytes) {
   return new Promise((resolve, reject) => {
     let body = "";
@@ -3019,20 +3045,23 @@ async function handleRequest(req, res) {
     return;
   }
 
-  fs.readFile(filePath, (error, data) => {
-    if (error) {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Not found");
+  // Same member session and ADMIN_EMAILS allowlist as /api/admin/overview.
+  // Match the resolved file so encoded or traversal URLs cannot skip the gate.
+  if (filePath === adminConsolePath) {
+    const member = await getAuthenticatedMember(req);
+    if (!isAdminMember(member)) {
+      sendNotFound(res);
       return;
     }
-
-    const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
-      "Content-Type": types[ext] || "application/octet-stream",
-      "X-Content-Type-Options": "nosniff"
+    sendStaticFile(res, adminConsolePath, {
+      "Cache-Control": "private, no-store",
+      Vary: "Cookie",
+      "X-Robots-Tag": "noindex, nofollow, noarchive"
     });
-    res.end(data);
-  });
+    return;
+  }
+
+  sendStaticFile(res, filePath);
 }
 
 const server = http.createServer((req, res) => {
