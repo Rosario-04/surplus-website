@@ -163,7 +163,7 @@ test("shared income splits bills and goal money, and the parts add up", () => {
   assert.equal(plan.people.partner.bringsIn.streams[0].label, "Partner's job");
 });
 
-test("split-some bills follow who pays, including a percent split", () => {
+test("splitting some bills is kept for later and is not a plan mode yet", () => {
   const plan = planHousehold({
     householdType: "with_partner",
     moneySplit: "split_some",
@@ -181,17 +181,66 @@ test("split-some bills follow who pays, including a percent split", () => {
       { name: "Shared loan", who: "shared", balance: 300, minimum: 20, interestRate: 5 }
     ]
   });
-  assert.equal(plan.follows, "household");
-  assert.equal(plan.people.me.bills.monthly, 1100);
-  assert.equal(plan.people.partner.bills.monthly, 400);
-  assert.equal(plan.people.me.owes.paymentShare, 35);
-  assert.equal(plan.people.partner.owes.paymentShare, 10);
-  assert.equal(plan.household.monthly.debtMinimums, 45);
-  assert.equal(plan.household.slowMonthNumber, 3000 + 2000 - 1500 - 45);
-  assert.equal(
-    cents(plan.people.me.slowMonthNumber) + cents(plan.people.partner.slowMonthNumber),
-    cents(plan.household.slowMonthNumber)
-  );
+  assert.equal(plan.moneySplit, "share_everything");
+  assert.equal(plan.moneySplitLabel, "We share everything");
+  assert.match(plan.notes.join(" "), /not in this version/);
+  assert.equal(plan.inputs.bills.find(bill => bill.label === "Rent").who, "me");
+  assert.equal(plan.inputs.bills.find(bill => bill.label === "Internet").who, "partner");
+  assert.equal(plan.people.me.bills.monthly + plan.people.partner.bills.monthly, 1500);
+  assert.ok(plan.people.me.bills.monthly > 0 && plan.people.partner.bills.monthly > 0);
+  assert.notEqual(plan.people.me.bills.monthly, 1100);
+});
+
+test("a quick snapshot works from a paycheck, a bill total, and an optional debt total", () => {
+  const quick = planHousehold({
+    householdType: "Just me",
+    income: [{ label: "Warehouse", amount: 800, frequency: "weekly", changesALot: true }],
+    billsMonthly: 2200,
+    debtTotal: 4000
+  });
+  assert.equal(quick.detailLevel, "quick");
+  assert.equal(quick.completeness.ready, true);
+  assert.equal(quick.completeness.level, "quick");
+  assert.ok(quick.completeness.nudges.some(line => /each bill/i.test(line)));
+  assert.equal(quick.household.monthly.mustPay, 2200);
+  assert.equal(quick.household.yearly.mustPay, 26400);
+  assert.equal(quick.household.debts.items[0].name, "Debts");
+  assert.equal(quick.household.debts.items[0].balance, 4000);
+  assert.equal(quick.household.debts.items[0].minimum, 0);
+  assert.equal(quick.household.stage.number >= 1, true);
+  assert.equal(quick.inputs.bills.length, 0);
+  assert.equal(quick.inputs.billsMonthly, 2200);
+  assert.equal(quick.inputs.debtTotal, 4000);
+
+  const detailed = planHousehold({
+    householdType: "Just me",
+    income: [{ label: "Warehouse", amount: 800, frequency: "weekly", changesALot: true }],
+    billsMonthly: 2200,
+    bills: [{ label: "Rent", monthly: 1400 }, { label: "Groceries", monthly: 400 }],
+    debtTotal: 4000,
+    debts: [{ name: "Card", type: "card", balance: 1500, minimum: 45, interestRate: 22 }],
+    setAsides: [{ label: "Truck repairs", monthly: 20 }]
+  });
+  assert.equal(detailed.detailLevel, "detailed");
+  assert.equal(detailed.household.monthly.mustPay, 1800);
+  assert.equal(detailed.household.monthly.debtMinimums, 45);
+  assert.equal(detailed.household.debts.items[0].name, "Card");
+  assert.equal(detailed.inputs.billsMonthly, null);
+  assert.equal(detailed.inputs.debtTotal, null);
+  assert.notEqual(detailed.household.slowMonthNumber, quick.household.slowMonthNumber);
+
+  const empty = planHousehold({ householdType: "Just me" });
+  assert.equal(empty.detailLevel, "incomplete");
+  assert.equal(empty.completeness.ready, false);
+  assert.ok(empty.completeness.nudges.some(line => /paycheck/i.test(line)));
+});
+
+test("the variable-pay percent lives in one constant", () => {
+  const source = require("fs").readFileSync(require("path").join(__dirname, "..", "public", "member-tools.js"), "utf8");
+  const engine = source.slice(source.indexOf("const PLAN_VERSION"));
+  assert.equal(engine.match(/\b85\b/g).length, 1);
+  assert.match(engine, /const VARIABLE_PAY_PLAN_SHARE = 0\.85/);
+  assert.match(engine, /VARIABLE_PAY_PLAN_PERCENT/);
 });
 
 test("keep-money-separate builds two plans and a household total", () => {

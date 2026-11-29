@@ -152,9 +152,11 @@
 
   // Household plan. Every amount a member types is monthly, or one paycheck
   // that we turn into a month. Yearly figures are calculated here.
-  // A stream marked "changes a lot" is planned at 85%. The rest goes to the goal.
+  // A stream marked "changes a lot" is planned at VARIABLE_PAY_PLAN_SHARE.
+  // The rest of that stream goes to the current goal. Tune it in this one place.
   const PLAN_VERSION = 1;
   const VARIABLE_PAY_PLAN_SHARE = 0.85;
+  const VARIABLE_PAY_PLAN_PERCENT = Math.round(VARIABLE_PAY_PLAN_SHARE * 100);
   const DEFAULT_GOAL_SHARE = 0.7;
   const EXPENSIVE_DEBT_RATE = 10;
   const ASSUMED_CARD_RATE = 24;
@@ -173,7 +175,6 @@
   };
   const MONEY_SPLITS = {
     share_everything: "We share everything",
-    split_some: "We split some bills",
     separate: "We keep money separate"
   };
   const WHO_LABELS = { me: "Mine", partner: "Partner's", shared: "Shared" };
@@ -307,12 +308,22 @@
   }
 
   function moneySplitOf(value, householdType) {
-    if (householdType !== "with_partner") return "";
+    if (householdType !== "with_partner") return { id: "", deferredSplitSome: false };
     const key = plainKey(value);
-    if (["split some", "split_some", "we split some bills", "split", "split some bills"].includes(key)) return "split_some";
-    if (["separate", "keep separate", "we keep money separate", "apart"].includes(key)) return "separate";
-    if (["share everything", "share_everything", "we share everything", "share", "shared"].includes(key)) return "share_everything";
-    return "";
+    const deferredSplitSome = [
+      "split some",
+      "split_some",
+      "we split some bills",
+      "split",
+      "split some bills"
+    ].includes(key);
+    if (["separate", "keep separate", "we keep money separate", "apart"].includes(key)) {
+      return { id: "separate", deferredSplitSome: false };
+    }
+    if (deferredSplitSome || ["share everything", "share_everything", "we share everything", "share", "shared"].includes(key)) {
+      return { id: "share_everything", deferredSplitSome };
+    }
+    return { id: "", deferredSplitSome: false };
   }
 
   function frequencyOf(value) {
@@ -421,7 +432,9 @@
       const changesALot = flagOn(raw.changesALot);
       const kind = plainKey(raw.kind) === "side" || raw.side === true ? "side" : "job";
       const normalMonthlyCents = scaleMonthly(amountCents, frequency);
-      const plannedMonthlyCents = changesALot ? Math.round(normalMonthlyCents * 85 / 100) : normalMonthlyCents;
+      const plannedMonthlyCents = changesALot
+        ? Math.round(normalMonthlyCents * VARIABLE_PAY_PLAN_PERCENT / 100)
+        : normalMonthlyCents;
       streams.push({
         id: text(raw.id, 40) || `income-${index + 1}`,
         label: text(raw.label, 80) || `Income ${index + 1}`,
@@ -543,18 +556,33 @@
   function readMatch(input, who) {
     const block = input.retirementMatch && input.retirementMatch[who];
     if (block && typeof block === "object") {
+      const offeredGiven = block.offered != null || block.employerMatch != null;
+      const fullGiven = block.gettingFull != null || block.gettingFullMatch != null;
       return {
-        offered: yesNoUnsure(block.offered != null ? block.offered : block.employerMatch),
-        gettingFull: yesNoUnsure(block.gettingFull != null ? block.gettingFull : block.gettingFullMatch)
+        offered: yesNoUnsure(offeredGiven ? (block.offered != null ? block.offered : block.employerMatch) : undefined),
+        gettingFull: yesNoUnsure(fullGiven ? (block.gettingFull != null ? block.gettingFull : block.gettingFullMatch) : undefined),
+        answered: offeredGiven || fullGiven
       };
     }
-    if (who === "me") {
+    if (who === "me" && (input.employerMatch != null || input.gettingFullMatch != null)) {
       return {
         offered: yesNoUnsure(input.employerMatch),
-        gettingFull: yesNoUnsure(input.gettingFullMatch)
+        gettingFull: yesNoUnsure(input.gettingFullMatch),
+        answered: true
       };
     }
-    return { offered: "not_sure", gettingFull: "not_sure" };
+    return { offered: "not_sure", gettingFull: "not_sure", answered: false };
+  }
+
+  function givenCents(value) {
+    if (value === null || value === undefined || value === "") return { given: false, cents: 0 };
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed) || parsed < 0) return { given: false, cents: 0 };
+    return { given: true, cents: Math.round(parsed * 100) };
+  }
+
+  function publicMatch(match) {
+    return { offered: match.offered, gettingFull: match.gettingFull };
   }
 
   function matchMissing(match) {
@@ -568,9 +596,10 @@
       ? "This amount is a monthly average."
       : `${stream.frequency.label}. About ${formatMoney(stream.normalMonthlyCents)} a month.`;
     if (stream.changesALot) {
+      const shareLabel = `about ${VARIABLE_PAY_PLAN_PERCENT}%`;
       note = stream.frequency.monthlyAverage
-        ? "This is a monthly average and it changes a lot, so the plan uses about 85% of it. Anything above that goes to the goal."
-        : "This pay changes a lot, so the plan uses about 85% of it. Anything above that goes to the goal.";
+        ? `This is a monthly average and it changes a lot, so the plan uses ${shareLabel} of it. Anything above that goes to the goal.`
+        : `This pay changes a lot, so the plan uses ${shareLabel} of it. Anything above that goes to the goal.`;
     }
     return {
       id: stream.id,
@@ -1031,19 +1060,59 @@
     const source = input && typeof input === "object" && !Array.isArray(input) ? input : {};
     const notes = [];
     const householdType = householdTypeOf(source.householdType || source.household);
-    let moneySplit = moneySplitOf(source.moneySplit || source.split, householdType);
+    const splitChoice = moneySplitOf(source.moneySplit || source.split, householdType);
+    let moneySplit = splitChoice.id;
+    if (splitChoice.deferredSplitSome) {
+      notes.push("Splitting some bills is not in this version. This plan shares everything. Each bill still remembers who pays, so that can be added later.");
+    }
     if (householdType === "with_partner" && !moneySplit) {
       moneySplit = "share_everything";
       notes.push("How you split money was blank, so this plan uses We share everything.");
     }
     const separate = moneySplit === "separate";
-    const assignBills = moneySplit === "split_some" || separate;
+    const assignBills = separate;
     const goal = goalOf(source.goal);
     const goalShare = clampShare(source.goalShare, DEFAULT_GOAL_SHARE);
     const streams = readStreams(source, householdType, notes);
-    const bills = readBills(source);
+    const billLines = readBills(source);
+    const roughBills = givenCents(source.billsMonthly != null ? source.billsMonthly : source.monthlyBills);
+    let bills = billLines;
+    if (!billLines.length && roughBills.given) {
+      if (roughBills.cents > 0) {
+        bills = [{
+          id: "monthly-bills",
+          label: "Monthly bills",
+          monthlyCents: roughBills.cents,
+          who: "",
+          splitPercent: 50,
+          rough: true
+        }];
+      }
+    } else if (billLines.length && roughBills.given) {
+      notes.push("Each bill replaced the rough monthly total.");
+    }
     const setAsides = readSetAsides(source);
-    const debts = readDebts(source, householdType, notes);
+    const typedDebts = readDebts(source, householdType, notes);
+    const roughDebt = givenCents(source.debtTotal != null ? source.debtTotal : source.roughDebt);
+    const roughDebtPayment = givenCents(source.debtMinimumMonthly != null ? source.debtMinimumMonthly : source.debtPaymentMonthly);
+    let debts = typedDebts;
+    if (!typedDebts.length && (roughDebt.cents > 0 || roughDebtPayment.cents > 0)) {
+      notes.push("The debt number is a rough total. Add each debt later to see which one to pay first.");
+      debts = [{
+        id: "rough-debt",
+        name: "Debts",
+        who: householdType === "with_partner" ? "shared" : "me",
+        type: "other",
+        balanceCents: roughDebt.cents,
+        minimumCents: roughDebtPayment.cents,
+        interestRate: 0,
+        rateAssumed: false,
+        expensive: false,
+        rough: true
+      }];
+    } else if (typedDebts.length && (roughDebt.given || roughDebtPayment.given)) {
+      notes.push("Each debt replaced the rough debt total.");
+    }
     const savings = readSavings(source, householdType);
     if (separate && savings.pooled && savings.shared > 0) {
       notes.push("That cash amount is in the household total only. With money kept separate, it is not counted in either person's cushion.");
@@ -1195,13 +1264,16 @@
         frequency: stream.frequency.id,
         changesALot: stream.changesALot
       })),
-      bills: bills.map(bill => ({
+      billsMonthly: billLines.length || !roughBills.given ? null : dollarsFromCents(roughBills.cents),
+      bills: billLines.map(bill => ({
         label: bill.label,
         monthly: dollarsFromCents(bill.monthlyCents),
         who: bill.who || null,
-        splitPercent: bill.who === "split" || (!bill.who && assignBills) ? bill.splitPercent : null
+        splitPercent: bill.who === "split" ? bill.splitPercent : null
       })),
-      debts: debts.map(debt => ({
+      debtTotal: typedDebts.length || !roughDebt.given ? null : dollarsFromCents(roughDebt.cents),
+      debtMinimumMonthly: typedDebts.length || !roughDebtPayment.given ? null : dollarsFromCents(roughDebtPayment.cents),
+      debts: typedDebts.map(debt => ({
         name: debt.name,
         who: debt.who,
         type: debt.type,
@@ -1219,17 +1291,39 @@
         shared: dollarsFromCents(savings.shared)
       },
       retirementMatch: {
-        me: matches.me,
-        partner: withPartner ? matches.partner : null
+        me: publicMatch(matches.me),
+        partner: withPartner ? publicMatch(matches.partner) : null
       },
       goal,
       sideHoursPerWeek: Math.min(80, toCents(source.sideHoursPerWeek) / 100),
       goalShare
     };
 
+    const hasIncome = streams.some(stream => stream.normalMonthlyCents > 0);
+    const billsProvided = billLines.length > 0 || roughBills.given;
+    const matchAnswered = matches.me.answered || (withPartner && matches.partner.answered);
+    const nudges = [];
+    if (!hasIncome) nudges.push("Add at least one paycheck.");
+    if (!billsProvided) nudges.push("Add a rough total for monthly bills.");
+    if (hasIncome && billsProvided && !billLines.length) nudges.push("Add each bill when you can.");
+    if (hasIncome && billsProvided && !typedDebts.length) nudges.push("Add each debt, and its monthly payment, when you can.");
+    if (hasIncome && billsProvided && !setAsides.length) nudges.push("Add costs that don't come every month, as a monthly amount.");
+    if (hasIncome && billsProvided && !matchAnswered) nudges.push("Say whether a job matches retirement savings.");
+    const detailLevel = !(hasIncome && billsProvided)
+      ? "incomplete"
+      : (billLines.length > 0 || typedDebts.length > 0 || setAsides.length > 0 || matchAnswered)
+        ? "detailed"
+        : "quick";
+
     return {
       planVersion: PLAN_VERSION,
       disclaimer: "This is an educational plan, not financial, tax, or credit advice.",
+      detailLevel,
+      completeness: {
+        level: detailLevel,
+        ready: hasIncome && billsProvided,
+        nudges
+      },
       householdType,
       householdTypeLabel: HOUSEHOLD_TYPES[householdType],
       moneySplit: moneySplit || null,
@@ -1243,7 +1337,7 @@
         note: separate
           ? "You keep money separate, so each person follows their own plan. These household numbers are the combined total, for reference."
           : (streams.some(stream => stream.changesALot)
-            ? "Pay that changes a lot is planned at about 85%. Anything above that goes to the current goal."
+            ? `Pay that changes a lot is planned at about ${VARIABLE_PAY_PLAN_PERCENT}%. Anything above that goes to the current goal.`
             : "This plan uses the full amount of each income line.")
       },
       people: peopleOut,
