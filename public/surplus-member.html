@@ -1484,8 +1484,16 @@
   .snapshot-move{padding:12px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.03)}
   .snapshot-move strong{display:block; margin-bottom:4px; font-size:14px}
   .snapshot-move p{margin:0; color:var(--ink-dim); font-size:13px; line-height:1.4}
+  .snapshot-move button{margin-top:8px; padding:0; border:0; background:none; color:var(--gold-text); font:inherit; font-size:13px; cursor:pointer}
+  .snapshot-move.done{opacity:.72}
+  .snapshot-move.done strong{text-decoration:line-through}
+  .my-plan-block{margin:0 0 28px}
+  .my-plan-block h2{margin:0 0 12px; font-family:var(--serif); font-weight:500; font-size:32px; letter-spacing:-.02em}
+  .my-plan-empty p{max-width:540px; color:var(--ink-dim); line-height:1.5}
+  .snapshot-cards-3{grid-template-columns:repeat(3,minmax(0,1fr))}
   @media(max-width:720px){
     .snapshot-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .snapshot-cards-3{grid-template-columns:1fr}
     .snapshot-cards .snapshot-card:last-child{grid-column:1 / -1}
     .snapshot-charts,.snapshot-move-row{grid-template-columns:1fr}
     .snapshot-chart.wide{grid-column:auto}
@@ -2481,26 +2489,16 @@
     <div class="nav-section-label">Main</div>
     <a class="nav-item active" data-section="home">
       <svg class="ico" viewBox="0 0 24 24"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
-      <span>Dashboard</span>
+      <span>My Plan</span>
     </a>
     <a class="nav-item" data-section="modules">
       <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg>
       <span>Modules</span>
       <span class="nav-meta"><span class="nav-badge" id="sidebarModulesBadge" hidden></span><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
-    <a class="nav-item" data-section="goals">
-      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-      <span>Goals &amp; Streak</span>
-      <span class="nav-meta"><span class="nav-badge" id="sidebarStreakBadge" hidden><span class="badge-emoji">🔥</span><span id="sidebarStreakValue"></span></span><span class="nav-lock" aria-label="Locked">🔒</span></span>
-    </a>
     <a class="nav-item" data-section="community">
       <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span>Community</span>
-      <span class="nav-meta"><span class="nav-lock" aria-label="Locked">🔒</span></span>
-    </a>
-    <a class="nav-item" data-section="ladder">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M7 3v18"/><path d="M17 3v18"/><path d="M7 7h10"/><path d="M7 12h10"/><path d="M7 17h10"/></svg>
-      <span>The Ladder</span>
       <span class="nav-meta"><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
     <a class="nav-item" data-section="spreadsheets">
@@ -2570,7 +2568,7 @@
       </div>
       <div class="topbar-search" onclick="openPalette()">
         <svg class="ico" viewBox="0 0 24 24" style="opacity:.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <span class="topbar-search-text">Search modules, tools, goals…</span>
+        <span class="topbar-search-text">Search modules and tools…</span>
         <span class="topbar-search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
       </div>
       <div class="topbar-spacer"></div>
@@ -2593,8 +2591,8 @@
       <div class="page-head">
         <div>
           <div class="page-eyebrow" id="homeEyebrow">Wednesday, April 23</div>
-          <h1 class="greet">Welcome back, <em id="greetingName">Jordan.</em></h1>
-          <p class="greet-sub" id="personalizedSummary">Start with onboarding so Surplus can place you on the right path.</p>
+          <h1 class="greet">My <em>plan.</em></h1>
+          <p class="greet-sub" id="personalizedSummary">Your household plan, what changed since you joined, and this week's 3 moves.</p>
         </div>
         <button class="btn btn-primary" id="homePrimaryAction" onclick="navigateTo('modules')">Continue learning →</button>
       </div>
@@ -2637,45 +2635,9 @@
         </div>
       </div>
 
-      <div class="stats-grid">
-        <div class="card stat-card">
-          <div class="stat-label">Starting rung</div>
-          <div class="stat-value" id="homeCurrentRung">Not set</div>
-          <div class="stat-meta" id="homeCurrentStage">Complete onboarding to set your starting stage</div>
-        </div>
-        <div class="card stat-card">
-          <div class="stat-label">Modules complete</div>
-          <div class="stat-value" id="homeModuleCount">0 / 6</div>
-          <div class="stat-meta">Saved to your account</div>
-        </div>
-        <div class="card stat-card">
-          <div class="stat-label">Next action</div>
-          <div class="stat-value stat-value-action" id="homeActionValue">Start</div>
-          <div class="stat-meta" id="homeActionMeta">Complete onboarding</div>
-        </div>
-        <div class="card stat-card">
-          <div class="stat-label">Today's actions</div>
-          <div class="stat-value" id="homeActionCount">0 / 3</div>
-          <div class="stat-meta" id="homeActionCountMeta">Add one action you can finish today</div>
-        </div>
-        <div class="card stat-card">
-          <div class="stat-label">Current streak</div>
-          <div class="stat-value" id="homeStreakValue">Start today</div>
-          <div class="stat-meta" id="homeStreakMeta">Complete one Daily Action to begin</div>
-        </div>
+      <div id="myPlanHome" aria-live="polite">
+        <p class="snapshot-note">Loading your plan…</p>
       </div>
-
-      <section class="card build-plan" aria-labelledby="buildPlanTitle">
-        <div class="build-plan-head">
-          <div>
-            <div class="build-plan-kicker">Today's build plan</div>
-            <h3 id="buildPlanTitle">Do the next right thing.</h3>
-          </div>
-          <span class="build-plan-count" id="buildPlanCount">0 / 3 complete</span>
-        </div>
-        <p class="build-plan-copy" id="buildPlanCopy">A simple plan to get your money, income, and support system moving in the same direction.</p>
-        <div class="build-plan-list" id="buildPlanList"></div>
-      </section>
 
       <div class="home-grid">
         <div class="card continue-card">
@@ -3976,9 +3938,9 @@ Reusable template</div>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
     Learn
   </button>
-  <button class="mobile-nav-item" type="button" data-section="goals" onclick="navigateTo('goals')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-    Goals
+  <button class="mobile-nav-item" type="button" data-section="community" onclick="navigateTo('community')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    Community
   </button>
   <button class="mobile-nav-item" type="button" data-section="spreadsheets" onclick="navigateTo('spreadsheets')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
@@ -3997,11 +3959,6 @@ Reusable template</div>
       <button class="mobile-more-close" type="button" onclick="closeMobileMore()" aria-label="Close more navigation">×</button>
     </div>
     <div class="mobile-more-list">
-      <div class="mobile-more-group">
-        <div class="mobile-more-label">Community</div>
-        <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('community')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Community</span><span class="mobile-more-item-meta">Discord room and member connection</span></span><span class="mobile-more-item-chevron">›</span></button>
-        <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('ladder')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Ladder</span><span class="mobile-more-item-meta">Review your seven-stage path</span></span><span class="mobile-more-item-chevron">›</span></button>
-      </div>
       <div class="mobile-more-group">
         <div class="mobile-more-label">Tools / Account</div>
         <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('refer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 11h5M18.5 8.5v5"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Referrals</span><span class="mobile-more-item-meta">Share and track your credits</span></span><span class="mobile-more-item-chevron">›</span></button>
@@ -4053,7 +4010,9 @@ Reusable template</div>
 </div>
 
 <script src="/member-tools.js"></script>
+<script src="/member-plan-view.js"></script>
 <script src="/member-snapshot.js"></script>
+<script src="/member-plan-home.js"></script>
 <script>
 /* ==========================================================
    Surplus Member Dashboard — frontend prototype
@@ -4355,9 +4314,8 @@ const PALETTE_ITEMS = [
   { type:'Tool',   label:'Debt Payoff Planner',         section:'debt-payoff' },
   { type:'Tool',   label:'Sinking Funds',               section:'sinking-funds' },
   { type:'Tool',   label:'Job Price Calculator',        section:'job-price' },
-  { type:'Page',   label:'The Ladder',                section:'ladder' },
+  { type:'Page',   label:'My Plan',                   section:'home' },
   { type:'Page',   label:'Community / Discord',       section:'community' },
-  { type:'Page',   label:'Goals & Streak',            section:'goals' },
   { type:'Page',   label:'Refer & Track',             section:'refer' },
   { type:'Page',   label:'Profile',                   section:'profile' },
   { type:'Page',   label:'Settings & Billing',        section:'settings' },
@@ -5241,18 +5199,8 @@ function resolveNextAction(){
   const resumeLesson = getResumeLessonAction();
   if (resumeLesson) return resumeLesson;
 
-  const accountability = getAccountability();
-  const firstDailyAction = accountability.daily.actions.find(item => !item.completedAt);
   const courseComplete = MODULES.every(isModuleComplete);
   if (courseComplete) {
-    if (firstDailyAction) {
-      return {
-        type:'daily-action', title:'Today\'s action', description:firstDailyAction.text,
-        ctaLabel:'Open Goals', target:'goals', context:'Daily accountability', memberInput:true
-      };
-    }
-    const weeklyAction = getWeeklyGoalAction(accountability);
-    if (weeklyAction) return weeklyAction;
     return {
       type:'tool-review', title:'Review your Money System',
       description:'Use your Money System Planner to review your current plan and make your next dollars intentional.',
@@ -5275,16 +5223,6 @@ function resolveNextAction(){
       context:`Module ${completedModuleMissingTool.n} tool`
     };
   }
-
-  if (firstDailyAction) {
-    return {
-      type:'daily-action', title:'Today\'s action', description:firstDailyAction.text,
-      ctaLabel:'Open Goals', target:'goals', context:'Daily accountability', memberInput:true
-    };
-  }
-
-  const weeklyAction = getWeeklyGoalAction(accountability);
-  if (weeklyAction) return weeklyAction;
 
   const nextModule = getNextModule();
   if (nextModule) {
@@ -5316,7 +5254,6 @@ function runNextAction(){
   if (action.target === 'lesson') return openModuleDetail(action.moduleId, action.lessonId);
   if (action.target === 'module') return openModuleDetail(action.moduleId);
   if (action.target === 'tool') return openMemberTool(action.toolName);
-  if (action.target === 'goals') return navigateTo('goals');
 }
 
 function renderBuildPlan(action){
@@ -5358,12 +5295,10 @@ function renderContinueCard(action){
   }
   footer.querySelector('span').hidden = !module;
   const primaryButton = document.getElementById('homePrimaryAction');
-  const actionValue = document.getElementById('homeActionValue');
-  const actionMeta = document.getElementById('homeActionMeta');
-  primaryButton.textContent = `${action.ctaLabel} →`;
-  primaryButton.onclick = runNextAction;
-  actionValue.textContent = action.type === 'lesson' ? `Module ${action.moduleId}` : action.type === 'module' ? `Module ${action.moduleId}` : action.type === 'tool' || action.type === 'tool-review' ? 'Tool' : action.type === 'daily-action' ? 'Today' : action.type === 'weekly-goal' || action.type === 'weekly-plan' ? 'Week' : 'Setup';
-  actionMeta.textContent = action.title;
+  if (primaryButton) {
+    primaryButton.textContent = `${action.ctaLabel} →`;
+    primaryButton.onclick = runNextAction;
+  }
   const button = document.getElementById('continueModuleButton');
   button.textContent = `${action.ctaLabel} →`;
   button.onclick = runNextAction;
@@ -5449,7 +5384,8 @@ function applyMember(member){
   document.getElementById('userName').textContent = name;
   document.getElementById('userAvatar').textContent = firstLetter;
   document.getElementById('profileAvatar').textContent = firstLetter;
-  document.getElementById('greetingName').textContent = `${name.split(/\s+/)[0]}.`;
+  const greetingName = document.getElementById('greetingName');
+  if (greetingName) greetingName.textContent = `${name.split(/\s+/)[0]}.`;
   document.getElementById('profileName').textContent = name;
   document.getElementById('settingsName').textContent = name;
   document.getElementById('settingsEmail').textContent = member.email;
@@ -5470,16 +5406,9 @@ function applyMember(member){
   const stageName = MEMBER_ONBOARDING.stage || 'Starting stage not set';
   const primaryGoal = MEMBER_ONBOARDING.goal || 'Complete onboarding and choose your first target';
   const paths = Array.isArray(MEMBER_ONBOARDING.paths) ? MEMBER_ONBOARDING.paths : [];
-  document.getElementById('personalizedSummary').textContent = MEMBER_ONBOARDING.snapshotCompletedAt
-    ? `Your plan is ${stageName}. Next move: ${String(primaryGoal || '').replace(/\.+$/, '')}.`
-    : MEMBER_ONBOARDING.completed
-    ? `Your current focus is ${String(primaryGoal || '').replace(/\.+$/, '')}. Start with the next unfinished module and turn it into one real action.`
-    : 'Take the 5-minute snapshot so Surplus can show your plan.';
-  document.getElementById('homeModuleCount').textContent = `${completedCount} / ${MODULES.length}`;
+  document.getElementById('personalizedSummary').textContent = 'Your household plan, what changed since you joined, and this week\'s 3 moves.';
   document.getElementById('profileModuleCount').textContent = `${completedCount} / ${MODULES.length}`;
-  document.getElementById('homeCurrentRung').textContent = currentRung ? `${currentRung} / 7` : 'Not set';
   document.getElementById('profileCurrentRung').textContent = currentRung ? `${currentRung} / 7` : 'Not set';
-  document.getElementById('homeCurrentStage').textContent = MEMBER_ONBOARDING.completed ? `${stageName} · ${primaryGoal}` : 'Complete onboarding to set your starting stage';
   document.getElementById('profileCurrentStage').textContent = stageName;
   document.getElementById('profileHandle').textContent = member.foundingMember ? 'Founding Surplus member' : 'Surplus member';
   document.getElementById('profileBio').textContent = MEMBER_ONBOARDING.completed
@@ -5521,7 +5450,10 @@ function applyMember(member){
         : 'Your goal migration could not be saved. Please refresh and try again.');
     });
   }
-  setTimeout(() => { if (window.SurplusSnapshot) SurplusSnapshot.onMemberReady(); }, 250);
+  setTimeout(() => {
+    if (window.SurplusSnapshot) SurplusSnapshot.onMemberReady();
+    if (window.SurplusPlanHome) SurplusPlanHome.reload();
+  }, 250);
 }
 
 async function initializeMemberAccess(){
@@ -5619,11 +5551,11 @@ async function openBillingPortal(){
 
 // ---------- NAVIGATION ----------
 const MOBILE_TOOL_SECTIONS = new Set(['foundation-plan','money-planner','offer-tracker','ai-workbench','service-operations','property-readiness']);
-const PRIMARY_MOBILE_SECTIONS = new Set(['home','modules','goals','spreadsheets']);
-const MOBILE_MORE_SECTIONS = new Set(['community','ladder','refer','profile','settings']);
+const PRIMARY_MOBILE_SECTIONS = new Set(['home','modules','community','spreadsheets']);
+const MOBILE_MORE_SECTIONS = new Set(['refer','profile','settings']);
 const MOBILE_SECTION_TITLES = {
-  home:'Home', modules:'Learn', 'module-detail':'Learn', goals:'Goals', spreadsheets:'Tools',
-  community:'Community', ladder:'Ladder',
+  home:'My Plan', modules:'Learn', 'module-detail':'Learn', spreadsheets:'Tools',
+  community:'Community',
   refer:'Referrals', profile:'Profile', settings:'Settings'
 };
 
@@ -5674,6 +5606,7 @@ function openMobileMoreSection(id){
 }
 
 function navigateTo(id){
+  if (id === 'goals' || id === 'ladder') id = 'home';
   const navSection = mobilePrimarySection(id);
   document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.section === navSection));
   updateMobileNavigation(id);
@@ -7103,24 +7036,11 @@ function renderReplays(){
 function updateAccountabilitySummary(){
   ensureCurrentAccountabilityPeriod();
   const stats = getAccountabilityStats();
-  const dailyValue = `${stats.daily.completed} / ${stats.daily.total || 3}`;
   const streakValue = stats.currentStreak ? `${stats.currentStreak} day${stats.currentStreak === 1 ? '' : 's'}` : 'Start today';
-  document.getElementById('homeActionCount').textContent = dailyValue;
-  document.getElementById('homeActionCountMeta').textContent = stats.daily.total
-    ? `${stats.daily.completed} of ${stats.daily.total} complete today`
-    : 'Add one action you can finish today';
-  document.getElementById('homeStreakValue').textContent = streakValue;
-  document.getElementById('homeStreakMeta').textContent = stats.currentStreak
-    ? `Personal best: ${stats.personalBest} day${stats.personalBest === 1 ? '' : 's'}`
-    : 'Complete one Daily Action to begin';
   document.getElementById('profileGoalCount').textContent = streakValue;
   document.getElementById('profileGoalMeta').textContent = stats.currentStreak
     ? `Personal best: ${stats.personalBest} day${stats.personalBest === 1 ? '' : 's'}`
     : 'Complete one Daily Action to begin';
-  const sidebarBadge = document.getElementById('sidebarStreakBadge');
-  const sidebarValue = document.getElementById('sidebarStreakValue');
-  sidebarBadge.hidden = stats.currentStreak === 0;
-  sidebarValue.textContent = stats.currentStreak || '';
 }
 
 function renderAccountabilityRows(items, type){
@@ -8239,7 +8159,8 @@ if (IS_PREVIEW_MODE) {
   document.getElementById('statusText').textContent = 'Sample tour';
   document.getElementById('settingsName').textContent = 'Sample tour';
   document.getElementById('userName').textContent = 'Sample tour';
-  document.getElementById('greetingName').textContent = 'builder.';
+  const greetingName = document.getElementById('greetingName');
+  if (greetingName) greetingName.textContent = 'builder.';
   const profileName = document.getElementById('profileName');
   if (profileName) profileName.textContent = 'Sample tour';
   const previewBanner = document.getElementById('previewBanner');

@@ -2898,24 +2898,29 @@ async function handleMemberSnapshot(req, res) {
   if (req.method === "GET") {
     if (access.fixture) {
       const lists = fixturePlanLists();
-      const latest = lists.snapshots.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0] || null;
+      const sorted = lists.snapshots.slice().sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
       return sendPrivateJson(res, 200, {
         ok: true,
-        snapshot: snapshotResponse(latest),
+        started: snapshotResponse(sorted[0] || null),
+        snapshot: snapshotResponse(sorted[sorted.length - 1] || null),
         ...reminderResponse(lists.settings)
       });
     }
     try {
-      const rows = await supabaseSelect("member_money_snapshots", {
+      const snapshotQuery = {
         select: "id,household_type,money_split,detail_level,answers,plan,plan_version,created_at",
         member_id: `eq.${access.member.id}`,
-        order: "created_at.desc",
         limit: "1"
-      });
-      const settings = await loadPlanSettings(access.member.id);
+      };
+      const [latestRows, firstRows, settings] = await Promise.all([
+        supabaseSelect("member_money_snapshots", { ...snapshotQuery, order: "created_at.desc" }),
+        supabaseSelect("member_money_snapshots", { ...snapshotQuery, order: "created_at.asc" }),
+        loadPlanSettings(access.member.id)
+      ]);
       sendPrivateJson(res, 200, {
         ok: true,
-        snapshot: snapshotResponse(rows[0]),
+        started: snapshotResponse(firstRows[0]),
+        snapshot: snapshotResponse(latestRows[0]),
         ...reminderResponse(settings)
       });
     } catch (error) {
