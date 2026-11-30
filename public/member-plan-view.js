@@ -585,19 +585,21 @@
     return (padX + index * (plotRight - padX) / (count - 1)) / width;
   }
 
-  function historySvg(points, metric, selectedIndex) {
+  function historyGeometry(points, metric) {
     const width = 640;
     const height = 232;
     const padX = 8;
     const padRight = 46;
     const padTop = 16;
     const padBottom = 28;
-    const known = (points || []).map((point, index) => ({ index, value: metricValue(point, metric) })).filter(item => item.value != null);
-    const summary = known.map(item => `${points[item.index].label} ${formatMoney(item.value)}`).join(". ") || "No records yet";
-    const label = metric ? metric.label : "History";
-    if (!known.length) {
-      return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(label)}. No records yet."><title>${escapeHtml(label)}</title></svg>`;
-    }
+    const rows = points || [];
+    const known = rows.map((point, index) => ({ index, value: metricValue(point, metric) })).filter(item => item.value != null);
+    const plotRight = width - padRight;
+    const x = index => {
+      if (rows.length <= 1) return (padX + plotRight) / 2;
+      return padX + index * (plotRight - padX) / (rows.length - 1);
+    };
+    if (!known.length) return { width, height, padX, plotRight, known, x, y: () => 0, ticks: [], rows };
     const nums = known.map(item => item.value);
     const baseValue = metric && metric.id === "surplus" ? 0 : known[0].value;
     const dataMin = Math.min(...nums);
@@ -606,17 +608,23 @@
     const roughMax = Math.max(dataMax, baseValue, min + 1);
     const step = niceStep(roughMax - min);
     const max = Math.max(min + step, Math.ceil((roughMax - 1e-6) / step) * step);
-    const plotRight = width - padRight;
-    const x = index => {
-      if ((points || []).length <= 1) return (padX + plotRight) / 2;
-      return padX + index * (plotRight - padX) / (points.length - 1);
-    };
     const y = value => padTop + (1 - (value - min) / (max - min)) * (height - padTop - padBottom);
-    const guides = niceTicks(min, max, step).map(value => {
+    return { width, height, padX, padTop, padBottom, plotRight, known, x, y, ticks: niceTicks(min, max, step), baseValue, rows };
+  }
+
+  function historySvg(points, metric, selectedIndex) {
+    const frame = historyGeometry(points, metric);
+    const { width, height, padX, plotRight, known, x, y, rows } = frame;
+    const summary = known.map(item => `${rows[item.index].label} ${formatMoney(item.value)}`).join(". ") || "No records yet";
+    const label = metric ? metric.label : "History";
+    if (!known.length) {
+      return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(label)}. No records yet."><title>${escapeHtml(label)}</title></svg>`;
+    }
+    const guides = frame.ticks.map(value => {
       const yy = y(value);
-      return `<line x1="${padX}" y1="${yy.toFixed(1)}" x2="${plotRight}" y2="${yy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.06" stroke-dasharray="3 5"></line><text class="axis-label" x="${width - 4}" y="${(yy + 3).toFixed(1)}" text-anchor="end">${escapeHtml(compactMoney(value))}</text>`;
+      return `<line x1="${padX}" y1="${yy.toFixed(1)}" x2="${plotRight}" y2="${yy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.06" stroke-dasharray="3 5"></line>`;
     }).join("");
-    const baselineY = y(baseValue);
+    const baselineY = y(frame.baseValue);
     const segments = [];
     known.forEach(item => {
       const previous = segments[segments.length - 1];
@@ -627,7 +635,7 @@
     });
     const coords = known.map(item => ({ x: x(item.index), y: y(item.value) }));
     const full = monotonePath(coords);
-    const solid = segments.filter(segment => segment.length > 1).map(segment => monotonePath(segment.map(item => ({ x: x(item.index), y: y(item.value) })))).join(" ");
+    const solid = segments.filter(segment => segment.length > 1).map(segment => `<path class="chart-line-solid" pathLength="1" d="${monotonePath(segment.map(item => ({ x: x(item.index), y: y(item.value) })))}" fill="none" stroke="#d7c49a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>`).join("");
     const dashed = known.slice(0, -1).map((item, order) => {
       const next = known[order + 1];
       if (monthDistance(points[item.index].sort, points[next.index].sort) === 1) return "";
@@ -636,11 +644,6 @@
     const fill = known.length > 1 ? `${full} L${x(known[known.length - 1].index).toFixed(1)},${baselineY.toFixed(1)} L${x(known[0].index).toFixed(1)},${baselineY.toFixed(1)} Z` : "";
     const selected = selectedIndex === -1 ? null : (known.find(item => item.index === selectedIndex) || known[known.length - 1]);
     const newest = known[known.length - 1];
-    const labelStep = points.length > 8 ? 2 : 1;
-    const labelIndexes = [];
-    for (let index = 0; index < points.length; index += labelStep) labelIndexes.push(index);
-    if (labelIndexes[labelIndexes.length - 1] !== points.length - 1) labelIndexes.push(points.length - 1);
-    const labels = [...new Set(labelIndexes)].map(index => `<text class="axis-label" x="${x(index).toFixed(1)}" y="${height - 8}" text-anchor="${index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"}">${escapeHtml(points[index].label.split(" ")[0].slice(0, 3))}</text>`).join("");
     const dots = known.map(item => {
       const cx = x(item.index).toFixed(1);
       const cy = y(item.value).toFixed(1);
@@ -659,9 +662,28 @@
       <line x1="${padX}" y1="${baselineY.toFixed(1)}" x2="${plotRight}" y2="${baselineY.toFixed(1)}" stroke="currentColor" stroke-opacity="0.28" stroke-dasharray="1 4"></line>
       ${fill ? `<path class="chart-area" d="${fill}" fill="url(#${gid})" stroke="none"></path>` : ""}
       ${dashed ? `<path class="chart-line-gap" d="${dashed}" fill="none" stroke="#d7c49a" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6" opacity="0.55"></path>` : ""}
-      ${solid ? `<path class="chart-line-solid" pathLength="1" d="${solid}" fill="none" stroke="#d7c49a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>` : ""}
-      ${pulse}${dots}${labels}${alone}
+      ${solid}
+      ${pulse}${dots}${alone}
     </svg>`;
+  }
+
+  function historyAxes(points, metric) {
+    const frame = historyGeometry(points, metric);
+    if (!frame.known.length) return "";
+    const yLabels = frame.ticks.map(value => {
+      const top = (frame.y(value) / frame.height) * 100;
+      return `<span class="inspect-ylabel" style="top:${top.toFixed(2)}%">${escapeHtml(compactMoney(value))}</span>`;
+    }).join("");
+    const labelStep = frame.rows.length > 8 ? 2 : 1;
+    const indexes = [];
+    for (let index = 0; index < frame.rows.length; index += labelStep) indexes.push(index);
+    if (indexes[indexes.length - 1] !== frame.rows.length - 1) indexes.push(frame.rows.length - 1);
+    const xLabels = [...new Set(indexes)].map(index => {
+      const left = (frame.x(index) / frame.width) * 100;
+      const align = index === 0 ? "start" : index === frame.rows.length - 1 ? "end" : "mid";
+      return `<span class="inspect-xlabel is-${align}" style="left:${left.toFixed(2)}%">${escapeHtml(frame.rows[index].label.split(" ")[0].slice(0, 3))}</span>`;
+    }).join("");
+    return yLabels + xLabels;
   }
 
   function historyReadout(points, metric) {
@@ -870,6 +892,7 @@
     historyRanges,
     filterHistory,
     historySvg,
+    historyAxes,
     historyXFraction,
     historyReadout,
     historyHead,

@@ -108,6 +108,14 @@
         const next = view.historySvg(rows, current, selectedIndex);
         if (svg) svg.outerHTML = next;
         else plot.insertAdjacentHTML("afterbegin", next);
+        let axes = plot.querySelector(".inspect-axes");
+        if (!axes) {
+          axes = document.createElement("div");
+          axes.className = "inspect-axes";
+          axes.setAttribute("aria-hidden", "true");
+          plot.appendChild(axes);
+        }
+        axes.innerHTML = view.historyAxes(rows, current);
         const known = knownPoints();
         const selected = known.find(item => item.index === selectedIndex) || known[known.length - 1];
         const previous = selected ? known.filter(item => item.index < selected.index).pop() || null : null;
@@ -141,11 +149,17 @@
         const pointX = pointBox ? pointBox.left - plotBox.left : plotBox.width * left / 100;
         const tipWidth = 148;
         const tipHeight = 78;
+        const highRight = pointY < plotBox.height * 0.38 && pointX > plotBox.width * 0.55;
         let topPx = pointY - tipHeight - 18;
         let leftPx = pointX - tipWidth - 12;
-        if (topPx < 4) topPx = Math.min(plotBox.height - tipHeight - 8, pointY + 22);
-        if (leftPx < 8) leftPx = pointX + 20;
-        if (leftPx + tipWidth > plotBox.width - 8) leftPx = Math.max(8, pointX - tipWidth - 12);
+        if (highRight) {
+          topPx = 8;
+          leftPx = 12;
+        } else {
+          if (topPx < 4) topPx = Math.min(plotBox.height - tipHeight - 8, pointY + 22);
+          if (leftPx < 8) leftPx = pointX + 20;
+          if (leftPx + tipWidth > plotBox.width - 8) leftPx = Math.max(8, pointX - tipWidth - 12);
+        }
         tip.style.top = `${Math.round(topPx)}px`;
         tip.style.bottom = "auto";
         tip.style.left = `${Math.round(leftPx)}px`;
