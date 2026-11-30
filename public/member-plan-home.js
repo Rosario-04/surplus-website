@@ -134,8 +134,24 @@
         rule.style.left = `${left}%`;
         tip.hidden = false;
         tip.innerHTML = `<strong>${escapeText(month)}</strong><span>${escapeText(value)}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill : "No check-in")}</em>`;
-        tip.style.left = `${left}%`;
-        tip.style.transform = left > 70 ? "translate(calc(-100% - 8px), 8px)" : "translate(8px, 8px)";
+        const point = plot.querySelector("svg circle[r='5']") || plot.querySelector("svg circle");
+        const plotBox = plot.getBoundingClientRect();
+        const pointBox = point ? point.getBoundingClientRect() : null;
+        const pointY = pointBox ? pointBox.top - plotBox.top : plotBox.height / 2;
+        const pointX = pointBox ? pointBox.left - plotBox.left : plotBox.width * left / 100;
+        const tipWidth = 148;
+        const tipHeight = 78;
+        let topPx = pointY - tipHeight - 18;
+        let leftPx = pointX - tipWidth - 12;
+        if (topPx < 4) topPx = Math.min(plotBox.height - tipHeight - 8, pointY + 22);
+        if (leftPx < 8) leftPx = pointX + 20;
+        if (leftPx + tipWidth > plotBox.width - 8) leftPx = Math.max(8, pointX - tipWidth - 12);
+        tip.style.top = `${Math.round(topPx)}px`;
+        tip.style.bottom = "auto";
+        tip.style.left = `${Math.round(leftPx)}px`;
+        tip.style.right = "auto";
+        tip.style.width = `${tipWidth}px`;
+        tip.style.transform = "none";
       }
 
       function selectAt(clientX) {
@@ -355,6 +371,20 @@
       const fill = document.createElement("span");
       fill.className = "morph-fill";
       button.append(fill, label);
+    }
+    if (!button.dataset.lockedWidth) {
+      const original = label.textContent;
+      let widest = 0;
+      [original, saving, done].forEach(text => {
+        label.textContent = text;
+        widest = Math.max(widest, button.getBoundingClientRect().width);
+      });
+      label.textContent = original;
+      const width = Math.ceil(widest);
+      button.dataset.lockedWidth = "1";
+      button.style.flex = "0 0 auto";
+      button.style.width = `${width}px`;
+      button.style.minWidth = `${width}px`;
     }
     button.classList.add("is-saving");
     label.textContent = saving;

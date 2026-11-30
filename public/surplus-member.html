@@ -112,7 +112,7 @@
   }
   .plan-sheet-panel h2{margin:0 0 8px; font-size:20px; letter-spacing:-.02em}
   .plan-sheet-panel p{color:var(--ink-dim); font-size:14px; line-height:1.45}
-  .plan-sheet-close{min-height:44px; margin-bottom:16px; border:0; background:none; color:var(--ink-dim); font:inherit; cursor:pointer}
+  .plan-sheet-close{min-height:38px; margin-bottom:16px; padding:0 12px; border:0; border-radius:999px; background:none; color:var(--ink-dim); font:inherit; font-weight:560; cursor:pointer}
   @media(max-width:720px){
     .plan-sheet-panel{top:auto; left:0; right:0; width:auto; max-height:78vh; border-radius:18px 18px 0 0; transform:translateY(100%); animation-name:sheet-up}
   }
@@ -326,12 +326,12 @@
   }
   .nav-item{
     display:flex; align-items:center; gap:12px;
-    padding:11px 12px; border-radius:10px;
-    color:var(--ink-dim); text-decoration:none; font-size:14px; font-weight:400;
-    cursor:pointer; transition:all .25s var(--ease); position:relative;
+    min-height:40px; padding:0 12px; border-radius:10px;
+    color:var(--ink-dim); text-decoration:none; font-size:14px; font-weight:560;
+    cursor:pointer; position:relative;
     border:1px solid transparent;
+    transition:background-color .15s ease, border-color .15s ease, transform .1s ease-out;
   }
-  .nav-item:hover{background:var(--glass); color:var(--ink)}
   .nav-item.active{
     background:rgba(255,255,255,.04);
     color:var(--ink); border-color:transparent;
@@ -467,19 +467,18 @@
   .card-sub{color:var(--ink-dim); font-size:13px; line-height:1.55}
 
   .btn{
-    display:inline-flex; align-items:center; gap:8px;
-    padding:11px 20px; border-radius:100px; border:none; cursor:pointer;
-    font-family:inherit; font-weight:500; font-size:13px; text-decoration:none;
-    transition:all .25s var(--ease);
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:38px; padding:0 16px; border-radius:999px; border:1px solid transparent; cursor:pointer;
+    font-family:inherit; font-weight:560; font-size:13px; line-height:1; text-decoration:none;
+    -webkit-tap-highlight-color:transparent;
+    transition:background-color .15s ease, border-color .15s ease, filter .15s ease, transform .1s ease-out;
   }
-  .btn-primary{
-    background:linear-gradient(135deg,var(--gold-bright),var(--gold) 60%,var(--gold-deep));
-    color:#0a0a0c; box-shadow:0 8px 20px rgba(185,154,85,.18);
-  }
-  .btn-primary:hover{transform:translateY(-1px); box-shadow:0 12px 28px rgba(185,154,85,.3)}
-  .btn-ghost{background:transparent; color:var(--ink-dim); border:1px solid var(--line)}
-  .btn-ghost:hover{background:var(--glass); color:var(--ink); border-color:rgba(255,255,255,.15)}
-  .btn-sm{padding:8px 16px; font-size:12px}
+  .btn-primary{background:var(--gold-bright); color:#14120c; box-shadow:none}
+  .btn-ghost{background:transparent; color:var(--ink); border-color:var(--line)}
+  .btn-sm{min-height:36px; padding:0 12px; font-size:12px}
+  .btn:focus{outline:none}
+  .btn:focus-visible{outline:2px solid rgba(212,182,106,.9); outline-offset:2px}
+  .btn:active{transform:scale(.97); filter:brightness(.94)}
 
   /* DASHBOARD HOME */
   .greet{font-family:var(--serif); font-weight:400; font-size:44px; line-height:1.05; letter-spacing:-.025em; margin-bottom:10px; color:var(--ink)}
@@ -1198,7 +1197,7 @@
     display:flex; align-items:center; justify-content:center; cursor:pointer;
     color:var(--ink-dim); transition:all .2s var(--ease); position:relative;
   }
-  .topbar-icon-btn:hover{color:var(--ink); border-color:rgba(255,255,255,.15); background:var(--glass)}
+  .topbar-icon-btn:hover{background:transparent}
   .topbar-link{
     min-height:38px;
     display:inline-flex;
@@ -1215,8 +1214,53 @@
     transition:all .2s var(--ease);
     white-space:nowrap;
   }
-  .topbar-link:hover{color:var(--ink); background:var(--glass); border-color:rgba(255,255,255,.15)}
-  .topbar-link.primary{color:#0a0a0c; background:linear-gradient(135deg,var(--gold-bright),var(--gold) 60%,var(--gold-deep)); border-color:transparent}
+  .topbar-link:hover{background:transparent}
+  .topbar-link.primary{color:#14120c; background:var(--gold-bright); border-color:transparent}
+  button,a,.nav-item,.mobile-nav-item,.topbar-link,.topbar-icon-btn,.account-link,.inspect-switch button,.inspect-ranges button,.snapshot-move button,.checkin-close,.plan-sheet-close,.btn-morph{
+    -webkit-tap-highlight-color:transparent;
+  }
+  .topbar-link,.topbar-icon-btn,.account-link,.nav-item,.mobile-nav-item,.inspect-switch button,.inspect-ranges button,.snapshot-move button,.checkin-close,.plan-sheet-close,.btn-morph{
+    transition:background-color .15s ease, border-color .15s ease, filter .15s ease, transform .1s ease-out;
+  }
+  .topbar-link:focus,.topbar-icon-btn:focus,.nav-item:focus,.mobile-nav-item:focus,.inspect-switch button:focus,.inspect-ranges button:focus,.snapshot-move button:focus,.checkin-close:focus,.plan-sheet-close:focus,.account-link:focus{outline:none}
+  .topbar-link:focus-visible,.topbar-icon-btn:focus-visible,.nav-item:focus-visible,.mobile-nav-item:focus-visible,.inspect-switch button:focus-visible,.inspect-ranges button:focus-visible,.snapshot-move button:focus-visible,.checkin-close:focus-visible,.plan-sheet-close:focus-visible,.account-link:focus-visible,.btn:focus-visible{
+    outline:2px solid rgba(212,182,106,.9); outline-offset:2px;
+  }
+  .topbar-link:active,.topbar-icon-btn:active,.nav-item:active,.mobile-nav-item:active,.inspect-switch button:active,.inspect-ranges button:active,.snapshot-move button:active,.checkin-close:active,.plan-sheet-close:active,.btn:active,.btn-morph:active{
+    transform:scale(.97); filter:brightness(.94);
+  }
+  @media (hover:hover){
+    .btn-primary:hover,.topbar-link.primary:hover{filter:brightness(1.06); background:var(--gold-bright); color:#14120c; box-shadow:none; transform:none}
+    .btn-ghost:hover,.topbar-link:not(.primary):hover,.topbar-icon-btn:hover,.mobile-app-search:hover,.account-link:hover,.nav-item:not(.active):hover,.mobile-nav-item:not(.active):hover,.snapshot-move button:hover,.checkin-close:hover,.plan-sheet-close:hover,.checkin-dots button:hover{
+      background:rgba(255,255,255,.06); box-shadow:none; transform:none;
+    }
+    .inspect-switch button:hover:not([aria-pressed="true"]),.inspect-ranges button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.06); transform:none}
+    [data-theme="light"] .btn-ghost:hover,
+    [data-theme="light"] .topbar-link:not(.primary):hover,
+    [data-theme="light"] .topbar-icon-btn:hover,
+    [data-theme="light"] .mobile-app-search:hover,
+    [data-theme="light"] .account-link:hover,
+    [data-theme="light"] .nav-item:not(.active):hover,
+    [data-theme="light"] .mobile-nav-item:not(.active):hover,
+    [data-theme="light"] .snapshot-move button:hover,
+    [data-theme="light"] .checkin-close:hover,
+    [data-theme="light"] .plan-sheet-close:hover,
+    [data-theme="light"] .inspect-switch button:hover:not([aria-pressed="true"]),
+    [data-theme="light"] .inspect-ranges button:hover:not([aria-pressed="true"]){
+      background:rgba(23,23,25,.05); border-color:var(--line); box-shadow:none; transform:none;
+    }
+    [data-theme="light"] .btn-primary:hover,
+    [data-theme="light"] .topbar-link.primary:hover{
+      background:var(--gold-bright); color:#14120c; filter:brightness(1.06); border-color:transparent; box-shadow:none; transform:none;
+    }
+    .btn:hover:active,.topbar-link:hover:active,.topbar-icon-btn:hover:active,.mobile-app-search:hover:active,.nav-item:hover:active,.mobile-nav-item:hover:active,.inspect-switch button:hover:active,.inspect-ranges button:hover:active,.snapshot-move button:hover:active,.checkin-close:hover:active,.plan-sheet-close:hover:active,.btn-morph:hover:active{
+      transform:scale(.97); filter:brightness(.94);
+    }
+  }
+  [data-theme="light"] .btn-primary,
+  [data-theme="light"] .topbar-link.primary{
+    background:var(--gold-bright); color:#14120c; border-color:transparent;
+  }
   .notif-wrap{position:relative}
   .notif-dot{
     position:absolute; top:8px; right:8px;
@@ -1325,13 +1369,13 @@
   [data-theme="light"] .mobile-nav{background:rgba(250,247,239,.92)}
   .mobile-nav-item{
     flex:1; max-width:80px;
-    display:flex; flex-direction:column; align-items:center; gap:4px;
-    padding:8px 4px; border-radius:10px; cursor:pointer; text-decoration:none;
-    color:var(--ink-faint); font-size:10px; transition:color .2s; letter-spacing:.02em;
-    border:0; background:transparent; font-family:inherit;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    min-height:40px; padding:4px; border-radius:10px; cursor:pointer; text-decoration:none;
+    color:var(--ink-faint); font-size:10px; letter-spacing:.02em;
+    border:0; background:transparent; font-family:inherit; font-weight:560;
   }
   .mobile-nav-item.active{color:var(--gold-text)}
-  .mobile-nav-item svg{width:20px; height:20px}
+  .mobile-nav-item svg{width:16px; height:16px}
   .mobile-more-trigger{border:0; background:transparent; font-family:inherit}
   .mobile-app-header{display:none}
   .mobile-more-overlay{display:none}
@@ -1398,10 +1442,15 @@
     }
     .mobile-app-title{overflow:hidden; color:var(--ink); font-family:var(--serif); font-size:19px; font-weight:500; text-overflow:ellipsis; white-space:nowrap}
     .mobile-app-search{
-      width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center;
-      border:1px solid var(--line); border-radius:50%; background:var(--glass);
+      width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center;
+      border:1px solid var(--line); border-radius:50%; background:transparent;
       color:var(--ink-dim); cursor:pointer;
+      -webkit-tap-highlight-color:transparent;
+      transition:background-color .15s ease, border-color .15s ease, filter .15s ease, transform .1s ease-out;
     }
+    .mobile-app-search:focus{outline:none}
+    .mobile-app-search:focus-visible{outline:2px solid rgba(212,182,106,.9); outline-offset:2px}
+    .mobile-app-search:active{transform:scale(.97); filter:brightness(.94)}
     .mobile-app-search svg{width:18px; height:18px}
     .notif-panel{position:fixed; top:84px; left:16px; right:16px; width:auto; max-width:none}
     .preview-banner{
@@ -1526,7 +1575,7 @@
   }
   .plan-next strong{display:block; margin-bottom:4px; color:var(--ink); font-size:15px; font-weight:600; letter-spacing:-.01em}
   .plan-next p{margin:0; color:var(--ink-dim); font-size:13px; line-height:1.4}
-  .plan-next .btn{min-height:44px; flex:none}
+  .plan-next .btn{min-height:38px; flex:none}
 
   .my-plan-block{
     margin:0 0 16px; padding:20px;
@@ -1676,10 +1725,9 @@
   .snapshot-move strong{display:block; margin-bottom:4px; font-size:14px; font-weight:600; letter-spacing:-.01em; line-height:1.3}
   .snapshot-move p{margin:0; color:var(--ink-dim); font-size:13px; line-height:1.4}
   .snapshot-move button{
-    min-height:44px; margin-top:8px; padding:0 2px; border:0; background:none;
-    color:var(--gold-text); font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+    min-height:38px; margin-top:8px; padding:0 14px; border:0; border-radius:999px; background:none;
+    color:var(--gold-text); font:inherit; font-size:13px; font-weight:560; cursor:pointer;
   }
-  .snapshot-move button:active{transform:scale(.98)}
   .snapshot-move.done{border-color:rgba(157,206,160,.35)}
   .snapshot-move.done strong{color:var(--ink-dim); text-decoration:line-through}
   .my-plan-empty p{max-width:36rem; color:var(--ink-dim); font-size:14px; line-height:1.5}
@@ -1692,7 +1740,7 @@
     width:24px; height:24px; flex:none; display:grid; place-items:center; border-radius:50%;
     background:rgba(185,154,85,.16); color:var(--gold-text); font-size:12px; font-weight:600;
   }
-  .my-plan-empty .btn{min-height:48px}
+  .my-plan-empty .btn{min-height:40px}
   .snapshot-cards-3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .snapshot-cards.plan-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .plan-stats .snapshot-card:last-child{grid-column:auto}
@@ -1712,7 +1760,7 @@
   .inspect-change.good{color:#9dcea0}
   .inspect-change.bad{color:#f0a3a3}
   .inspect-plot{position:relative; touch-action:pan-y; cursor:crosshair; outline:none}
-  .inspect-plot svg{width:100%; height:220px; display:block}
+  .inspect-plot svg{width:100%; height:auto; aspect-ratio:640 / 232; display:block}
   .inspect-plot:focus-visible{outline:2px solid var(--gold-bright); outline-offset:3px}
   .inspect-rule{position:absolute; top:12px; bottom:28px; width:1px; background:rgba(244,239,230,.5); transform:translateX(-50%); pointer-events:none}
   .inspect-foot{margin-top:6px}
@@ -1720,7 +1768,7 @@
   #section-home .continue-thumb{height:48px}
   #section-home .continue-body{padding:14px 16px 16px}
   #section-home .home-grid{margin-top:4px}
-  .snapshot-move button{display:inline-flex; align-items:center; min-height:44px}
+  .snapshot-move button{display:inline-flex; align-items:center; justify-content:center; min-height:38px}
   [data-theme="light"] .inspect-change.good{color:var(--good)}
   [data-theme="light"] .inspect-change.bad{color:var(--bad)}
   [data-theme="light"] .inspect-switch button,[data-theme="light"] .inspect-ranges button{border-color:rgba(58,47,31,.16)}
@@ -1742,7 +1790,7 @@
   .checkin-step,.checkin-nav,.plan-checkin{max-width:100%; min-width:0}
   .checkin-dots{display:flex; gap:2px; align-items:center}
   .checkin-dots button{
-    width:32px; height:44px; padding:0; border:0; border-radius:999px; background:transparent; cursor:pointer;
+    width:32px; height:36px; padding:0; border:0; border-radius:999px; background:transparent; cursor:pointer;
     display:grid; place-items:center;
   }
   .checkin-dots button::before{
@@ -1751,8 +1799,8 @@
   .checkin-dots button.is-done::before{background:var(--gold)}
   .checkin-dots button.is-current::before{width:18px; background:var(--gold-bright)}
   .checkin-close{
-    min-height:44px; padding:0 4px; border:0; background:none; color:var(--ink-dim);
-    font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+    min-height:38px; padding:0 12px; border:0; border-radius:999px; background:none; color:var(--ink-dim);
+    font:inherit; font-size:13px; font-weight:560; cursor:pointer;
   }
   .checkin-step{display:block}
   .checkin-flow.is-stepped .checkin-step{display:none}
@@ -1766,7 +1814,7 @@
   }
   .checkin-step textarea.snapshot-input{min-height:96px; font-size:16px; font-weight:450; letter-spacing:0}
   .checkin-nav{display:flex; gap:8px; margin-top:16px; width:100%}
-  .checkin-nav .btn{min-height:48px; flex:1 1 0; min-width:0; justify-content:center}
+  .checkin-nav .btn{min-height:40px; flex:1 1 0; min-width:0; justify-content:center}
   .checkin-autosave{min-height:18px; margin:8px 0 0; color:var(--ink-faint); font-size:12px}
   .checkin-autosave.is-saved{color:#9dcea0}
   .checkin-review{display:grid; gap:8px; margin-top:8px}
@@ -2321,11 +2369,11 @@
     .page-sub{margin-top:9px; font-size:14px; line-height:1.55}
     .card{padding:18px; border-radius:14px}
     .card-title{font-size:19px}
-    .btn{min-height:44px; justify-content:center}
+    .btn{min-height:40px; justify-content:center}
 
-    .mobile-nav{min-height:68px; padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-    .mobile-nav-item{max-width:none; min-height:54px; justify-content:center; padding:6px 4px; border:0; background:transparent}
-    .mobile-nav-item svg{width:21px; height:21px}
+    .mobile-nav{min-height:0; padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+    .mobile-nav-item{max-width:none; min-height:40px; height:40px; justify-content:center; padding:2px 4px; border:0; background:transparent}
+    .mobile-nav-item svg{width:16px; height:16px}
     .mobile-nav-item:focus-visible,
     .mobile-app-search:focus-visible,
     .mobile-more-item:focus-visible,
@@ -2341,7 +2389,7 @@
     #section-home > .build-plan{order:5}
     #section-home > .stats-grid{order:6}
     #section-home .page-head{margin-bottom:16px}
-    #section-home .page-head .btn-primary{width:auto; min-height:44px; align-self:flex-start}
+    #section-home .page-head .btn-primary{width:auto; min-height:38px; align-self:flex-start}
     .greet{font-size:36px; line-height:1.04; margin-bottom:7px}
     .greet-sub{font-size:14px; line-height:1.5; margin-bottom:0}
 
@@ -2493,16 +2541,10 @@
     border-color:var(--line);
     box-shadow:0 8px 24px rgba(58,47,31,.08);
   }
-  [data-theme="light"] .nav-item:hover,
-  [data-theme="light"] .mobile-nav-item:hover,
-  [data-theme="light"] .account-link:hover{
-    background:var(--surface-hover);
-    border-color:var(--line-gold);
-  }
   [data-theme="light"] .nav-item.active{
-    background:rgba(107,84,35,.13);
+    background:transparent;
     color:var(--ink);
-    border-color:var(--line-gold);
+    border-color:transparent;
   }
   [data-theme="light"] .account-link,
   [data-theme="light"] .topbar-icon-btn,
@@ -2646,16 +2688,17 @@
   [data-theme="light"] .progress-bar,
   [data-theme="light"] .money-buffer-progress{background:#e6dece}
   [data-theme="light"] .btn-ghost,
-  [data-theme="light"] .topbar-link,
+  [data-theme="light"] .topbar-link:not(.primary),
   [data-theme="light"] .discord-disconnect{
     background:var(--surface-card);
     border-color:var(--line);
     color:var(--ink-dim);
   }
-  [data-theme="light"] .btn-ghost:hover{
-    background:var(--surface-hover);
-    border-color:var(--line-gold);
-    color:var(--ink);
+  [data-theme="light"] .btn-primary,
+  [data-theme="light"] .topbar-link.primary{
+    background:var(--gold-bright);
+    color:#14120c;
+    border-color:transparent;
   }
   [data-theme="light"] .build-plan-kicker,
   [data-theme="light"] .replay-date,
@@ -2879,42 +2922,42 @@
     </div>
 
     <div class="nav-section-label">Main</div>
-    <a class="nav-item active" data-section="home">
+    <a tabindex="0" class="nav-item active" data-section="home">
       <svg class="ico" viewBox="0 0 24 24"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
       <span>My Plan</span>
     </a>
-    <a class="nav-item" data-section="modules">
+    <a tabindex="0" class="nav-item" data-section="modules">
       <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg>
       <span>Modules</span>
       <span class="nav-meta"><span class="nav-badge" id="sidebarModulesBadge" hidden></span><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
-    <a class="nav-item" data-section="progress">
+    <a tabindex="0" class="nav-item" data-section="progress">
       <svg class="ico" viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg>
       <span>Progress</span>
     </a>
-    <a class="nav-item" data-section="community">
+    <a tabindex="0" class="nav-item" data-section="community">
       <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span>Community</span>
       <span class="nav-meta"><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
-    <a class="nav-item" data-section="spreadsheets">
+    <a tabindex="0" class="nav-item" data-section="spreadsheets">
       <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
       <span>Tools</span>
       <span class="nav-meta"><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
 
     <div class="nav-section-label">Account</div>
-    <a class="nav-item" data-section="refer">
+    <a tabindex="0" class="nav-item" data-section="refer">
       <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
       <span>Refer &amp; Track</span>
       <span class="nav-meta"><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
-    <a class="nav-item" data-section="profile">
+    <a tabindex="0" class="nav-item" data-section="profile">
       <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       <span>Profile</span>
       <span class="nav-meta"><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
-    <a class="nav-item" data-section="settings">
+    <a tabindex="0" class="nav-item" data-section="settings">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>Settings &amp; Billing</span>
       <span class="nav-meta"><span class="nav-lock" aria-label="Locked">🔒</span></span>

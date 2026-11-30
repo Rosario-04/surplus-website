@@ -652,7 +652,7 @@
     const pulse = `<circle class="chart-pulse" cx="${x(newest.index).toFixed(1)}" cy="${y(newest.value).toFixed(1)}" r="9" fill="none" stroke="#d7c49a" stroke-width="1"></circle>`;
     const alone = known.length === 1 ? `<text x="${(width / 2).toFixed(1)}" y="${(height - 46).toFixed(1)}" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.7">Your trend starts after next check-in</text>` : "";
     const gid = `hist-${metric.id}-${points.length}-${known.length}`;
-    return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(label)} over time. ${escapeHtml(summary)}">
+    return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${escapeHtml(label)} over time. ${escapeHtml(summary)}">
       <title>${escapeHtml(label)} over time</title>
       <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4a36a" stop-opacity="0.22"/><stop offset="1" stop-color="#c4a36a" stop-opacity="0"/></linearGradient></defs>
       ${guides}
