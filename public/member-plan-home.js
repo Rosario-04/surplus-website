@@ -53,7 +53,15 @@
       if (!snapshotResponse.ok) throw new Error(snapshot.error || "Your plan could not be loaded.");
       const banner = document.getElementById("snapshotBanner");
       if (banner && snapshot.snapshot) banner.hidden = true;
-      render({ ...snapshot, checkins: checkin.checkins || [] });
+      if (!checkinResponse.ok || !Array.isArray(checkin.checkins)) {
+        render({
+          ...snapshot,
+          checkins: null,
+          checkinsError: checkin.error || "Your check-ins could not be loaded. Nothing was changed."
+        });
+        return;
+      }
+      render({ ...snapshot, checkins: checkin.checkins });
     } catch (error) {
       root.innerHTML = `<p class="snapshot-error">${String(error.message || "Your plan could not be loaded.").replace(/[&<>]/g, "")}</p>`;
     }
@@ -64,13 +72,19 @@
     if (!form || form.id !== "checkinForm") return;
     event.preventDefault();
     const error = document.getElementById("checkinError");
-    const numberOrNull = name => {
-      const raw = String(form.elements[name].value || "").trim();
-      if (!raw) return null;
-      const value = Number(raw);
-      return Number.isFinite(value) ? value : null;
-    };
-    const amounts = ["debtTotal", "savingsTotal", "sideIncome", "takeHome"].map(numberOrNull);
+    const view = window.SurplusPlanView;
+    const amounts = [];
+    for (const name of ["debtTotal", "savingsTotal", "sideIncome", "takeHome"]) {
+      const parsed = view.readMonthlyAmount(form.elements[name].value);
+      if (!parsed.ok) {
+        if (error) {
+          error.hidden = false;
+          error.textContent = parsed.error;
+        }
+        return;
+      }
+      amounts.push(parsed.value);
+    }
     if (amounts.every(value => value == null)) {
       if (error) {
         error.hidden = false;
@@ -107,6 +121,7 @@
   });
 
   document.addEventListener("click", event => {
+    if (event.target.closest("[data-retry-checkins]")) load();
     if (event.target.closest("[data-open-progress]") && typeof window.navigateTo === "function") {
       window.navigateTo("progress");
     }

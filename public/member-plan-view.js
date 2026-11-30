@@ -396,10 +396,28 @@
     ];
   }
 
+  function readMonthlyAmount(raw) {
+    const text = String(raw == null ? "" : raw).trim();
+    if (!text) return { ok: true, value: null };
+    const cleaned = text.replace(/[$,\s]/g, "");
+    if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) {
+      return { ok: false, error: "Use a monthly amount, like 1500 or $1,500." };
+    }
+    const value = Math.round(Number(cleaned) * 100) / 100;
+    if (!Number.isFinite(value) || value > 99999999) {
+      return { ok: false, error: "Use a monthly amount, like 1500 or $1,500." };
+    }
+    return { ok: true, value };
+  }
+
   function progressHtml(payload, options) {
     const snapshot = payload && payload.snapshot;
     const started = payload && (payload.started || payload.snapshot);
-    const checkins = payload && payload.checkins || [];
+    const checkins = payload && payload.checkins;
+    if (!Array.isArray(checkins)) {
+      const message = payload && payload.checkinsError || "Your check-ins could not be loaded. Nothing was changed.";
+      return `<p class="snapshot-error">${escapeHtml(message)}</p><button class="btn btn-primary" type="button" data-retry-checkins>Try again</button>`;
+    }
     if (!snapshot || !snapshot.plan) {
       return `<section class="my-plan-empty"><h2>Check in after your snapshot.</h2><p>The first snapshot is month zero. Take it, then this page can show debt and net worth over time.</p><button class="btn btn-primary" type="button" data-snapshot-start>Start the snapshot</button></section>`;
     }
@@ -460,6 +478,7 @@
     homeHtml,
     emptyHtml,
     progressHtml,
+    readMonthlyAmount,
     milestones,
     progressPoints,
     checkinDue,

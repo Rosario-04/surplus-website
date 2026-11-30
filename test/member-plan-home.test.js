@@ -5,7 +5,7 @@ const path = require("path");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { planHousehold } = require("../public/member-tools");
-const { homeHtml, comparison, checkinsThisMonth, progressHtml, milestones, progressPoints } = require("../public/member-plan-view");
+const { homeHtml, comparison, checkinsThisMonth, progressHtml, milestones, progressPoints, readMonthlyAmount } = require("../public/member-plan-view");
 
 function snapshot(input, createdAt) {
   const plan = planHousehold(input);
@@ -102,6 +102,18 @@ test("the progress page charts debt and net worth and names milestones", () => {
   assert.deepEqual(points.map(point => point.sort), ["2026-09", "2026-10", "2026-11"]);
   assert.equal(reached.find(item => item.title === "First $1,000 cushion").done, true);
   assert.equal(reached.find(item => item.title === "First side-job dollar").done, true);
+});
+
+test("a failed check-in read does not open an editable form, and bad amounts are rejected", () => {
+  const html = progressHtml({ snapshot: latest, started: first, checkins: null, checkinsError: "Your check-ins could not be loaded." });
+  assert.match(html, /could not be loaded/);
+  assert.doesNotMatch(html, /id="checkinForm"/);
+  assert.deepEqual(readMonthlyAmount(""), { ok: true, value: null });
+  assert.deepEqual(readMonthlyAmount("$1,500"), { ok: true, value: 1500 });
+  assert.equal(readMonthlyAmount("15 dollars").ok, false);
+  const home = fs.readFileSync(path.join(__dirname, "..", "public", "member-plan-home.js"), "utf8");
+  assert.match(home, /checkinResponse\.ok/);
+  assert.match(home, /readMonthlyAmount/);
 });
 
 test("the member home retires the Ladder, streaks, and Goals from navigation", () => {
