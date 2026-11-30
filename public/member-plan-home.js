@@ -93,13 +93,33 @@
     });
   }
 
+  function memberKey() {
+    const email = window.CURRENT_MEMBER && window.CURRENT_MEMBER.email;
+    const text = String(email || "").trim().toLowerCase();
+    return text ? encodeURIComponent(text) : "";
+  }
+
   function draftKey(form) {
-    return `surplus-checkin-draft:${form.elements.month.value}`;
+    const who = memberKey();
+    const month = form && form.elements.month && form.elements.month.value;
+    if (!who || !month) return "";
+    return `surplus-checkin-draft:${who}:${month}`;
+  }
+
+  function clearDrafts() {
+    const keys = [];
+    for (let index = 0; index < sessionStorage.length; index += 1) {
+      const key = sessionStorage.key(index);
+      if (key && key.startsWith("surplus-checkin-draft:")) keys.push(key);
+    }
+    keys.forEach(key => sessionStorage.removeItem(key));
   }
 
   function readDraft(form) {
+    const key = draftKey(form);
+    if (!key) return null;
     try {
-      const saved = JSON.parse(sessionStorage.getItem(draftKey(form)) || "null");
+      const saved = JSON.parse(sessionStorage.getItem(key) || "null");
       return saved && typeof saved === "object" ? saved : null;
     } catch (error) {
       return null;
@@ -107,6 +127,8 @@
   }
 
   function writeDraft(form) {
+    const key = draftKey(form);
+    if (!key) return;
     const draft = {
       debtTotal: form.elements.debtTotal.value,
       savingsTotal: form.elements.savingsTotal.value,
@@ -115,7 +137,7 @@
       win: form.elements.win.value,
       shareWin: form.elements.shareWin.checked
     };
-    sessionStorage.setItem(draftKey(form), JSON.stringify(draft));
+    sessionStorage.setItem(key, JSON.stringify(draft));
     const note = document.getElementById("checkinAutosave");
     if (note) {
       note.textContent = "Saved on this phone";
@@ -212,7 +234,9 @@
 
   function syncCheckinSheet() {
     const form = document.getElementById("checkinForm");
-    const open = form && !form.hidden && window.matchMedia("(max-width: 720px)").matches;
+    const progress = document.getElementById("section-progress");
+    const progressOpen = Boolean(progress && progress.classList.contains("active"));
+    const open = progressOpen && form && !form.hidden && window.matchMedia("(max-width: 720px)").matches;
     document.body.classList.toggle("checkin-open", Boolean(open));
   }
 
@@ -342,7 +366,8 @@
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "This month could not be saved.");
-      sessionStorage.removeItem(draftKey(form));
+      const key = draftKey(form);
+      if (key) sessionStorage.removeItem(key);
       celebrateMonth = form.elements.month.value;
       document.body.classList.remove("checkin-open");
       await load();
@@ -427,7 +452,8 @@
   });
 
   window.addEventListener("surplus-snapshot-saved", load);
-  window.SurplusPlanHome = { reload: load };
+  window.addEventListener("resize", syncCheckinSheet);
+  window.SurplusPlanHome = { reload: load, syncCheckin: syncCheckinSheet, clearDrafts };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
   else load();
 })();

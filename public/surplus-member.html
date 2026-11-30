@@ -5385,6 +5385,8 @@ async function logOut(){
   MEMBER_STATE_SAVE_GENERATION = 0;
   MEMBER_STATE_CONFLICT = false;
   resetPracticalDrafts();
+  window.SurplusPlanHome?.clearDrafts();
+  document.body.classList.remove('checkin-open');
   document.getElementById('signin').classList.remove('hidden');
   document.getElementById('wizard')?.classList.remove('open');
   document.getElementById('palette')?.classList.remove('open');
@@ -5924,6 +5926,7 @@ function navigateTo(id){
   analytics('dashboard_section_viewed',{section:id});
   closePalette();
   closeMobileMore();
+  window.SurplusPlanHome?.syncCheckin();
 }
 document.querySelectorAll('.nav-item').forEach(el => {
   el.addEventListener('click', e => { e.preventDefault(); navigateTo(el.dataset.section); });
