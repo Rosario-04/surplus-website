@@ -1599,7 +1599,13 @@
   .snapshot-legend i{width:8px; height:8px; border-radius:50%; flex:none}
   .snapshot-legend b{margin-left:auto; color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums}
   .chart-seg{transform-origin:center; animation:chart-seg .9s var(--ease) both}
-  .chart-line{stroke-dasharray:1; stroke-dashoffset:1; animation:chart-draw .9s cubic-bezier(.16,1,.3,1) forwards}
+  .chart-line,.chart-line-solid{stroke-dasharray:1; stroke-dashoffset:1; animation:chart-draw .9s cubic-bezier(.16,1,.3,1) forwards}
+  .inspect-plot svg .axis-label,.snapshot-chart svg text{font-size:11px; fill:currentColor; opacity:.55}
+  .inspect-info{
+    position:absolute; top:14px; right:14px; width:18px; height:18px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.16); background:transparent; color:var(--ink-faint);
+    font:inherit; font-size:11px; line-height:1; cursor:help;
+  }
   .chart-pulse{transform-box:fill-box; transform-origin:center; animation:chart-pulse 1.8s ease-out infinite}
   .chart-bar-h{transform-box:fill-box; transform-origin:left center; animation:bar-x .7s cubic-bezier(.16,1,.3,1) both}
   .snapshot-donut{align-items:flex-start}
@@ -1691,7 +1697,7 @@
   .snapshot-cards.plan-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .plan-stats .snapshot-card:last-child{grid-column:auto}
   .plan-progress{display:grid; gap:16px}
-  .inspect{min-width:0}
+  .inspect{position:relative; min-width:0}
   .inspect-switch,.inspect-ranges{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px}
   .inspect-switch button,.inspect-ranges button{
     min-height:36px; padding:0 12px; border-radius:999px; border:1px solid rgba(255,255,255,.12);
@@ -1706,6 +1712,7 @@
   .inspect-change.good{color:#9dcea0}
   .inspect-change.bad{color:#f0a3a3}
   .inspect-plot{position:relative; touch-action:pan-y; cursor:crosshair; outline:none}
+  .inspect-plot svg{width:100%; height:220px; display:block}
   .inspect-plot:focus-visible{outline:2px solid var(--gold-bright); outline-offset:3px}
   .inspect-rule{position:absolute; top:12px; bottom:28px; width:1px; background:rgba(244,239,230,.5); transform:translateX(-50%); pointer-events:none}
   .inspect-foot{margin-top:6px}
@@ -1846,10 +1853,10 @@
     .plan-next .btn{width:100%}
   }
   @media(prefers-reduced-motion:reduce){
-    .chart-seg,.chart-line,.chart-area,.chart-bar,.chart-bar-h,.chart-pulse,.sk,
+    .chart-seg,.chart-line,.chart-line-solid,.chart-area,.chart-bar,.chart-bar-h,.chart-pulse,.sk,
     .checkin-flow.is-stepped .checkin-step.is-current,
     .checkin-complete.is-celebrate .checkin-check{animation:none}
-    .chart-line{stroke-dashoffset:0}
+    .chart-line,.chart-line-solid{stroke-dashoffset:0}
     .chart-area{opacity:.85}
     .plan-reveal.is-armed{opacity:1; transform:none}
     .plan-reveal.is-in{transition:none}

@@ -85,6 +85,7 @@
       const plot = host.querySelector(".inspect-plot");
       const readout = host.querySelector(".inspect-readout");
       const rule = host.querySelector(".inspect-rule");
+      let tip = plot && plot.querySelector(".inspect-tip");
 
       function visiblePoints() {
         return view.filterHistory(model.points || [], state.range);
@@ -111,24 +112,14 @@
         const selected = known.find(item => item.index === selectedIndex) || known[known.length - 1];
         const previous = selected ? known.filter(item => item.index < selected.index).pop() || null : null;
         if (readout && selected) readout.innerHTML = view.historyHead(selected, previous, current);
-        let tip = plot.querySelector(".inspect-tip");
-        if (!tip) {
+        if (!tip && plot) {
           tip = document.createElement("div");
           tip.className = "inspect-tip";
           plot.appendChild(tip);
         }
-        if (rule && selected && rows.length > 1) {
-          const left = (selected.index / (rows.length - 1)) * 100;
-          rule.hidden = false;
-          rule.style.left = `${left}%`;
-          const change = previous ? view.historyChange(selected.value, previous.value, current) : null;
-          tip.hidden = false;
-          tip.innerHTML = `<strong>${escapeText(selected.point.label)}</strong><span>${escapeText(view.formatMoney(selected.value))}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill : "One record")}</em>`;
-          const clamped = Math.min(78, Math.max(22, left));
-          tip.style.left = `${clamped}%`;
-          tip.style.transform = left > 68 ? "translate(-100%, 0)" : left < 32 ? "translate(0, 0)" : "translate(-50%, 0)";
-        } else if (rule) {
-          rule.hidden = true;
+        if (rule && selected && rows.length > 1) placeMarker(rows.length, selected.index, selected.point.label, view.formatMoney(selected.value), previous ? view.historyChange(selected.value, previous.value, current) : null);
+        else if (rule) {
+          rule.hidden = rows.length < 2;
           tip.hidden = true;
         }
         host.querySelectorAll("[data-inspect-metric]").forEach(button => {
@@ -137,19 +128,38 @@
         slideNav();
       }
 
+      function placeMarker(count, index, month, value, change) {
+        const left = view.historyXFraction(index, count) * 100;
+        rule.hidden = false;
+        rule.style.left = `${left}%`;
+        tip.hidden = false;
+        tip.innerHTML = `<strong>${escapeText(month)}</strong><span>${escapeText(value)}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill : "No check-in")}</em>`;
+        tip.style.left = `${left}%`;
+        tip.style.transform = left > 70 ? "translate(calc(-100% - 8px), 8px)" : "translate(8px, 8px)";
+      }
+
       function selectAt(clientX) {
         const rows = visiblePoints();
-        const known = knownPoints();
-        if (!plot || !known.length) return;
+        if (!plot || !rows.length) return;
         const box = plot.getBoundingClientRect();
-        const pad = 16;
-        const ratio = rows.length === 1 ? 0 : Math.max(0, Math.min(1, (clientX - box.left - pad) / Math.max(1, box.width - pad * 2)));
-        const index = rows.length === 1 ? 0 : Math.round(ratio * (rows.length - 1));
-        let nearest = known[0];
-        known.forEach(item => {
-          if (Math.abs(item.index - index) < Math.abs(nearest.index - index)) nearest = item;
+        const fraction = (clientX - box.left) / Math.max(1, box.width);
+        let index = 0;
+        let best = Infinity;
+        rows.forEach((point, pointIndex) => {
+          const distance = Math.abs(view.historyXFraction(pointIndex, rows.length) - fraction);
+          if (distance < best) {
+            best = distance;
+            index = pointIndex;
+          }
         });
-        paint(nearest.index);
+        const current = metric();
+        if (view.metricValue(rows[index], current) == null) {
+          paint(-1);
+          if (readout) readout.innerHTML = `<div class="inspect-head"><div><p class="inspect-when">${escapeText(rows[index].label)}</p><p class="inspect-value">No check-in</p></div></div>`;
+          placeMarker(rows.length, index, rows[index].label, "No check-in", null);
+          return;
+        }
+        paint(index);
       }
 
       host.addEventListener("click", event => {
