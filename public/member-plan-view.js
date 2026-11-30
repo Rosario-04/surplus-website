@@ -92,11 +92,17 @@
   }
 
   function sheet(title, table) {
-    return `<section class="snapshot-sheet"><h3>${escapeHtml(title)}</h3><div class="snapshot-table-wrap">${table}</div></section>`;
+    return `<section class="snapshot-sheet"><h3>${escapeHtml(title)}</h3><p class="table-scroll-hint">Swipe sideways for every column.</p><div class="snapshot-table-wrap">${table}</div></section>`;
   }
 
-  function statCard(label, value, tone) {
-    return `<article class="snapshot-card${tone ? ` ${tone}` : ""}"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></article>`;
+  function statCard(label, value, tone, count) {
+    const numeric = Number(count);
+    const countAttr = Number.isFinite(numeric) ? ` data-count="${numeric}"` : "";
+    return `<article class="snapshot-card${tone ? ` ${tone}` : ""}"><span>${escapeHtml(label)}</span><strong${countAttr}>${escapeHtml(value)}</strong></article>`;
+  }
+
+  function gradient(id, from, to) {
+    return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
   }
 
   function splitRows(household) {
@@ -115,19 +121,21 @@
     const slices = rows.filter(row => row[1] > 0);
     const total = sum(slices, row => row[1]);
     const label = slices.map(row => `${row[0]} ${formatMoney(row[1])}`).join(", ") || "No money assigned yet";
+    const stops = [["#f3e6c0", "#b99a55"], ["#f4ecdc", "#c9b48a"], ["#d9e7d4", "#6f8f68"], ["#f8f3e2", "#d9c7a4"], ["#e6e2dc", "#8d8880"]];
     const radius = 36;
-    const circumference = 2 * Math.PI * radius;
     let offset = 0;
+    const defs = slices.map((row, index) => gradient(`planSlice${index}`, stops[index % stops.length][0], stops[index % stops.length][1])).join("");
     const rings = total > 0 ? slices.map((row, index) => {
-      const length = row[1] / total * circumference;
-      const circle = `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="${SLICE_COLORS[index % SLICE_COLORS.length]}" stroke-width="14" stroke-dasharray="${length} ${circumference - length}" stroke-dashoffset="${-offset}"></circle>`;
+      const length = row[1] / total * 100;
+      const tip = `${row[0]} ${formatMoney(row[1])}`;
+      const circle = `<circle class="chart-seg chart-dot" pathLength="100" r="${radius}" cx="56" cy="56" fill="none" stroke="url(#planSlice${index})" stroke-width="16" stroke-dasharray="${length} ${100 - length}" stroke-dashoffset="${-offset}" data-tip="${escapeHtml(tip)}" tabindex="0"><title>${escapeHtml(tip)}</title></circle>`;
       offset += length;
       return circle;
-    }).join("") : `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="#3a3834" stroke-width="14"></circle>`;
-    const legend = slices.map((row, index) => `<li><i style="background:${SLICE_COLORS[index % SLICE_COLORS.length]}"></i>${escapeHtml(row[0])}<b>${money(row[1])}</b></li>`).join("");
+    }).join("") : `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="16"></circle>`;
+    const legend = slices.map((row, index) => `<li><i style="background:${SLICE_COLORS[index % SLICE_COLORS.length]}"></i><span>${escapeHtml(row[0])}</span><b>${money(row[1])}</b></li>`).join("");
     return `<section class="snapshot-chart"><h3>Where the month goes</h3>
       <div class="snapshot-donut">
-        <svg viewBox="0 0 112 112" role="img" aria-label="Where the monthly money goes: ${escapeHtml(label)}"><title>Where the monthly money goes</title><g transform="rotate(-90 56 56)">${rings}</g></svg>
+        <svg viewBox="0 0 112 112" role="img" aria-label="Where the monthly money goes: ${escapeHtml(label)}"><title>Where the monthly money goes</title><defs>${defs}</defs><g transform="rotate(-90 56 56)">${rings}</g></svg>
         <ul class="snapshot-legend">${legend || "<li>Nothing to chart yet</li>"}</ul>
       </div>
     </section>`;
@@ -146,13 +154,15 @@
       const x = 28 + index * 110;
       const incomeH = height(row[1]);
       const debtH = height(row[2]);
-      return `<text x="${x + 20}" y="102" text-anchor="middle" fill="currentColor" font-size="11">${escapeHtml(row[0])}</text>
-        <rect x="${x}" y="${88 - incomeH}" width="16" height="${incomeH}" fill="#c4a15a" rx="2"><title>${escapeHtml(row[0])} income ${money(row[1])}</title></rect>
-        <rect x="${x + 22}" y="${88 - debtH}" width="16" height="${debtH}" fill="#c47b7b" rx="2"><title>${escapeHtml(row[0])} debt ${money(row[2])}</title></rect>`;
+      const incomeTip = `${row[0]} income ${formatMoney(row[1])}`;
+      const debtTip = `${row[0]} debt ${formatMoney(row[2])}`;
+      return `<text x="${x + 22}" y="104" text-anchor="middle" fill="currentColor" font-size="11">${escapeHtml(row[0])}</text>
+        <rect class="chart-bar chart-dot" x="${x}" y="${88 - incomeH}" width="18" height="${incomeH}" fill="url(#planIncomeBar)" rx="5" data-tip="${escapeHtml(incomeTip)}" tabindex="0"><title>${escapeHtml(incomeTip)}</title></rect>
+        <rect class="chart-bar chart-dot" x="${x + 24}" y="${88 - debtH}" width="18" height="${debtH}" fill="url(#planDebtBar)" rx="5" data-tip="${escapeHtml(debtTip)}" tabindex="0"><title>${escapeHtml(debtTip)}</title></rect>`;
     }).join("");
     const summary = values.map(row => `${row[0]} income ${formatMoney(row[1])}, debt ${formatMoney(row[2])}`).join(". ");
     return `<section class="snapshot-chart"><h3>Income and debt</h3>
-      <svg viewBox="0 0 240 112" role="img" aria-label="Income and debt by person. ${escapeHtml(summary)}"><title>Income and debt by person</title>${bars}</svg>
+      <svg viewBox="0 0 240 116" role="img" aria-label="Income and debt by person. ${escapeHtml(summary)}"><title>Income and debt by person</title><defs>${gradient("planIncomeBar", "#f3e6c0", "#b99a55")}${gradient("planDebtBar", "#f0c8c8", "#c47b7b")}</defs>${bars}</svg>
       <ul class="snapshot-legend"><li><i style="background:#c4a15a"></i>Income</li><li><i style="background:#c47b7b"></i>Debt</li></ul>
     </section>`;
   }
@@ -182,14 +192,26 @@
       ["Side income", yearly.sideIncome]
     ];
     const people = peopleTable(plan, withPartner, monthly, rows);
-    return `<section class="my-plan-block" id="myPlanCard">
-      <h2>Your plan</h2>
-      <div class="snapshot-cards">
-        ${statCard("Monthly income", formatMoney(monthly.takeHome))}
-        ${statCard("Monthly bills", formatMoney(monthly.mustPay))}
-        ${statCard("Slow-month number", formatMoney(slow), slow < 0 ? "bad" : "good")}
-        ${statCard("Total debt", formatMoney(debtTotal(plan)))}
-        ${statCard(`Stage ${household.stage && household.stage.number || ""}`, household.stage && household.stage.name || "Not set", "stage")}
+    const stageNumber = household.stage && household.stage.number || "";
+    const stageName = household.stage && household.stage.name || "Not set";
+    const debt = debtTotal(plan);
+    return `<section class="my-plan-block plan-reveal" id="myPlanCard">
+      <div class="plan-hero-head">
+        <div>
+          <p class="plan-kicker">Household</p>
+          <h2>Your plan</h2>
+        </div>
+        <p class="plan-stage-pill">Stage ${escapeHtml(String(stageNumber))} · ${escapeHtml(stageName)}</p>
+      </div>
+      <div class="plan-hero-number">
+        <span>Slow-month number</span>
+        <strong class="${slow < 0 ? "bad" : "good"}" data-count="${slow}">${money(slow)}</strong>
+        <p>What's left in a slow month after bills, debt payments, and set-asides.</p>
+      </div>
+      <div class="snapshot-cards plan-stats">
+        ${statCard("Monthly income", formatMoney(monthly.takeHome), "", monthly.takeHome)}
+        ${statCard("Monthly bills", formatMoney(monthly.mustPay), "", monthly.mustPay)}
+        ${statCard("Total debt", formatMoney(debt), "", debt)}
       </div>
       ${household.note ? `<p class="snapshot-note">${escapeHtml(household.note)}</p>` : ""}
       <div class="snapshot-charts">
@@ -248,7 +270,7 @@
   function sinceSection(startedSnapshot, currentSnapshot, checkins) {
     const change = comparison(startedSnapshot, currentSnapshot, checkins);
     const when = dateLabel(change.start.at);
-    return `<section class="my-plan-block" id="sinceJoined">
+    return `<section class="my-plan-block plan-reveal" id="sinceJoined">
       <h2>Since you joined</h2>
       <div class="snapshot-cards snapshot-cards-3">
         ${statCard("Debt", changeLabel(-change.debtDown, ""), change.debtDown > 0 ? "good" : change.debtDown < 0 ? "bad" : "")}
@@ -284,10 +306,10 @@
         const person = plan.people[who];
         return `<h3>${escapeHtml(person.label)}</h3><div class="snapshot-move-row">${moveList(person.plan.moves, done, who)}</div>`;
       }).join("");
-      return `<section class="my-plan-block" id="weekMoves"><h2>This week's 3 moves</h2><p class="snapshot-note">Each person has their own 3 moves. Marking one done stays on this device until next week.</p>${groups}</section>`;
+      return `<section class="my-plan-block plan-reveal" id="weekMoves"><h2>This week's 3 moves</h2><p class="snapshot-note">Each person has their own 3 moves. Marking one done stays on this device until next week.</p>${groups}</section>`;
     }
     const moves = plan.household && plan.household.moves || [];
-    return `<section class="my-plan-block" id="weekMoves">
+    return `<section class="my-plan-block plan-reveal" id="weekMoves">
       <h2>This week's 3 moves</h2>
       <p class="snapshot-note">One line each. Mark it done when you finish it. The marks reset next week.</p>
       <div class="snapshot-move-row">${moveList(moves, done)}</div>
@@ -295,9 +317,15 @@
   }
 
   function emptyHtml() {
-    return `<section class="my-plan-block my-plan-empty">
+    return `<section class="my-plan-block my-plan-empty plan-welcome">
+      <p class="plan-kicker">Welcome</p>
       <h2>Your plan starts with a snapshot.</h2>
       <p>It takes about 5 minutes. Rough monthly numbers are fine. You'll see your stage, how each paycheck is split, and this week's 3 moves.</p>
+      <ol class="plan-welcome-steps">
+        <li><span>1</span>One paycheck, plus any other monthly income</li>
+        <li><span>2</span>Bills and debts, tagged yours, your partner's, or shared</li>
+        <li><span>3</span>Your stage, the paycheck split, and this week's 3 moves</li>
+      </ol>
       <button class="btn btn-primary" type="button" data-snapshot-start>Start the snapshot</button>
     </section>`;
   }
@@ -309,7 +337,7 @@
     const started = payload.started || snapshot;
     const checkins = options && options.checkins;
     const nudge = Array.isArray(checkins) && checkinDue(checkins, options && options.now)
-      ? `<div class="snapshot-banner"><div><strong>This month's check-in</strong><p>About 2 minutes. Debt left, cash savings, and side income for this month.</p></div><button class="btn btn-primary" type="button" data-open-progress>Start</button></div>`
+      ? `<div class="snapshot-banner plan-next"><div><strong>This month's check-in</strong><p>About 2 minutes. Debt left, cash savings, and side income for this month.</p></div><button class="btn btn-primary" type="button" data-open-progress>Start</button></div>`
       : "";
     return `${nudge}${planSection(plan)}${sinceSection(started, snapshot, checkins)}${movesSection(plan, options && options.done)}
       <p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p>`;
@@ -369,14 +397,28 @@
     const x = index => pad + (points.length === 1 ? (width - pad * 2) / 2 : index * (width - pad * 2) / (points.length - 1));
     const y = value => height - pad - ((value - min) / (max - min)) * (height - pad * 2);
     const path = key => points.map((point, index) => `${index ? "L" : "M"}${x(index).toFixed(1)},${y(point[key]).toFixed(1)}`).join(" ");
-    const dots = key => points.map((point, index) => `<circle cx="${x(index).toFixed(1)}" cy="${y(point[key]).toFixed(1)}" r="3.5" fill="${key === "debt" ? "#c47b7b" : "#c4a15a"}"><title>${escapeHtml(point.label)} ${key === "debt" ? "debt" : "net worth"} ${escapeHtml(formatMoney(point[key]))}</title></circle>`).join("");
-    const labels = points.map((point, index) => `<text x="${x(index).toFixed(1)}" y="${height - 8}" text-anchor="middle" fill="currentColor" font-size="12">${escapeHtml(point.label.split(" ")[0].slice(0, 3))}</text>`).join("");
+    const area = points.length > 1
+      ? `${path("net")} L${x(points.length - 1).toFixed(1)},${(height - pad).toFixed(1)} L${x(0).toFixed(1)},${(height - pad).toFixed(1)} Z`
+      : "";
+    const dots = (key, color) => points.map((point, index) => {
+      const name = key === "debt" ? "Debt" : "Net worth";
+      const tip = `${point.label}: ${name} ${formatMoney(point[key])}`;
+      return `<circle class="chart-dot" tabindex="0" cx="${x(index).toFixed(1)}" cy="${y(point[key]).toFixed(1)}" r="4" fill="${color}" data-tip="${escapeHtml(tip)}"><title>${escapeHtml(tip)}</title></circle>`;
+    }).join("");
+    const labels = points.map((point, index) => `<text x="${x(index).toFixed(1)}" y="${height - 8}" text-anchor="middle" fill="currentColor" font-size="11">${escapeHtml(point.label.split(" ")[0].slice(0, 3))}</text>`).join("");
     const summary = points.map(point => `${point.label}: debt ${formatMoney(point.debt)}, net worth ${formatMoney(point.net)}`).join(". ");
     return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Debt and net worth over time. ${escapeHtml(summary)}">
       <title>Debt and net worth over time</title>
-      <path d="${path("debt")}" fill="none" stroke="#c47b7b" stroke-width="2.5"></path>
-      <path d="${path("net")}" fill="none" stroke="#c4a15a" stroke-width="2.5"></path>
-      ${dots("debt")}${dots("net")}${labels}
+      <defs>
+        ${gradient("planDebtStroke", "#f3d0d0", "#c47b7b")}
+        ${gradient("planNetStroke", "#f3e6c0", "#b99a55")}
+        <linearGradient id="planNetFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b99a55" stop-opacity="0.34"/><stop offset="1" stop-color="#b99a55" stop-opacity="0"/></linearGradient>
+      </defs>
+      <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="currentColor" stroke-opacity="0.16"></line>
+      ${area ? `<path class="chart-area" d="${area}" fill="url(#planNetFill)" stroke="none"></path>` : ""}
+      <path class="chart-line" pathLength="1" d="${path("debt")}" fill="none" stroke="url(#planDebtStroke)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path class="chart-line" pathLength="1" d="${path("net")}" fill="none" stroke="url(#planNetStroke)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation-delay:.12s"></path>
+      ${dots("debt", "#c47b7b")}${dots("net", "#c4a15a")}${labels}
     </svg>`;
   }
 
@@ -410,55 +452,101 @@
     return { ok: true, value };
   }
 
+  function checkinFields(previous, point) {
+    const value = (field, fallback) => previous && previous[field] != null ? previous[field] : fallback;
+    return [
+      { name: "debtTotal", label: "Debt still owed", hint: "The total still owed. A rough number is fine.", value: value("debtTotal", point.debt) },
+      { name: "savingsTotal", label: "Cash savings", hint: "Cash you can reach, including shared savings.", value: value("savingsTotal", point.savings) },
+      { name: "sideIncome", label: "Side income this month", hint: "Only money that came in this month. $0 is a fine answer.", value: value("sideIncome", point.side) },
+      { name: "takeHome", label: "Take-home this month, if you want", hint: "Optional. Leave it blank to skip it.", value: value("takeHome", ""), placeholder: "Optional" }
+    ];
+  }
+
+  function checkinStep(index, total, field) {
+    return `<div class="checkin-step" data-step="${index}">
+      <p class="checkin-kicker">Step ${index + 1} of ${total}</p>
+      <label>${escapeHtml(field.label)}<input class="snapshot-input" name="${field.name}" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${escapeHtml(field.value === "" || field.value == null ? "" : formatMoney(field.value))}"${field.placeholder ? ` placeholder="${field.placeholder}"` : ""}></label>
+      <p class="checkin-hint">${escapeHtml(field.hint)}</p>
+    </div>`;
+  }
+
   function progressHtml(payload, options) {
     const snapshot = payload && payload.snapshot;
     const started = payload && (payload.started || payload.snapshot);
     const checkins = payload && payload.checkins;
     if (!Array.isArray(checkins)) {
       const message = payload && payload.checkinsError || "Your check-ins could not be loaded. Nothing was changed.";
-      return `<p class="snapshot-error">${escapeHtml(message)}</p><button class="btn btn-primary" type="button" data-retry-checkins>Try again</button>`;
+      return `<section class="my-plan-block"><p class="snapshot-error">${escapeHtml(message)}</p><button class="btn btn-primary" type="button" data-retry-checkins>Try again</button></section>`;
     }
     if (!snapshot || !snapshot.plan) {
-      return `<section class="my-plan-empty"><h2>Check in after your snapshot.</h2><p>The first snapshot is month zero. Take it, then this page can show debt and net worth over time.</p><button class="btn btn-primary" type="button" data-snapshot-start>Start the snapshot</button></section>`;
+      return `<section class="my-plan-block my-plan-empty plan-welcome"><p class="plan-kicker">Welcome</p><h2>Check in after your snapshot.</h2><p>The first snapshot is month zero. Take it, then this page can show debt and net worth over time.</p><button class="btn btn-primary" type="button" data-snapshot-start>Start the snapshot</button></section>`;
     }
     const now = options && options.now || new Date();
     const month = monthKey(now);
     const previous = latestCheckin(checkins);
     const point = applyCheckins(snapshotPoint(snapshot), checkins);
-    const value = (field, fallback) => {
-      if (previous && previous[field] != null) return previous[field];
-      return fallback;
-    };
     const points = progressPoints(started, snapshot, checkins);
     const reached = milestones(started, snapshot, checkins);
     const rows = points.map(pointRow => `<tr><th scope="row">${escapeHtml(pointRow.label)}</th><td class="num">${money(pointRow.debt)}</td><td class="num">${money(pointRow.savings)}</td><td class="num">${money(pointRow.net)}</td></tr>`).join("");
-    return `<section class="my-plan-block">
-      <h2>This month</h2>
-      <p class="snapshot-note">${escapeHtml(dateLabel(month))}. Amounts are for this month, not the year. The boxes start with your last numbers.</p>
-      <form id="checkinForm" class="checkin-form">
-        <input type="hidden" name="month" value="${escapeHtml(month)}">
-        <label>Debt still owed<input class="snapshot-input" name="debtTotal" inputmode="decimal" value="${escapeHtml(value("debtTotal", point.debt))}"></label>
-        <label>Cash savings<input class="snapshot-input" name="savingsTotal" inputmode="decimal" value="${escapeHtml(value("savingsTotal", point.savings))}"></label>
-        <label>Side income this month<input class="snapshot-input" name="sideIncome" inputmode="decimal" value="${escapeHtml(value("sideIncome", point.side))}"></label>
-        <label>Take-home this month, if you want<input class="snapshot-input" name="takeHome" inputmode="decimal" value="${escapeHtml(value("takeHome", ""))}" placeholder="Optional"></label>
-        <label class="checkin-wide">One win, if you want<textarea class="snapshot-input" name="win" maxlength="280" placeholder="Optional">${escapeHtml(previous && previous.win || "")}</textarea></label>
-        <label class="snapshot-check checkin-wide"><input type="checkbox" name="shareWin"${previous && previous.shareWin ? " checked" : ""}> Save this win with the check-in</label>
-        <p class="snapshot-error" id="checkinError" hidden></p>
-        <button class="btn btn-primary" type="submit">Save this month</button>
-      </form>
-    </section>
-    <section class="my-plan-block">
-      <h2>Debt and net worth</h2>
-      <p class="snapshot-note">Net worth here is cash savings minus debt. The line connects the months you check in. A skipped month is not a penalty.</p>
-      <div class="snapshot-chart">${lineChart(points)}
-        <ul class="snapshot-legend"><li><i style="background:#c47b7b"></i>Debt</li><li><i style="background:#c4a15a"></i>Net worth</li></ul>
+    const fields = checkinFields(previous, point);
+    const totalSteps = fields.length + 2;
+    const saved = !checkinDue(checkins, now);
+    const celebrate = Boolean(options && options.celebrate && String(options.celebrate).slice(0, 7) === month.slice(0, 7));
+    const savedLabel = (dateLabel(month) || "This month").replace(" 1,", "");
+    const dots = [...fields.map(field => field.label), "One win, if you want", "Review"].map((label, index) => `<button type="button" data-checkin-dot="${index}" aria-label="${escapeHtml(label)}"></button>`).join("");
+    const steps = fields.map((field, index) => checkinStep(index, totalSteps, field)).join("");
+    return `<div class="plan-progress">
+      <section class="my-plan-block plan-checkin">
+        <div class="checkin-lead">
+          <p class="plan-kicker">About 2 minutes</p>
+          <h2>This month</h2>
+          <p class="snapshot-note">${escapeHtml(dateLabel(month))}. Amounts are for this month, not the year. The boxes start with your last numbers.</p>
+        </div>
+        ${saved ? `<div class="checkin-complete${celebrate ? " is-celebrate" : ""}"><div class="checkin-check" aria-hidden="true">✓</div><div><h3>${escapeHtml(savedLabel)} is saved.</h3><p>Debt, savings, and side income are on the chart. You can update this month any time.</p></div></div>` : ""}
+        <button class="btn btn-ghost" type="button" data-checkin-open${saved ? "" : " hidden"}>Update this month</button>
+        <form id="checkinForm" class="checkin-form checkin-flow"${saved ? " hidden" : ""}>
+          <input type="hidden" name="month" value="${escapeHtml(month)}">
+          <div class="checkin-flow-bar">
+            <div class="checkin-dots" role="group" aria-label="Check-in progress">${dots}</div>
+            <button class="checkin-close" type="button" data-checkin-close>See the chart</button>
+          </div>
+          ${steps}
+          <div class="checkin-step" data-step="${fields.length}">
+            <p class="checkin-kicker">Step ${fields.length + 1} of ${totalSteps}</p>
+            <label class="checkin-wide">One win, if you want<textarea class="snapshot-input" name="win" maxlength="280" placeholder="Optional">${escapeHtml(previous && previous.win || "")}</textarea></label>
+            <label class="checkin-switch"><input type="checkbox" name="shareWin"${previous && previous.shareWin ? " checked" : ""}><span class="checkin-switch-ui" aria-hidden="true"></span><span>Save this win with the check-in</span></label>
+            <p class="checkin-hint">Optional. A sentence is enough.</p>
+          </div>
+          <div class="checkin-step" data-step="${fields.length + 1}">
+            <p class="checkin-kicker">Step ${totalSteps} of ${totalSteps}</p>
+            <h3>Ready to save</h3>
+            <dl class="checkin-review" data-checkin-review></dl>
+            <p class="checkin-hint">This month's check-in is not a yearly total. You can change it later.</p>
+          </div>
+          <p class="checkin-autosave" id="checkinAutosave" aria-live="polite"></p>
+          <p class="snapshot-error" id="checkinError" hidden></p>
+          <div class="checkin-nav">
+            <button class="btn btn-ghost" type="button" data-checkin-back hidden>Back</button>
+            <button class="btn btn-primary" type="button" data-checkin-next>Continue</button>
+            <button class="btn btn-primary" type="submit">Save this month</button>
+          </div>
+        </form>
+      </section>
+      <div class="plan-progress-side">
+        <section class="my-plan-block plan-reveal">
+          <h2>Debt and net worth</h2>
+          <p class="snapshot-note">Net worth here is cash savings minus debt. The line connects the months you check in. A skipped month is not a penalty.</p>
+          <div class="snapshot-chart">${lineChart(points)}
+            <ul class="snapshot-legend"><li><i style="background:#c47b7b"></i>Debt</li><li><i style="background:#c4a15a"></i>Net worth</li></ul>
+          </div>
+          ${sheet("The numbers", `<table class="snapshot-table"><caption>Debt, savings, and net worth by month</caption><thead><tr><th>Month</th><th class="num">Debt</th><th class="num">Savings</th><th class="num">Net worth</th></tr></thead><tbody>${rows}</tbody></table>`)}
+        </section>
+        <section class="my-plan-block plan-reveal">
+          <h2>Milestones</h2>
+          <div class="snapshot-cards snapshot-cards-3">${reached.map(item => `<article class="snapshot-card milestone${item.done ? " good" : ""}"><span class="milestone-mark" aria-hidden="true"></span><span>${item.done ? "Reached" : "Not yet"}</span><strong>${escapeHtml(item.title)}</strong><p class="snapshot-note">${escapeHtml(item.detail)}</p></article>`).join("")}</div>
+        </section>
       </div>
-      ${sheet("The numbers", `<table class="snapshot-table"><caption>Debt, savings, and net worth by month</caption><thead><tr><th>Month</th><th class="num">Debt</th><th class="num">Savings</th><th class="num">Net worth</th></tr></thead><tbody>${rows}</tbody></table>`)}
-    </section>
-    <section class="my-plan-block">
-      <h2>Milestones</h2>
-      <div class="snapshot-cards snapshot-cards-3">${reached.map(item => `<article class="snapshot-card${item.done ? " good" : ""}"><span>${item.done ? "Reached" : "Not yet"}</span><strong>${escapeHtml(item.title)}</strong><p class="snapshot-note">${escapeHtml(item.detail)}</p></article>`).join("")}</div>
-    </section>
+    </div>
     <p class="snapshot-disclaimer">This is an educational plan, not financial, tax, or credit advice.</p>`;
   }
 

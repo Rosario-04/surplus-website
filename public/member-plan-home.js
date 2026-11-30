@@ -24,21 +24,248 @@
     localStorage.setItem(`surplus-week-moves:${weekKey()}`, JSON.stringify(done));
   }
 
+  let celebrateMonth = "";
+  let tipsReady = false;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function skeleton(label) {
+    return `<div class="plan-skeleton" aria-busy="true"><span class="plan-skeleton-label">${label}</span><div class="sk sk-hero"></div><div class="sk-row"><div class="sk"></div><div class="sk"></div></div><div class="sk sk-chart"></div></div>`;
+  }
+
   function render(payload) {
     const root = document.getElementById(rootId);
     const progress = document.getElementById("progressTracker");
     const view = window.SurplusPlanView;
     if (!view) return;
-    const options = { done: readDone(), checkins: payload && payload.checkins, now: new Date() };
+    const celebrate = celebrateMonth;
+    celebrateMonth = "";
+    const options = { done: readDone(), checkins: payload && payload.checkins, now: new Date(), celebrate };
     if (root) root.innerHTML = view.homeHtml(payload, options);
     if (progress) progress.innerHTML = view.progressHtml(payload, options);
+    enhance(root);
+    enhance(progress);
+  }
+
+  function enhance(root) {
+    if (!root) return;
+    reveal(root);
+    countUp(root);
+    const form = root.querySelector("#checkinForm");
+    if (form) prepareCheckin(form);
+    syncCheckinSheet();
+  }
+
+  function reveal(root) {
+    const nodes = root.querySelectorAll(".plan-reveal");
+    if (!nodes.length || reducedMotion || typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.01 });
+    nodes.forEach(node => {
+      node.classList.add("is-armed");
+      observer.observe(node);
+    });
+  }
+
+  function countUp(root) {
+    root.querySelectorAll("[data-count]").forEach(node => {
+      const target = Number(node.dataset.count);
+      const view = window.SurplusPlanView;
+      if (!view || !Number.isFinite(target)) return;
+      if (reducedMotion) {
+        node.textContent = view.formatMoney(target);
+        return;
+      }
+      const started = performance.now();
+      const duration = 720;
+      function frame(now) {
+        const progress = Math.min(1, (now - started) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        node.textContent = view.formatMoney(target * eased);
+        if (progress < 1) requestAnimationFrame(frame);
+        else node.textContent = view.formatMoney(target);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function draftKey(form) {
+    return `surplus-checkin-draft:${form.elements.month.value}`;
+  }
+
+  function readDraft(form) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(draftKey(form)) || "null");
+      return saved && typeof saved === "object" ? saved : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeDraft(form) {
+    const draft = {
+      debtTotal: form.elements.debtTotal.value,
+      savingsTotal: form.elements.savingsTotal.value,
+      sideIncome: form.elements.sideIncome.value,
+      takeHome: form.elements.takeHome.value,
+      win: form.elements.win.value,
+      shareWin: form.elements.shareWin.checked
+    };
+    sessionStorage.setItem(draftKey(form), JSON.stringify(draft));
+    const note = document.getElementById("checkinAutosave");
+    if (note) {
+      note.textContent = "Saved on this phone";
+      note.classList.add("is-saved");
+    }
+  }
+
+  function applyDraft(form) {
+    const draft = readDraft(form);
+    if (!draft) return;
+    ["debtTotal", "savingsTotal", "sideIncome", "takeHome", "win"].forEach(name => {
+      if (draft[name] != null && form.elements[name]) form.elements[name].value = draft[name];
+    });
+    if (form.elements.shareWin && draft.shareWin != null) form.elements.shareWin.checked = Boolean(draft.shareWin);
+  }
+
+  function checkinSteps(form) {
+    return [...form.querySelectorAll(".checkin-step")];
+  }
+
+  function fillReview(form) {
+    const box = form.querySelector("[data-checkin-review]");
+    const view = window.SurplusPlanView;
+    if (!box || !view) return;
+    const rows = [
+      ["Debt still owed", "debtTotal"],
+      ["Cash savings", "savingsTotal"],
+      ["Side income this month", "sideIncome"],
+      ["Take-home this month, if you want", "takeHome"]
+    ].map(([label, name]) => {
+      const parsed = view.readMonthlyAmount(form.elements[name].value);
+      const shown = !parsed.ok ? form.elements[name].value : parsed.value == null ? "—" : view.formatMoney(parsed.value);
+      return `<div><dt>${label}</dt><dd>${String(shown).replace(/[&<>]/g, "")}</dd></div>`;
+    });
+    const win = String(form.elements.win.value || "").trim();
+    rows.push(`<div><dt>One win, if you want</dt><dd>${(win || "—").replace(/[&<>]/g, "")}</dd></div>`);
+    box.innerHTML = rows.join("");
+  }
+
+  function showCheckinStep(form, index, focusField) {
+    const steps = checkinSteps(form);
+    const next = Math.max(0, Math.min(steps.length - 1, index));
+    form.classList.add("is-stepped");
+    form.dataset.step = String(next);
+    steps.forEach((step, stepIndex) => step.classList.toggle("is-current", stepIndex === next));
+    const last = next === steps.length - 1;
+    const back = form.querySelector("[data-checkin-back]");
+    const forward = form.querySelector("[data-checkin-next]");
+    const save = form.querySelector("[type=submit]");
+    if (back) back.hidden = next === 0;
+    if (forward) forward.hidden = last;
+    if (save) save.hidden = !last;
+    form.querySelectorAll("[data-checkin-dot]").forEach((dot, stepIndex) => {
+      dot.classList.toggle("is-current", stepIndex === next);
+      dot.classList.toggle("is-done", stepIndex < next);
+      dot.setAttribute("aria-current", stepIndex === next ? "step" : "false");
+    });
+    if (last) fillReview(form);
+    if (focusField) {
+      const field = steps[next].querySelector("input, textarea");
+      if (field) field.focus();
+    }
+    syncCheckinSheet();
+  }
+
+  function validateCheckinStep(form) {
+    const step = form.querySelector(".checkin-step.is-current");
+    const field = step && step.querySelector("input[name], textarea[name]");
+    const error = document.getElementById("checkinError");
+    const view = window.SurplusPlanView;
+    if (!field || !view || !["debtTotal", "savingsTotal", "sideIncome", "takeHome"].includes(field.name)) {
+      if (error) error.hidden = true;
+      return true;
+    }
+    const parsed = view.readMonthlyAmount(field.value);
+    if (!parsed.ok) {
+      field.setAttribute("aria-invalid", "true");
+      if (error) {
+        error.hidden = false;
+        error.textContent = parsed.error;
+      }
+      field.focus();
+      return false;
+    }
+    field.removeAttribute("aria-invalid");
+    if (error) error.hidden = true;
+    return true;
+  }
+
+  function prepareCheckin(form) {
+    applyDraft(form);
+    if (!form.hidden) showCheckinStep(form, Number(form.dataset.step || 0), false);
+  }
+
+  function syncCheckinSheet() {
+    const form = document.getElementById("checkinForm");
+    const open = form && !form.hidden && window.matchMedia("(max-width: 720px)").matches;
+    document.body.classList.toggle("checkin-open", Boolean(open));
+  }
+
+  function ensureTips() {
+    if (tipsReady) return;
+    tipsReady = true;
+    const tip = document.createElement("div");
+    tip.className = "chart-tip";
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    function show(node, x, y) {
+      tip.textContent = node.dataset.tip || "";
+      tip.hidden = !tip.textContent;
+      tip.style.left = `${x}px`;
+      tip.style.top = `${y}px`;
+    }
+    document.addEventListener("pointerover", event => {
+      const node = event.target.closest && event.target.closest("[data-tip]");
+      if (!node) return;
+      show(node, event.clientX, event.clientY);
+    });
+    document.addEventListener("pointermove", event => {
+      if (tip.hidden) return;
+      const node = event.target.closest && event.target.closest("[data-tip]");
+      if (!node) {
+        tip.hidden = true;
+        return;
+      }
+      show(node, event.clientX, event.clientY);
+    });
+    document.addEventListener("pointerout", event => {
+      const node = event.target.closest && event.target.closest("[data-tip]");
+      if (node) tip.hidden = true;
+    });
+    document.addEventListener("focusin", event => {
+      const node = event.target.closest && event.target.closest("[data-tip]");
+      if (!node) return;
+      const box = node.getBoundingClientRect();
+      show(node, box.left + box.width / 2, box.top);
+    });
+    document.addEventListener("focusout", event => {
+      if (event.target.closest && event.target.closest("[data-tip]")) tip.hidden = true;
+    });
   }
 
   async function load() {
     const root = document.getElementById(rootId);
+    const progress = document.getElementById("progressTracker");
     const view = window.SurplusPlanView;
     if (!root || !view) return;
-    root.innerHTML = `<p class="snapshot-note">Loading your plan…</p>`;
+    ensureTips();
+    root.innerHTML = skeleton("Loading your plan…");
+    if (progress) progress.innerHTML = skeleton("Loading your check-ins…");
     try {
       const [snapshotResponse, checkinResponse] = await Promise.all([
         fetch("/api/member/snapshot", { headers: { Accept: "application/json" } }),
@@ -77,6 +304,10 @@
     for (const name of ["debtTotal", "savingsTotal", "sideIncome", "takeHome"]) {
       const parsed = view.readMonthlyAmount(form.elements[name].value);
       if (!parsed.ok) {
+        const field = form.elements[name];
+        const step = field && field.closest(".checkin-step");
+        if (step) showCheckinStep(form, Number(step.dataset.step), true);
+        if (field) field.setAttribute("aria-invalid", "true");
         if (error) {
           error.hidden = false;
           error.textContent = parsed.error;
@@ -86,6 +317,7 @@
       amounts.push(parsed.value);
     }
     if (amounts.every(value => value == null)) {
+      showCheckinStep(form, 0, true);
       if (error) {
         error.hidden = false;
         error.textContent = "Enter at least one amount for this month.";
@@ -110,6 +342,9 @@
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "This month could not be saved.");
+      sessionStorage.removeItem(draftKey(form));
+      celebrateMonth = form.elements.month.value;
+      document.body.classList.remove("checkin-open");
       await load();
     } catch (saveError) {
       if (button) button.disabled = false;
@@ -121,10 +356,62 @@
   });
 
   document.addEventListener("click", event => {
+    const form = document.getElementById("checkinForm");
     if (event.target.closest("[data-retry-checkins]")) load();
     if (event.target.closest("[data-open-progress]") && typeof window.navigateTo === "function") {
       window.navigateTo("progress");
     }
+    if (event.target.closest("[data-checkin-next]") && form) {
+      const index = Number(form.dataset.step || 0);
+      if (validateCheckinStep(form)) showCheckinStep(form, index + 1, true);
+    }
+    if (event.target.closest("[data-checkin-back]") && form) {
+      showCheckinStep(form, Number(form.dataset.step || 0) - 1, true);
+    }
+    const dot = event.target.closest("[data-checkin-dot]");
+    if (dot && form) {
+      const index = Number(dot.dataset.checkinDot);
+      const current = Number(form.dataset.step || 0);
+      if (index <= current || validateCheckinStep(form)) showCheckinStep(form, index, true);
+    }
+    const opener = event.target.closest("[data-checkin-open]");
+    if (opener && form) {
+      form.hidden = false;
+      opener.hidden = true;
+      showCheckinStep(form, Number(form.dataset.step || 0), true);
+    }
+    if (event.target.closest("[data-checkin-close]") && form) {
+      form.hidden = true;
+      const open = document.querySelector("[data-checkin-open]");
+      if (open) {
+        open.hidden = false;
+        open.textContent = document.querySelector(".checkin-complete") ? "Update this month" : "Continue check-in";
+      }
+      syncCheckinSheet();
+    }
+  });
+
+  document.addEventListener("input", event => {
+    const form = event.target.closest && event.target.closest("#checkinForm");
+    if (!form) return;
+    event.target.removeAttribute("aria-invalid");
+    writeDraft(form);
+  });
+
+  document.addEventListener("change", event => {
+    const form = event.target.closest && event.target.closest("#checkinForm");
+    if (!form || event.target.name !== "shareWin") return;
+    writeDraft(form);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.target.tagName === "TEXTAREA") return;
+    const form = event.target.closest && event.target.closest("#checkinForm");
+    if (!form) return;
+    const last = Number(form.dataset.step || 0) >= checkinSteps(form).length - 1;
+    if (last) return;
+    event.preventDefault();
+    if (validateCheckinStep(form)) showCheckinStep(form, Number(form.dataset.step || 0) + 1, true);
   });
 
   document.addEventListener("click", event => {
