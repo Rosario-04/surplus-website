@@ -19,8 +19,10 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Surplus by Rosario" />
 <meta name="twitter:description" content="Nobody is coming to save you. Founding Beta is $30/month, invite-only, and capped at 10 members." />
+<meta name="twitter:url" content="https://liveinsurplus.com/" />
 <meta name="twitter:image" content="https://liveinsurplus.com/assets/og-image.png" />
 <meta name="twitter:image:alt" content="Surplus by Rosario. Nobody is coming to save you." />
+<meta property="og:image:type" content="image/png" />
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32" />
@@ -51,8 +53,8 @@
     --bg:#0a0a0c;
     --bg-2:#101013;
     --ink:#f4efe2;
-    --ink-dim:#c2bbb0;
-    --ink-faint:#888278;
+    --ink-dim:#d5cfc4;
+    --ink-faint:#c9c2b6;
     --gold:#b99a55;
     --gold-bright:#d8bb70;
     --gold-deep:#806936;
@@ -763,8 +765,11 @@
   .hero .lede{transform:translate3d(0,calc(var(--hero-progress,0) * -8px),0)}
   .hero .btn-row,.hero .hero-meta{transform:translate3d(0,calc(var(--hero-progress,0) * 8px),0)}
   em{font-style:italic;color:var(--gold-bright);font-weight:300}
-  .lede{max-width:610px;color:var(--ink-dim);font-size:20px;line-height:1.58;margin-bottom:36px}
-  .hero-offer{max-width:640px;margin:-12px 0 32px;color:var(--ink);font-size:17px;line-height:1.55;font-weight:500}
+  .lede{max-width:610px;color:var(--ink-dim);font-size:20px;line-height:1.58;margin-bottom:20px}
+  .hero-offer{display:flex;flex-wrap:wrap;gap:8px;max-width:680px;margin:0 0 22px;padding:0;list-style:none}
+  .hero-offer li{display:inline-flex;align-items:center;min-height:38px;padding:6px 13px;border-radius:999px;border:1px solid rgba(216,187,112,.38);background:rgba(185,154,85,.12);color:var(--ink);font-size:14px;font-weight:600;letter-spacing:.01em}
+  .hero-offer li:first-child{background:linear-gradient(135deg,var(--gold-bright),var(--gold) 62%,var(--gold-deep));color:#0a0a0c;border-color:transparent;font-family:var(--serif);font-size:17px;font-weight:500}
+  .hero-note{max-width:560px;margin:14px 0 0;color:var(--ink-dim);font-size:14px;line-height:1.5}
   .btn-row{display:flex;flex-wrap:wrap;gap:14px}
   .btn{
     display:inline-flex;
@@ -1051,8 +1056,13 @@
   .story-layout:has(.story-video-slot:not([hidden])){grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:48px;align-items:start}
   .story-video-slot{position:sticky;top:104px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018));overflow:hidden;box-shadow:0 36px 90px rgba(0,0,0,.48)}
   .story-video-slot[hidden]{display:none !important}
-  .story-video-frame{aspect-ratio:16/9;background:#000}
-  .story-video-frame iframe,.story-video-frame video{width:100%;height:100%;border:0;display:block;background:#000}
+  .story-video-frame{position:relative;aspect-ratio:16/9;background:#050506;overflow:hidden}
+  .story-video-frame video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover;background:#000}
+  .video-soon{display:grid;justify-items:center;gap:8px;text-align:center;padding:28px;color:var(--ink)}
+  .video-soon-kicker{color:var(--gold-bright);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+  .video-soon strong{font-family:var(--serif);font-size:clamp(28px,4vw,40px);font-weight:500;line-height:1.05}
+  .video-soon span{max-width:280px;color:var(--ink-dim);font-size:14px;line-height:1.45}
+  .video-poster.is-waiting{cursor:default}
   .video-shell{
     position:sticky;
     top:104px;
@@ -1738,6 +1748,7 @@
   }
   textarea{resize:vertical;min-height:112px}
   input:focus,textarea:focus{border-color:rgba(216,187,112,.62);box-shadow:0 0 0 3px rgba(185,154,85,.12)}
+  input::placeholder,textarea::placeholder{color:var(--ink-faint);opacity:1}
   .form-note{margin-top:14px;color:var(--ink-dim);font-size:13px;line-height:1.5}
   .consent-row{display:flex;align-items:flex-start;gap:10px;margin-top:16px;color:var(--ink-dim);font-size:13px;line-height:1.5}
   .consent-row input{width:17px;height:17px;margin-top:2px;accent-color:var(--gold);flex:0 0 auto}
@@ -1899,7 +1910,7 @@
   .proof-shots figure{margin:0;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#111114}
   .proof-shots img{display:block;width:100%;height:auto}
   .proof-shots figcaption{padding:12px 16px 14px;color:var(--ink-dim);font-size:13px}
-  @media(min-width:980px){.proof-shots{grid-template-columns:1fr 1fr}.proof-shots figure:first-child{grid-column:1 / -1}}
+  .proof-shots figure{background:#0a0a0c}
   .footer-explore{margin-bottom:22px}
   .footer-links{display:flex;gap:20px;flex-wrap:wrap}
   .footer-links a{color:var(--ink-faint);text-decoration:none}
@@ -2053,15 +2064,21 @@
       <div>
         <div class="eyebrow">Transformation system for builders</div>
         <h1>Nobody is coming to <em>save you.</em></h1>
-        <p class="lede">Written lessons, six member tools, and a Discord for people who work a job and want a real plan for money and income.</p>
-        <p class="hero-offer">Founding Beta is $30/month, invite-only, and capped at 10 members. The waitlist is free and does not reserve a spot.</p>
+        <p class="lede">Written lessons, five member tools, and a Discord for people who work a job and want a real plan for money and income.</p>
+        <ul class="hero-offer" aria-label="Founding Beta offer">
+          <li>$30/month</li>
+          <li>Founding Beta</li>
+          <li>10 spots</li>
+          <li>Invite-only</li>
+        </ul>
         <div class="btn-row">
-          <a class="btn btn-primary" href="#signup" data-scroll="#signup">Join the Free Waitlist <span aria-hidden="true">&rarr;</span></a>
-          <a class="btn btn-ghost" href="#included" data-scroll="#included">See What's Inside</a>
+          <a class="btn btn-primary" href="#signup" data-scroll="#signup">Join the waitlist <span aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn-ghost" href="#included" data-scroll="#included">See what's inside</a>
         </div>
+        <p class="hero-note">The waitlist is free and does not reserve one of the 10 spots.</p>
         <div class="hero-meta" aria-label="Membership highlights">
           <span>18 written lessons</span>
-          <span>6 member tools</span>
+          <span>5 member tools</span>
           <span>Discord included</span>
         </div>
       </div>
@@ -2135,10 +2152,21 @@
       <p class="section-lede">I am not selling rented success. I built Surplus for people who want a starting point, a system, and real momentum.</p>
 
       <div class="story-layout">
-        <div class="story-video-slot" hidden>
-          <!-- Drop the finished story video in .story-video-frame and remove hidden. -->
-          <div class="story-video-frame" data-story-video></div>
-        </div>
+        <aside class="story-video-slot" data-video-url="" aria-label="Rosario's story video">
+          <div class="story-video-frame">
+            <div class="video-poster is-waiting" data-video-poster>
+              <div class="video-soon">
+                <span class="video-soon-kicker">Story film</span>
+                <strong>Video coming soon</strong>
+                <span>Rosario's story will play here.</span>
+              </div>
+            </div>
+          </div>
+          <div class="video-caption">
+            <strong>Nobody is coming to save you.</strong>
+            <span data-video-status>Coming soon</span>
+          </div>
+        </aside>
         <div class="story-copy">
           <p class="story-quote">The moment it clicked: nobody is coming to save you. You either take control, or you stay where you are.</p>
           <div class="story-panel">
@@ -2173,7 +2201,7 @@
   <section id="included">
     <div class="wrap">
       <div class="section-eyebrow">What you get</div>
-      <h2 class="section-title">Six modules. Eighteen written lessons. Six tools.</h2>
+      <h2 class="section-title">Six modules. Eighteen written lessons. Five tools.</h2>
       <p class="section-lede">Founding Beta is the early build. You get the lessons and tools that exist today, and you help decide what gets built next. Lesson videos and live workshops are not in yet.</p>
       <div class="features-grid">
         <article class="feature"><div class="feature-icon">1</div><h3>Own Your Future</h3><p>Set a standard and a schedule you can keep while you still have a job.</p></article>
@@ -2184,7 +2212,7 @@
         <article class="feature"><div class="feature-icon">6</div><h3>Build Long-Term Wealth</h3><p>Learn the order for extra money, including when a property is too early.</p></article>
       </div>
       <div class="features-grid" style="margin-top:18px">
-        <article class="feature"><div class="feature-icon">T</div><h3>Six member tools</h3><p>Foundation Plan, Money System Planner, Offer &amp; Outreach Tracker, Service Operations, AI Workbench, and Property Readiness.</p></article>
+        <article class="feature"><div class="feature-icon">T</div><h3>Five member tools</h3><p>My Money Snapshot, Paycheck Planner, Debt Payoff, Side Job Kit, and Progress Tracker.</p></article>
         <article class="feature"><div class="feature-icon">S</div><h3>Two workbooks</h3><p>The Money System Planner and the Offer &amp; Outreach Tracker. Example rows are marked so you can replace them.</p></article>
         <article class="feature"><div class="feature-icon">D</div><h3>Discord, goals, streaks</h3><p>A weekly Discord rhythm, plus goals and streaks on your dashboard. Live workshops come later.</p></article>
       </div>
@@ -2198,20 +2226,16 @@
   <section id="proof">
     <div class="wrap">
       <div class="section-eyebrow">Inside the app</div>
-      <h2 class="section-title">This is the product, with sample data.</h2>
-      <p class="section-lede">These are screens from the member app. The numbers and names are examples so you can see the layout. They are not member results.</p>
+      <h2 class="section-title">My Money Snapshot, with sample data.</h2>
+      <p class="section-lede">This is the member result screen: info cards, where the month goes, and the spreadsheet tables. The paycheck, bills, and debts are an example. They are not a member result.</p>
       <div class="proof-shots">
         <figure>
-          <img src="/assets/proof-dashboard.png" alt="Member dashboard showing an example starting point and module progress" width="1200" height="750">
-          <figcaption>Inside the member app — sample data</figcaption>
+          <img src="/assets/proof-snapshot-overview.webp" alt="My Money Snapshot result with sample info cards, a donut chart of where the month goes, and a debt payoff chart" width="1600" height="973">
+          <figcaption>Info cards, donut, and debt chart — sample data</figcaption>
         </figure>
         <figure>
-          <img src="/assets/proof-modules.png" alt="Six Surplus modules listed in the member app" width="1200" height="750">
-          <figcaption>Inside the member app — sample data</figcaption>
-        </figure>
-        <figure>
-          <img src="/assets/proof-money.png" alt="Money System Planner with example dollar amounts" width="1200" height="750">
-          <figcaption>Inside the member app — sample data</figcaption>
+          <img src="/assets/proof-snapshot-tables.webp" alt="Spreadsheet-style income, bills, debts, and paycheck split tables from the same Money Snapshot result" width="1600" height="1295">
+          <figcaption>Spreadsheet tables from the same result — sample data</figcaption>
         </figure>
       </div>
     </div>
@@ -2241,7 +2265,7 @@
         </div>
         <ul class="included">
           <li>18 written lessons with assignments, across six modules</li>
-          <li>Six interactive tools, one for each module</li>
+          <li>Five member tools: My Money Snapshot, Paycheck Planner, Debt Payoff, Side Job Kit, and Progress Tracker</li>
           <li>Money System Planner and Offer &amp; Outreach Tracker workbooks</li>
           <li>Goals, streaks, and a dashboard that keeps the next step in one place</li>
           <li>A weekly Discord rhythm. Live workshops are later, not part of this beta</li>
@@ -2262,7 +2286,7 @@
         </div>
         <div class="faq-item">
           <button class="faq-button" type="button">What is included now, and what comes later?<span class="faq-plus">+</span></button>
-          <div class="faq-answer">Now: 18 written lessons and assignments, six interactive tools, two workbooks, goals and streaks, and Discord. Later: lesson videos and live workshops. Founding Beta is the early build, and members help decide the order.</div>
+          <div class="faq-answer">Now: 18 written lessons and assignments, five member tools (My Money Snapshot, Paycheck Planner, Debt Payoff, Side Job Kit, and Progress Tracker), two workbooks, goals and streaks, and Discord. Later: lesson videos and live workshops. Founding Beta is the early build, and members help decide the order.</div>
         </div>
         <div class="faq-item">
           <button class="faq-button" type="button">How do invites work?<span class="faq-plus">+</span></button>
@@ -2517,13 +2541,37 @@
   sectionLinks.forEach(({ section }) => activeObserver.observe(section));
 
   const menuToggle = document.querySelector(".nav-menu-toggle");
-  const setNavOpen = (isOpen) => {
-    document.body.classList.toggle("nav-open", isOpen);
-    if (!menuToggle) return;
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-    menuToggle.textContent = isOpen ? "Close" : "Menu";
-    menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+  const navPanel = document.getElementById("primaryNav");
+  const navMedia = window.matchMedia("(max-width: 1100px)");
+  const navFocusable = () => {
+    const items = [];
+    if (menuToggle) items.push(menuToggle);
+    navPanel?.querySelectorAll("a[href], button:not([disabled])").forEach((node) => items.push(node));
+    return items;
   };
+  const syncNavState = () => {
+    const mobile = navMedia.matches;
+    const open = document.body.classList.contains("nav-open");
+    if (!mobile && open) document.body.classList.remove("nav-open");
+    const closedOnMobile = navMedia.matches && !document.body.classList.contains("nav-open");
+    if (navPanel) {
+      navPanel.inert = closedOnMobile;
+      navPanel.setAttribute("aria-hidden", closedOnMobile ? "true" : "false");
+    }
+  };
+  const setNavOpen = (isOpen) => {
+    document.body.classList.toggle("nav-open", isOpen && navMedia.matches);
+    if (menuToggle) {
+      const open = document.body.classList.contains("nav-open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.textContent = open ? "Close" : "Menu";
+      menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    }
+    syncNavState();
+    if (document.body.classList.contains("nav-open")) navPanel?.querySelector("a[href]")?.focus();
+  };
+  syncNavState();
+  navMedia.addEventListener("change", syncNavState);
   document.querySelectorAll("[data-scroll]").forEach((item) => {
     item.addEventListener("click", (event) => {
       const selector = item.getAttribute("data-scroll");
@@ -2539,10 +2587,30 @@
     setNavOpen(!document.body.classList.contains("nav-open"));
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
+    const open = document.body.classList.contains("nav-open");
+    if (!open) return;
+    if (event.key === "Escape") {
       setNavOpen(false);
       menuToggle?.focus();
+      return;
     }
+    if (event.key !== "Tab") return;
+    const items = navFocusable();
+    if (items.length < 2) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!document.body.classList.contains("nav-open")) return;
+    if (event.target.closest("nav")) return;
+    setNavOpen(false);
   });
 
   document.querySelectorAll('a[href]').forEach((link) => {
@@ -2599,6 +2667,33 @@
       submitButton.innerHTML = 'Join the Waitlist <span aria-hidden="true">&rarr;</span>';
     }
   });
+  const storyVideo = document.querySelector("[data-video-url]");
+  if (storyVideo) {
+    const rawUrl = (storyVideo.getAttribute("data-video-url") || "").trim();
+    const poster = storyVideo.querySelector("[data-video-poster]");
+    const frame = storyVideo.querySelector(".story-video-frame");
+    const status = storyVideo.querySelector("[data-video-status]");
+    let playable = false;
+    try {
+      const parsed = new URL(rawUrl, location.origin);
+      const host = parsed.hostname.replace(/^www\./, "");
+      const borrowed = host === "youtube.com" || host === "youtu.be" || host === "youtube-nocookie.com" || host === "vimeo.com" || host === "player.vimeo.com";
+      playable = /^https?:$/.test(parsed.protocol) && !borrowed && rawUrl.length > 0;
+    } catch (error) {
+      playable = false;
+    }
+    if (playable && frame) {
+      const video = document.createElement("video");
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.src = rawUrl;
+      video.setAttribute("aria-label", "Rosario's story");
+      frame.appendChild(video);
+      if (poster) poster.hidden = true;
+      if (status) status.textContent = "Play Rosario's story";
+    }
+  }
   trackEvent("page_view");
 </script>
 </body>
