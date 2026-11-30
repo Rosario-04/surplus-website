@@ -1090,6 +1090,7 @@
     opacity:1;
     transition:opacity .28s ease,transform .28s ease;
   }
+  .video-poster[hidden]{display:none}
   .video-poster.is-hidden{opacity:0;pointer-events:none;transform:scale(1.01)}
   .video-poster:not(.is-hidden) .video-poster-content{animation:posterPop .38s cubic-bezier(.2,.8,.2,1) both}
   @keyframes posterPop{
