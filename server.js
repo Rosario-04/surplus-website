@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const Stripe = require("stripe");
 const { MEMBER_LESSONS } = require("./member-lessons");
 const { planHousehold, snapshotInputError, PLAN_VERSION } = require("./public/member-tools");
+const { createCourseVideoApi } = require("./course-videos");
 
 const publicDir = path.join(__dirname, "public");
 const dataDir = path.join(__dirname, "data");
@@ -170,6 +171,7 @@ function safePath(urlPath) {
 }
 
 const adminConsolePath = path.join(publicDir, "surplus-admin.html");
+const adminVideosPath = path.join(publicDir, "surplus-admin-videos.html");
 
 function sendNotFound(res) {
   res.writeHead(404, {
@@ -382,7 +384,8 @@ async function supabaseInsert(table, payload, prefer = "return=representation") 
   });
   const result = await response.json().catch(() => []);
   if (!response.ok) {
-    throw new Error(`Supabase ${table} insert failed (${response.status})`);
+    const detail = typeof result === "string" ? result : JSON.stringify(result || "");
+    throw new Error(`Supabase ${table} insert failed (${response.status}): ${detail.slice(0, 300)}`);
   }
   return Array.isArray(result) ? result[0] || null : result;
 }
@@ -396,7 +399,8 @@ async function supabaseUpsert(table, payload, onConflict) {
   const result = await response.json().catch(() => []);
   if (!response.ok) {
     console.error(`Supabase ${table} upsert error:`, response.status, result);
-    throw new Error(`Supabase ${table} upsert failed`);
+    const detail = typeof result === "string" ? result : JSON.stringify(result || "");
+    throw new Error(`Supabase ${table} upsert failed (${response.status}): ${detail.slice(0, 300)}`);
   }
   return Array.isArray(result) ? result[0] || null : result;
 }
@@ -409,7 +413,8 @@ async function supabasePatch(table, filters, payload) {
   });
   const result = await response.json().catch(() => []);
   if (!response.ok) {
-    throw new Error(`Supabase ${table} update failed (${response.status})`);
+    const detail = typeof result === "string" ? result : JSON.stringify(result || "");
+    throw new Error(`Supabase ${table} update failed (${response.status}): ${detail.slice(0, 300)}`);
   }
   return Array.isArray(result) ? result[0] || null : result;
 }
@@ -420,9 +425,54 @@ async function supabaseDelete(table, filters) {
     headers: supabaseHeaders("return=minimal")
   });
   if (!response.ok) {
-    throw new Error(`Supabase ${table} delete failed (${response.status})`);
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Supabase ${table} delete failed (${response.status}): ${detail.slice(0, 300)}`);
   }
 }
+
+async function storageRequest(method, storagePath, body) {
+  const response = await fetch(`${supabaseUrl}/storage/v1/${storagePath}`, {
+    method,
+    headers: supabaseHeaders(),
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const text = await response.text();
+  let payload = null;
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = null;
+    }
+  }
+  if (!response.ok) {
+    const error = new Error(`Storage request failed (${response.status})`);
+    error.statusCode = response.status;
+    error.detail = (payload && (payload.message || payload.error)) || text.slice(0, 300);
+    throw error;
+  }
+  return payload;
+}
+
+const courseVideos = createCourseVideoApi({
+  sendJson,
+  sendPrivateJson,
+  readJsonBody,
+  getAuthenticatedMember,
+  isAdminMember,
+  membershipAllowsAccess,
+  supabaseSelect,
+  supabaseInsert,
+  supabaseUpsert,
+  supabasePatch,
+  supabaseDelete,
+  storageRequest,
+  supabaseConfigured: () => Boolean(supabaseUrl && supabaseSecretKey),
+  supabaseUrl: () => supabaseUrl,
+  siteUrl: () => siteUrl,
+  clientIp,
+  fetchImpl: (...args) => fetch(...args)
+});
 
 async function supabaseRpc(functionName, payload, options = {}) {
   const controller = options.timeoutMs ? new AbortController() : null;
@@ -707,6 +757,7 @@ function memberProfileDeletionPlan(memberId) {
     { table: "referral_events", filters: { referrer_member_id: `eq.${memberId}` } },
     { table: "referral_events", filters: { referred_member_id: `eq.${memberId}` } },
     { table: "analytics_events", filters: { member_id: `eq.${memberId}` } },
+    { table: "course_video_completions", filters: { member_id: `eq.${memberId}` } },
     { table: "member_money_snapshots", filters: { member_id: `eq.${memberId}` } },
     { table: "member_checkins", filters: { member_id: `eq.${memberId}` } },
     { table: "member_plan_settings", filters: { member_id: `eq.${memberId}` } },
@@ -3627,6 +3678,21 @@ async function handleRequest(req, res) {
     return;
   }
 
+  if (requestPath === "/api/admin/course-videos" || requestPath.startsWith("/api/admin/course-videos/")) {
+    await courseVideos.handleAdmin(req, res, requestUrl);
+    return;
+  }
+
+  if (requestPath === "/api/member/course-videos" || requestPath.startsWith("/api/member/course-videos/")) {
+    await courseVideos.handleMember(req, res, requestUrl);
+    return;
+  }
+
+  if (requestPath === "/api/public/homepage-video" || requestPath.startsWith("/api/public/homepage-video/")) {
+    await courseVideos.handlePublic(req, res, requestUrl);
+    return;
+  }
+
   if (requestPath === "/api/member/state") {
     await handleMemberState(req, res);
     return;
@@ -3686,13 +3752,13 @@ async function handleRequest(req, res) {
 
   // Same member session and ADMIN_EMAILS allowlist as /api/admin/overview.
   // Match the resolved file so encoded or traversal URLs cannot skip the gate.
-  if (filePath === adminConsolePath) {
+  if (filePath === adminConsolePath || filePath === adminVideosPath) {
     const member = await getAuthenticatedMember(req);
     if (!isAdminMember(member)) {
       sendNotFound(res);
       return;
     }
-    sendStaticFile(res, adminConsolePath, {
+    sendStaticFile(res, filePath, {
       "Cache-Control": "private, no-store",
       Vary: "Cookie",
       "X-Robots-Tag": "noindex, nofollow, noarchive"

@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Course videos · Surplus</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0c0c0e;--surface:#141416;--ink:#f4efe4;--dim:#b7b0a4;--faint:#8a8378;--gold:#c6a15a;--line:rgba(255,255,255,.12);--good:#8ed7a8;--bad:#e7a0a0;--sans:"Inter Tight",Arial,sans-serif;--serif:Fraunces,Georgia,serif}
+    *{box-sizing:border-box} html{background:var(--bg)} body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);min-width:320px}
+    button,input,textarea{font:inherit;color:inherit} button{cursor:pointer}
+    a{color:inherit} .wrap{max-width:980px;margin:0 auto;padding:0 16px 72px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;position:sticky;top:0;background:rgba(12,12,14,.94);backdrop-filter:blur(16px);z-index:5}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+    .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--gold);color:#111;font:italic 20px var(--serif)}
+    .brand strong{display:block;font:500 18px var(--serif)} .brand small{display:block;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+    .nav{display:flex;gap:8px;flex-wrap:wrap} .btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:10px 12px;text-decoration:none;font-size:14px;font-weight:600}
+    .btn.primary{background:var(--gold);border-color:var(--gold);color:#16140f} .btn.danger{color:var(--bad)} .btn:disabled{opacity:.45;cursor:not-allowed}
+    .eyebrow{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:700;margin:28px 0 8px}
+    h1{font:500 clamp(34px,8vw,58px)/.98 var(--serif);margin:0} .lead{color:var(--dim);font-size:17px;line-height:1.5;max-width:40rem}
+    .note{color:var(--faint);font-size:14px;line-height:1.45}
+    .modules{display:flex;gap:8px;overflow:auto;padding:8px 0 18px;margin:0} .modules button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--dim);border-radius:999px;padding:10px 14px}
+    .modules button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#16140f}
+    .list{display:grid;gap:12px} .card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+    .card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start} .card h2,.panel h2{font:500 22px/1.2 var(--serif);margin:0}
+    .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px} .badge{font-size:12px;font-weight:700;border-radius:999px;padding:4px 8px;background:rgba(255,255,255,.06);color:var(--dim)}
+    .badge.on{background:rgba(142,215,168,.15);color:var(--good)} .badge.home{background:rgba(198,161,90,.16);color:var(--gold)}
+    .meta{color:var(--faint);font-size:13px;margin-top:8px} .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .actions .btn{padding:8px 10px;font-size:13px}
+    label{display:block;font-size:13px;font-weight:650;margin:14px 0 6px} .field,.textarea{width:100%;border:1px solid var(--line);background:#0e0e10;border-radius:10px;padding:12px}
+    .textarea{min-height:88px;resize:vertical} .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .choice{border:1px solid var(--line);border-radius:12px;padding:12px;background:#0e0e10;text-align:left}
+    .choice[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+    .drop{margin-top:8px;border:1.5px dashed rgba(198,161,90,.55);border-radius:16px;padding:28px 16px;text-align:center;background:rgba(198,161,90,.05)}
+    .drop.hot{background:rgba(198,161,90,.14)} .drop strong{display:block;font-size:18px;margin-bottom:4px}
+    .drop p{margin:0;color:var(--dim);font-size:14px} .file-name{margin-top:10px;color:var(--ink);font-weight:650}
+    .progress{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:12px}
+    .progress span{display:block;height:100%;width:0;background:var(--gold)} .progress-label{margin-top:6px;font-size:13px;color:var(--dim)}
+    .check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:500} .check input{margin-top:3px}
+    .preview{margin-top:12px} .preview video,.preview iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+    .status{margin-top:12px;color:var(--gold)} .error{color:var(--bad);line-height:1.45}
+    .empty{padding:28px 8px;color:var(--dim)} .hidden{display:none!important}
+    @media(max-width:640px){.choices{grid-template-columns:1fr}.nav .quiet{display:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/surplus-admin.html"><span class="mark">S</span><span><strong>Surplus</strong><small>Course videos</small></span></a>
+      <nav class="nav"><a class="btn quiet" href="/surplus-admin.html">Dashboard</a><a class="btn quiet" href="/surplus-member.html">Member view</a></nav>
+    </header>
+    <main id="app" class="hidden">
+      <p class="eyebrow">Owner tools</p>
+      <h1>Add the lessons people watch.</h1>
+      <p class="lead">Pick a module. Upload a video, or paste a YouTube or Vimeo link. Members only see the ones you publish.</p>
+      <p class="note" id="limitNote">MP4 works best on phones. Longer videos can use a link.</p>
+      <div class="modules" id="modules" role="tablist" aria-label="Course modules"></div>
+      <section class="panel" id="editor" hidden>
+        <h2 id="editorTitle">New video</h2>
+        <form id="videoForm">
+          <label for="title">Title</label>
+          <input class="field" id="title" name="title" maxlength="120" required placeholder="What this lesson is called">
+          <label for="description">Short description</label>
+          <textarea class="textarea" id="description" name="description" maxlength="2000" placeholder="One or two sentences about what they will learn"></textarea>
+          <label>How should this lesson play?</label>
+          <div class="choices">
+            <button class="choice" id="chooseUpload" type="button" aria-pressed="true">Upload a file</button>
+            <button class="choice" id="chooseLink" type="button" aria-pressed="false">Paste a link</button>
+          </div>
+          <div id="uploadFields">
+            <div class="drop" id="dropZone">
+              <strong>Drop a video here</strong>
+              <p>or browse your files. The upload goes straight to storage, with a progress bar you can resume.</p>
+              <p class="file-name" id="fileName"></p>
+              <button class="btn" id="browseButton" type="button" style="margin-top:12px">Browse files</button>
+              <input id="fileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden>
+            </div>
+          </div>
+          <div id="linkFields" class="hidden">
+            <label for="externalUrl">YouTube or Vimeo link</label>
+            <input class="field" id="externalUrl" type="url" inputmode="url" placeholder="https://">
+          </div>
+          <label for="duration">Length</label>
+          <input class="field" id="duration" placeholder="Fills in when we can read it, or type 12:04">
+          <div class="drop" id="thumbZone">
+            <strong>Cover image, optional</strong>
+            <p>JPG, PNG, or WebP. Under 5 MB.</p>
+            <p class="file-name" id="thumbName"></p>
+            <button class="btn" id="thumbButton" type="button" style="margin-top:12px">Add a cover</button>
+            <input id="thumbInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+          <div class="progress hidden" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div>
+          <p class="progress-label hidden" id="progressLabel"></p>
+          <label class="check"><input id="published" type="checkbox"> Publish for members</label>
+          <label class="check"><input id="homepage" type="checkbox"> Use this as the public homepage video</label>
+          <p class="note">The homepage video can play on the public site. A hidden lesson stays off the course.</p>
+          <p class="status" id="formStatus" role="status"></p>
+          <div class="actions">
+            <button class="btn primary" id="saveButton" type="submit">Save video</button>
+            <button class="btn" id="cancelEdit" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+      <div class="actions"><button class="btn primary" id="addButton" type="button">Add a video</button></div>
+      <div class="list" id="list"></div>
+    </main>
+    <section id="denied" class="panel hidden"><h2>Owner access only.</h2><p class="lead">Sign in with the owner account, then open this page from the dashboard.</p><p><a class="btn primary" href="/surplus-member.html">Go to member sign in</a></p></section>
+    <section id="failed" class="panel hidden"><h2>Course videos could not load.</h2><p class="error" id="failedMessage"></p><p><button class="btn primary" id="retryButton" type="button">Try again</button></p></section>
+  </div>
+  <script src="/course-video-upload.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = { modules: [], videos: [], limits: null, moduleKey: "1", mode: "upload", editing: null, file: null, thumb: null, resume: null };
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[ch]));
+    function guessFileType(file, kind) {
+      const named = String(file.type || "").split(";")[0].trim().toLowerCase();
+      if (named) return named;
+      const name = file.name.toLowerCase();
+      if (kind === "thumbnail") {
+        if (name.endsWith(".png")) return "image/png";
+        if (name.endsWith(".webp")) return "image/webp";
+        return "image/jpeg";
+      }
+      if (name.endsWith(".webm")) return "video/webm";
+      if (name.endsWith(".mov")) return "video/quicktime";
+      return "video/mp4";
+    }
+
+    function videosForModule() {
+      return state.videos.filter((video) => video.moduleKey === state.moduleKey).sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title));
+    }
+
+    function renderModules() {
+      $("modules").innerHTML = state.modules.map((module) => `<button type="button" role="tab" data-module="${module.key}" aria-pressed="${module.key === state.moduleKey}">${escapeHtml(module.key)}. ${escapeHtml(module.title)}</button>`).join("");
+    }
+
+    function renderList() {
+      const rows = videosForModule();
+      if (!rows.length) {
+        $("list").innerHTML = `<p class="empty">No videos in this module yet. Add the first one.</p>`;
+        return;
+      }
+      $("list").innerHTML = rows.map((video, index) => `<article class="card" data-id="${video.id}">
+        <div class="card-top"><h2>${escapeHtml(video.title)}</h2></div>
+        <div class="badges"><span class="badge ${video.published ? "on" : ""}">${video.published ? "Published" : "Hidden"}</span>${video.homepage ? '<span class="badge home">Homepage</span>' : ""}<span class="badge">${video.provider === "file" ? "Uploaded file" : video.provider === "vimeo" ? "Vimeo" : "YouTube"}</span></div>
+        <p class="meta">${escapeHtml(video.durationLabel || "Length not set")}${video.fileName ? ` · ${escapeHtml(video.fileName)}` : ""}</p>
+        ${video.description ? `<p class="note">${escapeHtml(video.description)}</p>` : ""}
+        <div class="preview hidden" data-preview></div>
+        <div class="actions">
+          <button class="btn" type="button" data-move="-1" ${index === 0 ? "disabled" : ""}>Move up</button>
+          <button class="btn" type="button" data-move="1" ${index === rows.length - 1 ? "disabled" : ""}>Move down</button>
+          <button class="btn" type="button" data-edit>Edit</button>
+          <button class="btn" type="button" data-preview-btn>Preview</button>
+          <button class="btn" type="button" data-publish>${video.published ? "Hide" : "Publish"}</button>
+          <button class="btn danger" type="button" data-delete>Delete</button>
+        </div>
+      </article>`).join("");
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      $("chooseUpload").setAttribute("aria-pressed", mode === "upload");
+      $("chooseLink").setAttribute("aria-pressed", mode === "link");
+      $("uploadFields").classList.toggle("hidden", mode !== "upload");
+      $("linkFields").classList.toggle("hidden", mode !== "link");
+    }
+
+    function openEditor(video) {
+      state.editing = video || null;
+      state.file = null;
+      state.thumb = null;
+      state.resume = null;
+      $("editor").hidden = false;
+      $("editorTitle").textContent = video ? "Edit video" : "New video";
+      $("title").value = video?.title || "";
+      $("description").value = video?.description || "";
+      $("duration").value = video?.durationLabel || "";
+      $("externalUrl").value = "";
+      $("published").checked = Boolean(video?.published);
+      $("homepage").checked = Boolean(video?.homepage);
+      $("fileName").textContent = video?.fileName ? `Current file: ${video.fileName}. Drop a new one to replace it.` : "";
+      $("thumbName").textContent = "";
+      $("formStatus").textContent = "";
+      setProgress(0, "");
+      setMode(video?.provider === "youtube" || video?.provider === "vimeo" ? "link" : "upload");
+      $("title").focus();
+    }
+
+    function setProgress(percent, label) {
+      const box = $("progress");
+      const text = $("progressLabel");
+      const show = Boolean(label);
+      box.classList.toggle("hidden", !show);
+      text.classList.toggle("hidden", !show);
+      box.setAttribute("aria-valuenow", String(percent));
+      $("progressFill").style.width = `${percent}%`;
+      text.textContent = label;
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: { Accept: "application/json", ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "That did not save.");
+      return data;
+    }
+
+    async function load() {
+      $("app").classList.add("hidden");
+      $("denied").classList.add("hidden");
+      $("failed").classList.add("hidden");
+      const session = await fetch("/api/member/session", { headers: { Accept: "application/json" } });
+      const sessionData = await session.json().catch(() => ({}));
+      if (!session.ok || !sessionData.member?.isAdmin) {
+        $("denied").classList.remove("hidden");
+        return;
+      }
+      try {
+        const data = await api("/api/admin/course-videos");
+        state.modules = data.modules || [];
+        state.videos = data.videos || [];
+        state.limits = data.limits || null;
+        if (!state.modules.some((module) => module.key === state.moduleKey)) state.moduleKey = state.modules[0]?.key || "1";
+        $("limitNote").textContent = state.limits?.maxLabel
+          ? `Files can be up to ${state.limits.maxLabel} on the current plan. A longer lesson can be a YouTube or Vimeo link. MP4 works best on phones.`
+          : $("limitNote").textContent;
+        renderModules();
+        renderList();
+        $("app").classList.remove("hidden");
+      } catch (error) {
+        $("failedMessage").textContent = error.message;
+        $("failed").classList.remove("hidden");
+      }
+    }
+
+    function rememberResume(file, upload) {
+      const key = `surplus-upload:${file.name}:${file.size}:${file.lastModified}`;
+      sessionStorage.setItem(key, JSON.stringify({ uploadId: upload.uploadId, endpoint: upload.endpoint, token: upload.token, bucket: upload.bucket, objectPath: upload.objectPath, contentType: upload.contentType }));
+      return key;
+    }
+
+    function storedResume(file) {
+      try {
+        return JSON.parse(sessionStorage.getItem(`surplus-upload:${file.name}:${file.size}:${file.lastModified}`) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    async function uploadFile(file, kind) {
+      const saved = storedResume(file);
+      let upload = saved;
+      let resumeUrl = "";
+      if (!upload) {
+        const created = await api("/api/admin/course-videos/uploads", {
+          method: "POST",
+          body: JSON.stringify({
+            moduleKey: state.moduleKey,
+            videoId: state.editing?.id || undefined,
+            kind,
+            fileName: file.name,
+            contentType: guessFileType(file, kind),
+            fileSize: file.size
+          })
+        });
+        upload = created.upload;
+        rememberResume(file, upload);
+      } else {
+        resumeUrl = sessionStorage.getItem(`surplus-upload-url:${upload.uploadId}`) || "";
+      }
+      await SurplusCourseUpload.uploadWithTus(file, upload, {
+        resumeUrl,
+        onCreated({ uploadUrl }) {
+          sessionStorage.setItem(`surplus-upload-url:${upload.uploadId}`, uploadUrl);
+        },
+        onProgress({ uploaded, total }) {
+          const percent = Math.max(1, Math.round((uploaded / total) * 100));
+          setProgress(percent, `Uploading… ${percent}%. Keep this page open. If it stops, choose the same file again.`);
+        }
+      });
+      sessionStorage.removeItem(`surplus-upload:${file.name}:${file.size}:${file.lastModified}`);
+      return upload.uploadId;
+    }
+
+    function readDuration(file) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const video = document.createElement("video");
+        const finish = (value) => { URL.revokeObjectURL(url); resolve(value); };
+        video.preload = "metadata";
+        video.onloadedmetadata = () => finish(Number.isFinite(video.duration) ? Math.round(video.duration) : null);
+        video.onerror = () => finish(null);
+        video.src = url;
+      });
+    }
+
+    async function save(event) {
+      event.preventDefault();
+      const button = $("saveButton");
+      button.disabled = true;
+      $("formStatus").textContent = "Saving…";
+      try {
+        const payload = {
+          moduleKey: state.moduleKey,
+          title: $("title").value,
+          description: $("description").value,
+          published: $("published").checked,
+          homepage: $("homepage").checked
+        };
+        if ($("duration").value.trim()) payload.duration = $("duration").value.trim();
+        else if (state.mode === "upload" && state.file) {
+          const seconds = await readDuration(state.file);
+          if (seconds) payload.duration = seconds;
+        }
+        if (state.mode === "link") payload.externalUrl = $("externalUrl").value.trim();
+        if (state.mode === "upload" && state.file) {
+          $("formStatus").textContent = "Uploading the video…";
+          payload.uploadId = await uploadFile(state.file, "video");
+        } else if (state.mode === "upload" && !state.editing) {
+          throw new Error("Choose a video file, or switch to a YouTube or Vimeo link.");
+        } else if (state.mode === "link" && !payload.externalUrl && (!state.editing || state.editing.provider === "file")) {
+          throw new Error("Paste a YouTube or Vimeo link.");
+        }
+        if (state.thumb) payload.thumbnailUploadId = await uploadFile(state.thumb, "thumbnail");
+        setProgress(100, "Saving the lesson…");
+        if (state.editing) await api(`/api/admin/course-videos/${state.editing.id}`, { method: "PATCH", body: JSON.stringify(payload) });
+        else await api("/api/admin/course-videos", { method: "POST", body: JSON.stringify(payload) });
+        $("editor").hidden = true;
+        setProgress(0, "");
+        await load();
+      } catch (error) {
+        $("formStatus").textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function takeFile(file) {
+      if (!file) return;
+      state.file = file;
+      $("fileName").textContent = file.name;
+      readDuration(file).then((seconds) => {
+        if (!seconds || $("duration").value.trim()) return;
+        const minutes = Math.floor(seconds / 60);
+        const remain = String(seconds % 60).padStart(2, "0");
+        $("duration").value = `${minutes}:${remain}`;
+      });
+    }
+
+    $("modules").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-module]");
+      if (!button) return;
+      state.moduleKey = button.dataset.module;
+      renderModules();
+      renderList();
+    });
+    $("addButton").addEventListener("click", () => openEditor(null));
+    $("cancelEdit").addEventListener("click", () => { $("editor").hidden = true; });
+    $("chooseUpload").addEventListener("click", () => setMode("upload"));
+    $("chooseLink").addEventListener("click", () => setMode("link"));
+    $("browseButton").addEventListener("click", () => $("fileInput").click());
+    $("thumbButton").addEventListener("click", () => $("thumbInput").click());
+    $("fileInput").addEventListener("change", () => takeFile($("fileInput").files[0]));
+    $("thumbInput").addEventListener("change", () => {
+      state.thumb = $("thumbInput").files[0] || null;
+      $("thumbName").textContent = state.thumb ? state.thumb.name : "";
+    });
+    $("dropZone").addEventListener("dragover", (event) => { event.preventDefault(); $("dropZone").classList.add("hot"); });
+    $("dropZone").addEventListener("dragleave", () => $("dropZone").classList.remove("hot"));
+    $("dropZone").addEventListener("drop", (event) => {
+      event.preventDefault();
+      $("dropZone").classList.remove("hot");
+      takeFile(event.dataTransfer.files[0]);
+    });
+    $("videoForm").addEventListener("submit", save);
+    $("retryButton").addEventListener("click", load);
+    $("list").addEventListener("click", async (event) => {
+      const card = event.target.closest(".card");
+      if (!card) return;
+      const video = state.videos.find((item) => item.id === card.dataset.id);
+      if (!video) return;
+      const button = event.target.closest("button");
+      if (!button) return;
+      try {
+        if (button.hasAttribute("data-edit")) return openEditor(video);
+        if (button.hasAttribute("data-delete")) {
+          if (!confirm(`Delete “${video.title}”? Members will no longer be able to watch it.`)) return;
+          await api(`/api/admin/course-videos/${video.id}`, { method: "DELETE" });
+          return load();
+        }
+        if (button.hasAttribute("data-publish")) {
+          await api(`/api/admin/course-videos/${video.id}`, { method: "PATCH", body: JSON.stringify({ published: !video.published }) });
+          return load();
+        }
+        if (button.hasAttribute("data-move")) {
+          const rows = videosForModule();
+          const index = rows.findIndex((item) => item.id === video.id);
+          const next = index + Number(button.dataset.move);
+          if (next < 0 || next >= rows.length) return;
+          const ids = rows.map((item) => item.id);
+          const [moved] = ids.splice(index, 1);
+          ids.splice(next, 0, moved);
+          await api("/api/admin/course-videos/reorder", { method: "POST", body: JSON.stringify({ moduleKey: state.moduleKey, ids }) });
+          return load();
+        }
+        if (button.hasAttribute("data-preview-btn")) {
+          const box = card.querySelector("[data-preview]");
+          if (!box.classList.contains("hidden")) { box.classList.add("hidden"); box.replaceChildren(); return; }
+          button.disabled = true;
+          const detail = await api(`/api/admin/course-videos/${video.id}`);
+          const playback = detail.video?.playbackUrl || "";
+          box.classList.remove("hidden");
+          if (detail.video.provider === "file") {
+            const player = document.createElement("video");
+            player.controls = true;
+            player.playsInline = true;
+            player.src = playback;
+            if (detail.video.posterUrl) player.poster = detail.video.posterUrl;
+            box.replaceChildren(player);
+          } else {
+            const frame = document.createElement("iframe");
+            frame.src = playback;
+            frame.title = video.title;
+            frame.allowFullscreen = true;
+            frame.allow = "fullscreen; picture-in-picture";
+            box.replaceChildren(frame);
+          }
+          button.disabled = false;
+        }
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+    load();
+  </script>
+</body>
+</html>

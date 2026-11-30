@@ -1559,6 +1559,23 @@
   .course-video-title{font-family:var(--serif); font-size:18px; font-weight:500; line-height:1.25; color:var(--ink)}
   .course-video-duration{flex-shrink:0; font-size:11px; color:var(--gold-text); font-variant-numeric:tabular-nums}
   .course-video-description{margin-top:7px; color:var(--ink-dim); font-size:13px; line-height:1.55}
+  .module-video-library{margin:0 0 22px}
+  .module-video-kicker{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:500; margin-bottom:8px}
+  .module-video-heading{font-family:var(--serif); font-weight:500; font-size:28px; line-height:1.15; margin:0 0 6px}
+  .module-video-copy{color:var(--ink-dim); font-size:14px; line-height:1.5; margin:0 0 14px}
+  .module-video-frame{aspect-ratio:16/9; background:#050506; border-radius:14px; overflow:hidden; border:1px solid var(--line)}
+  .module-video-frame video,.module-video-frame iframe{display:block; width:100%; height:100%; border:0; background:#000}
+  .module-video-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .module-video-list{display:grid; gap:8px; margin-top:14px}
+  .module-video-item{width:100%; display:flex; gap:10px; align-items:center; text-align:left; padding:12px; border-radius:12px; border:1px solid var(--line); background:var(--glass); color:var(--ink); font:inherit; cursor:pointer}
+  .module-video-item.is-current{border-color:var(--gold)}
+  .module-video-index{width:28px; height:28px; flex:0 0 28px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--line); font-size:12px}
+  .module-video-item.is-complete .module-video-index{color:var(--good)}
+  .module-video-item small{display:block; color:var(--ink-dim); font-size:12px; margin-top:2px}
+  @media(max-width:600px){
+    .module-video-heading{font-size:24px}
+    .module-video-actions .btn{flex:1 1 auto; justify-content:center}
+  }
 
   .lesson-tabs{display:flex; gap:4px; padding:4px; background:var(--glass); border-radius:12px; margin:24px 0 18px; border:1px solid var(--line)}
   .lesson-tab{
@@ -3573,6 +3590,7 @@ Reusable template</div>
 
       <div class="module-detail-grid">
         <div>
+          <div id="moduleVideoLibrary"></div>
           <div id="moduleIntroVideo"></div>
           <div class="lesson-availability"><strong>Written lesson</strong><span>Read, take the action, and mark it complete.</span></div>
           <div class="lesson-list" id="lessonSelector"></div>
@@ -7692,6 +7710,277 @@ async function loadOpenedLesson(module, lessonId){
   await persistLessonResumePosition(module,lessonId);
 }
 
+let moduleVideoState = { moduleId:null, status:'idle', videos:[], currentId:null };
+
+function trustedCoursePlayback(video){
+  const value = typeof video?.playbackUrl === 'string' ? video.playbackUrl : '';
+  let url;
+  try { url = new URL(value); } catch { return ''; }
+  const host = url.hostname.replace(/^www\./,'').toLowerCase();
+  const local = host === 'localhost' || host === '127.0.0.1';
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) return '';
+  if (video.provider === 'youtube') return host === 'youtube-nocookie.com' ? url.href : '';
+  if (video.provider === 'vimeo') return host === 'player.vimeo.com' ? url.href : '';
+  if (video.provider === 'file') return url.href;
+  return '';
+}
+
+function trustedCoursePoster(value){
+  if (!value) return '';
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    const local = host === 'localhost' || host === '127.0.0.1';
+    if (url.protocol === 'https:' || (url.protocol === 'http:' && local)) return url.href;
+  } catch { return ''; }
+  return '';
+}
+
+let moduleVideoRequest = 0;
+let playbackRefreshAttempt = null;
+const playbackRefreshMarginMs = 60 * 1000;
+
+function playbackNeedsRefresh(video, now = Date.now()){
+  if (!video || video.provider !== 'file' || !video.expiresAt) return false;
+  const expires = new Date(video.expiresAt).getTime();
+  return !Number.isFinite(expires) || expires - now < playbackRefreshMarginMs;
+}
+
+function syncModuleVideoLibrary(module){
+  const host = document.getElementById('moduleVideoLibrary');
+  if (!host) return;
+  if (!canAccessMemberLessons()) {
+    host.replaceChildren();
+    moduleVideoState = { moduleId:null, status:'idle', videos:[], currentId:null };
+    return;
+  }
+  if (moduleVideoState.moduleId === module.n && moduleVideoState.status === 'loading') return;
+  if (moduleVideoState.moduleId === module.n && moduleVideoState.status === 'ready') {
+    if (moduleVideoState.videos.some(video => playbackNeedsRefresh(video))) {
+      loadModuleVideoLibrary(module.n, { preserve:true });
+    }
+    return;
+  }
+  host.replaceChildren();
+  loadModuleVideoLibrary(module.n);
+}
+
+async function loadModuleVideoLibrary(moduleId, options = {}){
+  const preserve = options.preserve === true && moduleVideoState.moduleId === moduleId && moduleVideoState.videos.length > 0;
+  const requestId = ++moduleVideoRequest;
+  const previousId = preserve ? moduleVideoState.currentId : null;
+  const previousUrls = new Map((preserve ? moduleVideoState.videos : []).map(video => [video.id, video.playbackUrl]));
+  if (preserve) {
+    moduleVideoState.status = 'loading';
+    moduleVideoState.moduleId = moduleId;
+  } else {
+    moduleVideoState = { moduleId, status:'loading', videos:[], currentId:null };
+  }
+  try {
+    const response = await fetch(`/api/member/course-videos?module=${encodeURIComponent(moduleId)}`, {
+      headers:{Accept:'application/json'},
+      cache:'no-store'
+    });
+    const data = await response.json().catch(() => ({}));
+    if (requestId !== moduleVideoRequest || moduleVideoState.moduleId !== moduleId) return;
+    if (!response.ok) throw new Error(data.error || 'Videos could not be loaded.');
+    const videos = Array.isArray(data.videos) ? data.videos : [];
+    const currentId = previousId && videos.some(video => video.id === previousId) ? previousId : (videos[0]?.id || null);
+    const urlsChanged = videos.some(video => previousUrls.has(video.id) && previousUrls.get(video.id) !== video.playbackUrl);
+    moduleVideoState = { moduleId, status:'ready', videos, currentId };
+    if (urlsChanged) {
+      const frame = document.getElementById('moduleVideoFrame');
+      if (frame) delete frame.dataset.videoId;
+    }
+  } catch (error) {
+    if (requestId !== moduleVideoRequest || moduleVideoState.moduleId !== moduleId) return;
+    if (preserve) {
+      moduleVideoState.status = 'ready';
+    } else {
+      moduleVideoState = { moduleId, status:'error', videos:[], currentId:null, error };
+    }
+  }
+  if (preserve && document.getElementById('moduleVideoFrame')) paintCurrentCourseVideo();
+  else paintModuleVideoLibrary();
+}
+
+function paintModuleVideoLibrary(){
+  const host = document.getElementById('moduleVideoLibrary');
+  if (!host || moduleVideoState.moduleId !== ACTIVE_MODULE) return;
+  host.replaceChildren();
+  if (moduleVideoState.status === 'error') {
+    const note = document.createElement('p');
+    note.className = 'module-video-copy';
+    note.textContent = 'Videos could not be loaded.';
+    const retry = document.createElement('button');
+    retry.className = 'btn btn-ghost btn-sm';
+    retry.type = 'button';
+    retry.textContent = 'Try again';
+    retry.addEventListener('click', () => loadModuleVideoLibrary(ACTIVE_MODULE));
+    host.append(note, retry);
+    return;
+  }
+  if (!moduleVideoState.videos.length) return;
+  const section = document.createElement('section');
+  section.className = 'module-video-library';
+  section.setAttribute('aria-label', 'Course videos');
+  const kicker = document.createElement('div');
+  kicker.className = 'module-video-kicker';
+  kicker.textContent = 'Videos';
+  const heading = document.createElement('h2');
+  heading.className = 'module-video-heading';
+  heading.id = 'moduleVideoHeading';
+  const copy = document.createElement('p');
+  copy.className = 'module-video-copy';
+  copy.textContent = 'Watch in order. Mark a video complete when you finish it.';
+  const frame = document.createElement('div');
+  frame.className = 'module-video-frame';
+  frame.id = 'moduleVideoFrame';
+  const actions = document.createElement('div');
+  actions.className = 'module-video-actions';
+  actions.id = 'moduleVideoActions';
+  const list = document.createElement('div');
+  list.className = 'module-video-list';
+  list.id = 'moduleVideoList';
+  section.append(kicker, heading, copy, frame, actions, list);
+  host.append(section);
+  paintCurrentCourseVideo();
+}
+
+function currentCourseVideo(){
+  return moduleVideoState.videos.find(video => video.id === moduleVideoState.currentId) || moduleVideoState.videos[0] || null;
+}
+
+function paintCurrentCourseVideo(){
+  const video = currentCourseVideo();
+  const frame = document.getElementById('moduleVideoFrame');
+  const heading = document.getElementById('moduleVideoHeading');
+  const actions = document.getElementById('moduleVideoActions');
+  const list = document.getElementById('moduleVideoList');
+  if (!video || !frame || !heading || !actions || !list) return;
+  moduleVideoState.currentId = video.id;
+  heading.textContent = video.title || 'Lesson video';
+  if (frame.dataset.videoId !== video.id) {
+    frame.dataset.videoId = video.id;
+    frame.replaceChildren();
+  const playback = trustedCoursePlayback(video);
+  if ((video.provider === 'youtube' || video.provider === 'vimeo') && playback) {
+    const iframe = document.createElement('iframe');
+    iframe.src = playback;
+    iframe.title = video.title || 'Lesson video';
+    iframe.loading = 'lazy';
+    iframe.allow = 'fullscreen; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.append(iframe);
+  } else if (video.provider === 'file' && playback) {
+    const player = document.createElement('video');
+    player.controls = true;
+    player.playsInline = true;
+    player.preload = 'metadata';
+    player.src = playback;
+    const poster = trustedCoursePoster(video.posterUrl);
+    if (poster) player.poster = poster;
+    player.addEventListener('error', () => refreshPlaybackAfterError(video.id));
+    player.addEventListener('loadeddata', () => {
+      if (playbackRefreshAttempt === video.id) playbackRefreshAttempt = null;
+    });
+    frame.append(player);
+  } else {
+    const missing = document.createElement('p');
+    missing.className = 'module-video-copy';
+    missing.textContent = 'This video is not available right now.';
+    frame.append(missing);
+  }
+  }
+  actions.replaceChildren();
+  const complete = document.createElement('button');
+  complete.className = 'btn btn-primary btn-sm';
+  complete.type = 'button';
+  complete.textContent = video.completed ? 'Completed' : 'Mark complete';
+  complete.addEventListener('click', () => {
+    if (!video.completed) setCourseVideoComplete(video, true);
+  });
+  actions.append(complete);
+  if (video.completed) {
+    const undo = document.createElement('button');
+    undo.className = 'btn btn-ghost btn-sm';
+    undo.type = 'button';
+    undo.textContent = 'Mark as not done';
+    undo.addEventListener('click', () => setCourseVideoComplete(video, false));
+    actions.append(undo);
+  }
+  const index = moduleVideoState.videos.findIndex(item => item.id === video.id);
+  if (index >= 0 && index < moduleVideoState.videos.length - 1) {
+    const next = document.createElement('button');
+    next.className = 'btn btn-ghost btn-sm';
+    next.type = 'button';
+    next.textContent = 'Next video';
+    next.addEventListener('click', () => showCourseVideo(moduleVideoState.videos[index + 1].id));
+    actions.append(next);
+  }
+  list.replaceChildren();
+  moduleVideoState.videos.forEach((item, itemIndex) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `module-video-item${item.id === video.id ? ' is-current' : ''}${item.completed ? ' is-complete' : ''}`;
+    const marker = document.createElement('span');
+    marker.className = 'module-video-index';
+    marker.textContent = item.completed ? '✓' : String(itemIndex + 1);
+    const label = document.createElement('span');
+    const title = document.createElement('strong');
+    title.textContent = item.title || 'Lesson video';
+    label.append(title);
+    const detail = document.createElement('small');
+    detail.textContent = [item.durationLabel, item.description].filter(Boolean).join(' · ');
+    if (detail.textContent) label.append(detail);
+    button.append(marker, label);
+    button.addEventListener('click', () => showCourseVideo(item.id));
+    list.append(button);
+  });
+}
+
+async function showCourseVideo(videoId){
+  const selected = moduleVideoState.videos.find(video => video.id === videoId);
+  if (!selected) return;
+  if (playbackNeedsRefresh(selected)) {
+    await loadModuleVideoLibrary(moduleVideoState.moduleId, { preserve:true });
+  }
+  if (!moduleVideoState.videos.some(video => video.id === videoId)) return;
+  moduleVideoState.currentId = videoId;
+  paintCurrentCourseVideo();
+}
+
+async function refreshPlaybackAfterError(videoId){
+  if (playbackRefreshAttempt === videoId) return;
+  playbackRefreshAttempt = videoId;
+  await loadModuleVideoLibrary(moduleVideoState.moduleId, { preserve:true });
+  if (!moduleVideoState.videos.some(video => video.id === videoId)) return;
+  moduleVideoState.currentId = videoId;
+  const frame = document.getElementById('moduleVideoFrame');
+  if (frame) delete frame.dataset.videoId;
+  paintCurrentCourseVideo();
+}
+
+async function setCourseVideoComplete(video, completed){
+  const buttons = document.querySelectorAll('#moduleVideoActions button');
+  buttons.forEach(button => { button.disabled = true; });
+  try {
+    const response = await fetch(`/api/member/course-videos/${encodeURIComponent(video.id)}/complete`, {
+      method:'POST',
+      headers:{Accept:'application/json','Content-Type':'application/json'},
+      body:JSON.stringify({ completed })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'That could not be saved.');
+    video.completed = data.completed === true;
+    paintCurrentCourseVideo();
+  } catch (error) {
+    showToast(error.message || 'That could not be saved.');
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
+
 function renderModuleDetail(){
   const module = getModule(ACTIVE_MODULE);
   const lessonState = getModuleLessonState(module);
@@ -7795,6 +8084,7 @@ function renderModuleDetail(){
   document.getElementById('moduleCompletionState').innerHTML = moduleIsComplete
     ? `<div class="module-complete-state"><strong>Module complete.</strong> ${nextModule ? `Keep moving while the work is fresh.<br><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="openModuleDetail(${nextModule.n})">Continue to Module ${nextModule.n} →</button>` : 'You completed the full Surplus course path. Revisit the lesson that will create the most useful action this week.'}</div>`
     : `<div style="font-size:12px; color:var(--ink-dim); line-height:1.55">Complete each written lesson to finish this module. Completion is saved to your member account.</div>`;
+  syncModuleVideoLibrary(module);
 }
 
 function openModuleDetail(moduleId = 1, lessonId = null){
