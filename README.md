@@ -71,9 +71,19 @@ Configure Stripe's Customer Portal so members can update payment methods, view i
 
 ## Owner Dashboard
 
-Set `ADMIN_EMAILS` in Render to the email address you use to sign in, then sign in at `/surplus-member.html`. The member dashboard shows an **Owner dashboard** link to `/surplus-admin.html`. The server returns that page only for a signed-in allowlisted admin, and the response includes `noindex` headers. Other requests receive a 404. `robots.txt` disallows the URL. The same allowlist protects `/api/admin/overview`.
+Set `ADMIN_EMAILS` in Render to the email address you use to sign in, then sign in at `/surplus-member.html`. The member dashboard shows an **Owner dashboard** link to `/surplus-admin.html`. The server returns that page only for a signed-in allowlisted admin, and the response includes `noindex` headers. Other requests receive a 404. `robots.txt` disallows the URL. The same allowlist protects `/api/admin/overview` and the course video tools at `/surplus-admin-videos.html`.
 
 The owner dashboard reports member activity and the latest 30 days of first-party website events stored in `analytics_events`. It intentionally reports only high-level student progress, subscription status, Discord connection, and referral totals.
+
+## Course videos
+
+Run `supabase-course-videos.sql` once in the Supabase SQL editor after the membership and member-tool scripts. It creates the private `course-videos` bucket and the lesson tables. Do not skip it: the page cannot save videos until that SQL has run.
+
+The owner dashboard links to **Course videos**. Pick a module, then upload a file or paste a YouTube or Vimeo link. Uploads go directly to Supabase Storage with a resumable progress bar. The website server only issues a short-lived upload link. Members with an active membership watch published videos on the module page and can mark one complete.
+
+One lesson can be the public homepage video. The homepage can read `GET /api/public/homepage-video`. For a YouTube or Vimeo lesson, `video.url` is a stable embed link. For an uploaded file, `video.url` is `/api/public/homepage-video/media`, which redirects to a short-lived playback link. `video.player` is `iframe` or `video`.
+
+The current Surplus Supabase organization is on the Free plan, so uploaded files are limited to 50 MB. Set `COURSE_VIDEO_MAX_BYTES` only after the plan and the bucket both allow a larger file. A longer lesson can stay on YouTube or Vimeo.
 
 ## Discord Membership
 
