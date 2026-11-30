@@ -46,6 +46,26 @@
     enhance(progress);
   }
 
+  function bindDonut(root) {
+    root.querySelectorAll(".snapshot-donut").forEach(donut => {
+      if (donut.dataset.ready === "true") return;
+      donut.dataset.ready = "true";
+      const mark = index => {
+        donut.querySelectorAll("[data-slice]").forEach(node => {
+          node.classList.toggle("is-on", node.dataset.slice === index);
+        });
+        donut.classList.toggle("is-hot", index != null);
+      };
+      donut.addEventListener("pointerover", event => {
+        const node = event.target.closest("[data-slice]");
+        mark(node ? node.dataset.slice : null);
+      });
+      donut.addEventListener("pointerout", event => {
+        if (!donut.contains(event.relatedTarget)) mark(null);
+      });
+    });
+  }
+
   function bindInspect(root) {
     const view = window.SurplusPlanView;
     if (!view) return;
@@ -89,15 +109,27 @@
         else plot.insertAdjacentHTML("afterbegin", next);
         const known = knownPoints();
         const selected = known.find(item => item.index === selectedIndex) || known[known.length - 1];
-        if (readout && selected) {
-          const previous = known.filter(item => item.index < selected.index).pop() || null;
-          const change = previous ? view.historyChange(selected.value, previous.value, current) : { text: "Only one record so far.", tone: "flat" };
-          readout.innerHTML = `<p class="inspect-when">${escapeText(selected.point.label)}</p><p class="inspect-value">${escapeText(view.formatMoney(selected.value))}</p>${previous ? `<p class="inspect-prior">Previous record, ${escapeText(previous.point.label)}: ${escapeText(view.formatMoney(previous.value))}</p>` : ""}<p class="inspect-change ${change.tone}">${escapeText(change.text)}</p>`;
+        const previous = selected ? known.filter(item => item.index < selected.index).pop() || null : null;
+        if (readout && selected) readout.innerHTML = view.historyHead(selected, previous, current);
+        let tip = plot.querySelector(".inspect-tip");
+        if (!tip) {
+          tip = document.createElement("div");
+          tip.className = "inspect-tip";
+          plot.appendChild(tip);
         }
-        if (rule && selected && rows.length) {
-          const left = rows.length === 1 ? 50 : (selected.index / (rows.length - 1)) * 100;
+        if (rule && selected && rows.length > 1) {
+          const left = (selected.index / (rows.length - 1)) * 100;
           rule.hidden = false;
           rule.style.left = `${left}%`;
+          const change = previous ? view.historyChange(selected.value, previous.value, current) : null;
+          tip.hidden = false;
+          tip.innerHTML = `<strong>${escapeText(selected.point.label)}</strong><span>${escapeText(view.formatMoney(selected.value))}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill : "One record")}</em>`;
+          const clamped = Math.min(78, Math.max(22, left));
+          tip.style.left = `${clamped}%`;
+          tip.style.transform = left > 68 ? "translate(-100%, 0)" : left < 32 ? "translate(0, 0)" : "translate(-50%, 0)";
+        } else if (rule) {
+          rule.hidden = true;
+          tip.hidden = true;
         }
         host.querySelectorAll("[data-inspect-metric]").forEach(button => {
           button.setAttribute("aria-pressed", button.dataset.inspectMetric === current.id ? "true" : "false");
@@ -192,6 +224,7 @@
     reveal(root);
     countUp(root);
     bindInspect(root);
+    bindDonut(root);
     stageEntrance(root);
     slideNav();
     const form = root.querySelector("#checkinForm");

@@ -6,7 +6,7 @@
   if (root) root.SurplusPlanView = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const CHECKS = { weekly: 4.33, biweekly: 2.17, semimonthly: 2, monthly: 1, varies: 1 };
-  const SLICE_COLORS = ["#c4a15a", "#d7c4a1", "#7f9a78", "#efe2b8", "#8d8880"];
+  const SLICE_COLORS = ["#c4a36a", "#e4d3a8", "#8d8880", "#9aaa96", "#5e5b56"];
 
   function escapeHtml(value) {
     return String(value == null ? "" : value)
@@ -117,28 +117,29 @@
     ];
   }
 
-  function moneyChart(rows) {
+  function moneyChart(rows, takeHome) {
     const slices = rows.filter(row => row[1] > 0);
     const total = sum(slices, row => row[1]);
     const label = slices.map(row => `${row[0]} ${formatMoney(row[1])}`).join(", ") || "No money assigned yet";
-    const stops = [["#f3e6c0", "#b99a55"], ["#d9d4cc", "#8d8880"], ["#cfc9c0", "#6e6a64"], ["#e7e2da", "#a39e96"], ["#bdb8b0", "#5c5954"]];
-    const radius = 36;
+    const radius = 58;
+    const gap = slices.length > 1 ? 2.2 : 0;
     let offset = 0;
-    const defs = slices.map((row, index) => gradient(`planSlice${index}`, stops[index % stops.length][0], stops[index % stops.length][1])).join("");
     const rings = total > 0 ? slices.map((row, index) => {
-      const length = row[1] / total * 100;
+      const share = row[1] / total * 100;
+      const length = Math.max(share - gap, 0.8);
       const tip = `${row[0]} ${formatMoney(row[1])}`;
-      const circle = `<circle class="chart-seg chart-dot" pathLength="100" r="${radius}" cx="56" cy="56" fill="none" stroke="url(#planSlice${index})" stroke-width="16" stroke-dasharray="${length} ${100 - length}" stroke-dashoffset="${-offset}" data-tip="${escapeHtml(tip)}" tabindex="0"><title>${escapeHtml(tip)}</title></circle>`;
-      offset += length;
+      const circle = `<circle class="chart-seg" data-slice="${index}" pathLength="100" r="${radius}" cx="80" cy="80" fill="none" stroke="${SLICE_COLORS[index % SLICE_COLORS.length]}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${length} ${100 - length}" stroke-dashoffset="${-offset}"><title>${escapeHtml(tip)}</title></circle>`;
+      offset += share;
       return circle;
-    }).join("") : `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="16"></circle>`;
+    }).join("") : `<circle r="${radius}" cx="80" cy="80" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="14"></circle>`;
+    const center = Number.isFinite(Number(takeHome)) ? Number(takeHome) : total;
     const legend = slices.map((row, index) => {
       const share = total > 0 ? Math.round(row[1] / total * 100) : 0;
-      return `<li><i style="background:${SLICE_COLORS[index % SLICE_COLORS.length]}"></i><span>${escapeHtml(row[0])}</span><b>${money(row[1])} · ${share}%</b></li>`;
+      return `<li data-slice="${index}"><span class="legend-name"><i style="background:${SLICE_COLORS[index % SLICE_COLORS.length]}"></i>${escapeHtml(row[0])}</span><span class="legend-track" aria-hidden="true"><span style="width:${share}%"></span></span><b>${money(row[1])} · ${share}%</b></li>`;
     }).join("");
     return `<section class="snapshot-chart"><h3>Where the month goes</h3>
       <div class="snapshot-donut">
-        <svg viewBox="0 0 112 112" role="img" aria-label="Where the monthly money goes: ${escapeHtml(label)}"><title>Where the monthly money goes</title><defs>${defs}</defs><g transform="rotate(-90 56 56)">${rings}</g></svg>
+        <svg viewBox="0 0 160 160" role="img" aria-label="Where the monthly money goes: ${escapeHtml(label)}"><title>Where the monthly money goes</title><g transform="rotate(-90 80 80)">${rings}</g><text x="80" y="74" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.62">Take-home</text><text x="80" y="94" text-anchor="middle" fill="currentColor" font-size="15" font-weight="650">${money(center)}</text></svg>
         <ul class="snapshot-legend">${legend || "<li>Nothing to chart yet</li>"}</ul>
       </div>
     </section>`;
@@ -147,26 +148,34 @@
   function coupleChart(plan) {
     if (plan.householdType !== "with_partner" || !plan.people || !plan.people.partner) return "";
     const owed = person => (Number(person.owes && person.owes.balance) || 0) + (Number(person.owes && person.owes.sharedBalance) || 0);
+    const youIncome = Number(plan.people.me && plan.people.me.bringsIn && plan.people.me.bringsIn.monthly) || 0;
+    const partnerIncome = Number(plan.people.partner.bringsIn && plan.people.partner.bringsIn.monthly) || 0;
+    const youDebt = owed(plan.people.me || {});
+    const partnerDebt = owed(plan.people.partner);
     const values = [
-      ["You", Number(plan.people.me && plan.people.me.bringsIn && plan.people.me.bringsIn.monthly) || 0, owed(plan.people.me || {})],
-      ["Partner", Number(plan.people.partner.bringsIn && plan.people.partner.bringsIn.monthly) || 0, owed(plan.people.partner)]
+      ["You", youIncome, youDebt],
+      ["Partner", partnerIncome, partnerDebt],
+      ["Household", youIncome + partnerIncome, youDebt + partnerDebt]
     ];
     const max = Math.max(1, ...values.flatMap(row => [row[1], row[2]]));
-    const height = value => Math.max(value > 0 ? 3 : 0, value / max * 72);
-    const bars = values.map((row, index) => {
-      const x = 28 + index * 110;
-      const incomeH = height(row[1]);
-      const debtH = height(row[2]);
-      const incomeTip = `${row[0]} income ${formatMoney(row[1])}`;
-      const debtTip = `${row[0]} debt ${formatMoney(row[2])}`;
-      return `<text x="${x + 22}" y="104" text-anchor="middle" fill="currentColor" font-size="11">${escapeHtml(row[0])}</text>
-        <rect class="chart-bar chart-dot" x="${x}" y="${88 - incomeH}" width="18" height="${incomeH}" fill="url(#planIncomeBar)" rx="5" data-tip="${escapeHtml(incomeTip)}" tabindex="0"><title>${escapeHtml(incomeTip)}</title></rect>
-        <rect class="chart-bar chart-dot" x="${x + 24}" y="${88 - debtH}" width="18" height="${debtH}" fill="#8a8680" rx="5" data-tip="${escapeHtml(debtTip)}" tabindex="0"><title>${escapeHtml(debtTip)}</title></rect>`;
+    const width = 210;
+    const bar = value => Math.max(value > 0 ? 8 : 0, value / max * width);
+    const rows = values.map((row, index) => {
+      const y = 8 + index * 52;
+      const incomeW = bar(row[1]);
+      const debtW = bar(row[2]);
+      return `<text x="0" y="${y + 12}" fill="currentColor" font-size="12" font-weight="600">${escapeHtml(row[0])}</text>
+        <rect x="78" y="${y}" width="${width}" height="10" rx="6" fill="currentColor" opacity="0.08"></rect>
+        <rect class="chart-bar-h" x="78" y="${y}" width="${incomeW}" height="10" rx="6" fill="#c4a36a"><title>${escapeHtml(row[0])} income ${formatMoney(row[1])}</title></rect>
+        <text x="${84 + incomeW}" y="${y + 9}" fill="currentColor" font-size="11">${money(row[1])}</text>
+        <rect x="78" y="${y + 16}" width="${width}" height="10" rx="6" fill="currentColor" opacity="0.08"></rect>
+        <rect class="chart-bar-h" x="78" y="${y + 16}" width="${debtW}" height="10" rx="6" fill="#8a8680"><title>${escapeHtml(row[0])} debt ${formatMoney(row[2])}</title></rect>
+        <text x="${84 + debtW}" y="${y + 25}" fill="currentColor" font-size="11">${money(row[2])}</text>`;
     }).join("");
     const summary = values.map(row => `${row[0]} income ${formatMoney(row[1])}, debt ${formatMoney(row[2])}`).join(". ");
     return `<section class="snapshot-chart"><h3>Income and debt</h3>
-      <svg viewBox="0 0 240 116" role="img" aria-label="Income and debt by person. ${escapeHtml(summary)}"><title>Income and debt by person</title><defs>${gradient("planIncomeBar", "#f3e6c0", "#b99a55")}${gradient("planDebtBar", "#f0c8c8", "#c47b7b")}</defs>${bars}</svg>
-      <ul class="snapshot-legend"><li><i style="background:#c4a15a"></i>Income</li><li><i style="background:#c47b7b"></i>Debt</li></ul>
+      <svg viewBox="0 0 420 164" role="img" aria-label="Income and debt by person. ${escapeHtml(summary)}"><title>Income and debt by person</title>${rows}</svg>
+      <ul class="snapshot-legend"><li><i style="background:#c4a36a"></i>Income</li><li><i style="background:#8a8680"></i>Debt</li></ul>
     </section>`;
   }
 
@@ -216,7 +225,7 @@
       <p class="snapshot-note">What's left in a slow month after bills, debt payments, and set-asides.</p>
       ${household.note ? `<p class="snapshot-note">${escapeHtml(household.note)}</p>` : ""}
       <div class="snapshot-charts">
-        ${moneyChart(rows)}
+        ${moneyChart(rows, monthly.takeHome)}
         ${coupleChart(plan)}
       </div>
       ${sheet("Paycheck split", `<table class="snapshot-table">
@@ -475,19 +484,79 @@
     if (delta === 0) return { text: "Same as the previous record.", tone: "flat" };
     const up = delta > 0;
     const tone = metric.good === "down" ? (up ? "bad" : "good") : (up ? "good" : "bad");
+    const sign = up ? "+" : "−";
     let percent = "";
     if (previous !== 0) {
       const value = Math.abs(delta / Math.abs(previous) * 100);
-      percent = ` · ${value >= 10 ? Math.round(value) : value.toFixed(1)}%`;
+      percent = `${sign}${value >= 10 ? Math.round(value) : value.toFixed(1)}%`;
     }
-    return { text: `${up ? "Up" : "Down"} ${formatMoney(Math.abs(delta))} from the previous record${percent}`, tone };
+    const amount = `${sign}${formatMoney(Math.abs(delta))}`;
+    return {
+      text: `${up ? "Up" : "Down"} ${formatMoney(Math.abs(delta))} from the previous record${percent ? ` · ${percent}` : ""}`,
+      tone,
+      pill: percent ? `${amount} / ${percent}` : amount
+    };
+  }
+
+  function compactMoney(value) {
+    const abs = Math.abs(value);
+    const sign = value < 0 ? "−" : "";
+    if (abs >= 1000) {
+      const scaled = abs / 1000;
+      const body = scaled >= 10 || Math.abs(scaled - Math.round(scaled)) < 0.05 ? String(Math.round(scaled)) : scaled.toFixed(1);
+      return `${sign}$${body}K`;
+    }
+    return `${sign}$${Math.round(abs)}`;
+  }
+
+  function monotonePath(coords) {
+    if (coords.length < 2) return "";
+    const n = coords.length;
+    const dx = [];
+    const slope = [];
+    const tangent = new Array(n).fill(0);
+    for (let index = 0; index < n - 1; index += 1) {
+      dx[index] = coords[index + 1].x - coords[index].x || 1;
+      slope[index] = (coords[index + 1].y - coords[index].y) / dx[index];
+    }
+    tangent[0] = slope[0];
+    tangent[n - 1] = slope[n - 2];
+    for (let index = 1; index < n - 1; index += 1) {
+      tangent[index] = slope[index - 1] * slope[index] <= 0 ? 0 : (slope[index - 1] + slope[index]) / 2;
+    }
+    for (let index = 0; index < n - 1; index += 1) {
+      if (Math.abs(slope[index]) < 1e-6) {
+        tangent[index] = 0;
+        tangent[index + 1] = 0;
+      } else {
+        const a = tangent[index] / slope[index];
+        const b = tangent[index + 1] / slope[index];
+        const hypot = a * a + b * b;
+        if (hypot > 9) {
+          const scale = 3 / Math.sqrt(hypot);
+          tangent[index] = scale * a * slope[index];
+          tangent[index + 1] = scale * b * slope[index];
+        }
+      }
+    }
+    let path = `M${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
+    for (let index = 0; index < n - 1; index += 1) {
+      const span = dx[index];
+      const c1x = coords[index].x + span / 3;
+      const c1y = coords[index].y + tangent[index] * span / 3;
+      const c2x = coords[index + 1].x - span / 3;
+      const c2y = coords[index + 1].y - tangent[index + 1] * span / 3;
+      path += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${coords[index + 1].x.toFixed(1)},${coords[index + 1].y.toFixed(1)}`;
+    }
+    return path;
   }
 
   function historySvg(points, metric, selectedIndex) {
     const width = 640;
-    const height = 188;
-    const padX = 16;
-    const padTop = 18;
+    const height = 232;
+    const padX = 8;
+    const padRight = 46;
+    const padTop = 16;
     const padBottom = 28;
     const known = (points || []).map((point, index) => ({ index, value: metricValue(point, metric) })).filter(item => item.value != null);
     const summary = known.map(item => `${points[item.index].label} ${formatMoney(item.value)}`).join(". ") || "No records yet";
@@ -496,24 +565,30 @@
       return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(label)}. No records yet."><title>${escapeHtml(label)}</title></svg>`;
     }
     const nums = known.map(item => item.value);
-    let min = Math.min(...nums);
-    let max = Math.max(...nums);
+    const baseValue = metric && metric.id === "surplus" ? 0 : known[0].value;
+    const dataMin = Math.min(...nums);
+    const dataMax = Math.max(...nums);
+    let min = Math.min(dataMin, baseValue);
+    let max = Math.max(dataMax, baseValue);
+    if (dataMin >= 0 && baseValue >= 0) min = 0;
     if (min === max) {
-      const pad = Math.abs(min) * 0.25 || 1;
-      min -= pad;
-      max += pad;
+      max += Math.abs(max) * 0.35 || 1;
     } else {
-      const pad = (max - min) * 0.14;
-      min -= pad;
-      max += pad;
+      max += (max - min) * 0.12;
+      if (min < 0) min -= (max - min) * 0.08;
     }
+    const plotRight = width - padRight;
     const x = index => {
-      if (points.length === 1) return width / 2;
-      return padX + index * (width - padX * 2) / (points.length - 1);
+      if ((points || []).length <= 1) return (padX + plotRight) / 2;
+      return padX + index * (plotRight - padX) / (points.length - 1);
     };
     const y = value => padTop + (1 - (value - min) / (max - min)) * (height - padTop - padBottom);
-    const baseline = y(0);
-    const showZero = min < 0 && max > 0;
+    const guides = [0, 1, 2, 3].map(step => {
+      const value = min + (max - min) * (step / 3);
+      const yy = y(value);
+      return `<line x1="${padX}" y1="${yy.toFixed(1)}" x2="${plotRight}" y2="${yy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.06" stroke-dasharray="3 5"></line><text x="${width - 4}" y="${(yy + 4).toFixed(1)}" text-anchor="end" fill="currentColor" font-size="11" opacity="0.5">${escapeHtml(compactMoney(value))}</text>`;
+    }).join("");
+    const baselineY = y(baseValue);
     const segments = [];
     known.forEach(item => {
       const previous = segments[segments.length - 1];
@@ -522,37 +597,53 @@
       if (nextMonth) previous.push(item);
       else segments.push([item]);
     });
-    const path = segments.map(segment => segment.map((item, index) => `${index ? "L" : "M"}${x(item.index).toFixed(1)},${y(item.value).toFixed(1)}`).join("")).join(" ");
-    const floor = height - padBottom;
-    const area = segments.filter(segment => segment.length > 1).map(segment => {
-      const line = segment.map((item, index) => `${index ? "L" : "M"}${x(item.index).toFixed(1)},${y(item.value).toFixed(1)}`).join("");
+    const curve = segments.filter(segment => segment.length > 1).map(segment => monotonePath(segment.map(item => ({ x: x(item.index), y: y(item.value) })))).join(" ");
+    const fill = known.length >= 4 ? segments.filter(segment => segment.length > 1).map(segment => {
+      const line = monotonePath(segment.map(item => ({ x: x(item.index), y: y(item.value) })));
       const end = x(segment[segment.length - 1].index).toFixed(1);
       const begin = x(segment[0].index).toFixed(1);
-      return `${line} L${end},${floor.toFixed(1)} L${begin},${floor.toFixed(1)} Z`;
-    }).join(" ");
-    const last = known.find(item => item.index === selectedIndex) || known[known.length - 1];
-    const ticks = points.length <= 8 ? points.map((_, index) => index) : [0, Math.floor((points.length - 1) / 2), points.length - 1];
-    const labels = [...new Set(ticks)].map(index => `<text x="${x(index).toFixed(1)}" y="${height - 8}" text-anchor="${index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"}" fill="currentColor" font-size="12">${escapeHtml(points[index].label.split(" ")[0].slice(0, 3))}</text>`).join("");
-    const dots = known.map(item => `<circle cx="${x(item.index).toFixed(1)}" cy="${y(item.value).toFixed(1)}" r="${item.index === last.index ? 4.5 : 3.25}" fill="${item.index === last.index ? "#f4efe6" : "#d7c49a"}" stroke="${item.index === last.index ? "#d7c49a" : "none"}" stroke-width="2"></circle>`).join("");
+      return `${line} L${end},${baselineY.toFixed(1)} L${begin},${baselineY.toFixed(1)} Z`;
+    }).join(" ") : "";
+    const selected = known.find(item => item.index === selectedIndex) || known[known.length - 1];
+    const newest = known[known.length - 1];
+    const labelIndexes = points.length <= 6 ? points.map((_, index) => index) : [0, Math.round((points.length - 1) / 2), points.length - 1];
+    const labels = [...new Set(labelIndexes)].map(index => `<text x="${x(index).toFixed(1)}" y="${height - 8}" text-anchor="${index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"}" fill="currentColor" font-size="11" opacity="0.62">${escapeHtml(points[index].label.split(" ")[0].slice(0, 3))}</text>`).join("");
+    const dots = known.map(item => {
+      const cx = x(item.index).toFixed(1);
+      const cy = y(item.value).toFixed(1);
+      if (item.index === selected.index) {
+        return `<circle cx="${cx}" cy="${cy}" r="5" fill="#f4efe6" stroke="#141414" stroke-width="2"></circle>`;
+      }
+      return `<circle cx="${cx}" cy="${cy}" r="3" fill="#d7c49a"></circle>`;
+    }).join("");
+    const pulse = `<circle class="chart-pulse" cx="${x(newest.index).toFixed(1)}" cy="${y(newest.value).toFixed(1)}" r="9" fill="none" stroke="#d7c49a" stroke-width="1"></circle>`;
+    const alone = known.length === 1 ? `<text x="${(width / 2).toFixed(1)}" y="${(height - 46).toFixed(1)}" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.7">Your trend starts after next check-in</text>` : "";
     const gid = `hist-${metric.id}-${points.length}-${known.length}`;
     return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(label)} over time. ${escapeHtml(summary)}">
       <title>${escapeHtml(label)} over time</title>
-      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4a36a" stop-opacity="0.28"/><stop offset="1" stop-color="#c4a36a" stop-opacity="0"/></linearGradient></defs>
-      ${showZero ? `<line x1="${padX}" y1="${baseline.toFixed(1)}" x2="${width - padX}" y2="${baseline.toFixed(1)}" stroke="currentColor" stroke-opacity="0.18"></line>` : `<line x1="${padX}" y1="${height - padBottom}" x2="${width - padX}" y2="${height - padBottom}" stroke="currentColor" stroke-opacity="0.12"></line>`}
-      ${known.length > 1 ? `<path class="chart-area" d="${area}" fill="url(#${gid})" stroke="none"></path><path class="chart-line" pathLength="1" d="${path}" fill="none" stroke="#d7c49a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"></path>` : ""}
-      ${dots}
-      ${labels}
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4a36a" stop-opacity="0.18"/><stop offset="1" stop-color="#c4a36a" stop-opacity="0"/></linearGradient></defs>
+      ${guides}
+      <line x1="${padX}" y1="${baselineY.toFixed(1)}" x2="${plotRight}" y2="${baselineY.toFixed(1)}" stroke="currentColor" stroke-opacity="0.28" stroke-dasharray="1 4"></line>
+      ${fill ? `<path class="chart-area" d="${fill}" fill="url(#${gid})" stroke="none"></path>` : ""}
+      ${curve ? `<path class="chart-line" pathLength="1" d="${curve}" fill="none" stroke="#d7c49a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"></path>` : ""}
+      ${pulse}${dots}${labels}${alone}
     </svg>`;
   }
 
   function historyReadout(points, metric) {
     const known = (points || []).map((point, index) => ({ point, index, value: metricValue(point, metric) })).filter(item => item.value != null);
     if (!known.length || !metric) return `<p class="inspect-when">No records yet</p>`;
-    const selected = known[known.length - 1];
-    const previous = known.length > 1 ? known[known.length - 2] : null;
-    const change = previous ? historyChange(selected.value, previous.value, metric) : { text: "Only one record so far.", tone: "flat" };
-    const prior = previous ? `<p class="inspect-prior">Previous record, ${escapeHtml(previous.point.label)}: ${money(previous.value)}</p>` : "";
-    return `<p class="inspect-when">${escapeHtml(selected.point.label)}</p><p class="inspect-value">${money(selected.value)}</p>${prior}<p class="inspect-change ${change.tone}">${escapeHtml(change.text)}</p>`;
+    return historyHead(known[known.length - 1], known.length > 1 ? known[known.length - 2] : null, metric);
+  }
+
+  function historyHead(selected, previous, metric) {
+    if (!selected) return "";
+    const change = previous ? historyChange(selected.value, previous.value, metric) : null;
+    const pill = change && change.pill ? `<p class="inspect-pill ${change.tone}">${escapeHtml(change.pill)}</p>` : "";
+    const note = previous
+      ? `<p class="inspect-prior">Previous record, ${escapeHtml(previous.point.label)}: ${money(previous.value)}</p>`
+      : `<p class="inspect-prior">Your trend starts after next check-in</p>`;
+    return `<div class="inspect-head"><div><p class="inspect-when">${escapeHtml(selected.point.label)}</p><p class="inspect-value">${money(selected.value)}</p>${note}</div>${pill}</div>`;
   }
 
   function inspectChart(points) {
@@ -746,6 +837,7 @@
     filterHistory,
     historySvg,
     historyReadout,
+    historyHead,
     historyChange,
     metricValue,
     defaultHistoryMetric
