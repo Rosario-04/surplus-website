@@ -370,6 +370,8 @@ test("paid members can save a quick household plan and a monthly check-in", asyn
   assert.equal(current.status, 200);
   assert.equal(current.json.snapshot.id, rough.json.snapshot.id);
   assert.equal(current.json.snapshot.detailLevel, "quick");
+  assert.equal(current.json.started.id, quick.json.snapshot.id);
+  assert.equal(current.json.started.detailLevel, "detailed");
   assert.notEqual(current.json.snapshot.id, "other-snapshot");
 
   const yearly = await requestJson(appPort, "/api/member/snapshot", {

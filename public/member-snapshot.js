@@ -834,6 +834,7 @@
       }
       clearLocal();
       close();
+      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("surplus-snapshot-saved"));
       if (hooks.refresh) hooks.refresh();
       if (hooks.toast) hooks.toast("Your snapshot is saved.");
     }
@@ -935,9 +936,11 @@
       scheduleSave();
     }
 
+    let hasSavedSnapshot = false;
+
     function syncBanner() {
       const onboarding = hooks.getOnboarding ? hooks.getOnboarding() || {} : {};
-      const needsSnapshot = !onboarding.snapshotCompletedAt;
+      const needsSnapshot = !onboarding.snapshotCompletedAt && !hasSavedSnapshot;
       if (banner) banner.hidden = !needsSnapshot;
     }
 
@@ -957,6 +960,10 @@
         const response = await fetch("/api/member/snapshot", { headers: { Accept: "application/json" } });
         if (!response.ok) return;
         const result = await response.json();
+        if (result.snapshot) {
+          hasSavedSnapshot = true;
+          syncBanner();
+        }
         if (!opened && !touched && result.snapshot && result.snapshot.answers) {
           draft = draftFromAnswers(result.snapshot.answers);
           if (overlay && overlay.classList.contains("open")) render();
