@@ -57,7 +57,7 @@
       </section>
       <section class="panel-grid">
         <article class="panel"><h2 id="conversionPathTitle">30-Day Conversion Path</h2><p class="panel-copy" id="conversionPathCopy">Public-site sessions moving toward checkout. Percentages are calculated between each stage.</p><div class="funnel" id="funnel"></div><div class="lead-capture" id="leadCapture"></div><p class="funnel-note">Checkout Success Views are success-page visits, not Stripe-confirmed payments.</p></article>
-        <article class="panel"><h2>Member health</h2><p class="panel-copy">Active and trialing members who are getting set up, connected, and moving through the work.</p><div class="health-grid"><div class="health"><span>Onboarding</span><strong id="onboardingRate">0%</strong><small id="onboardingDetail">0 active members complete</small></div><div class="health"><span>Discord</span><strong id="discordRate">0%</strong><small id="discordDetail">0 active members connected</small></div><div class="health"><span>Progress</span><strong id="moduleAverage">0</strong><small>average modules completed</small></div></div></article>
+        <article class="panel"><h2>Member health</h2><p class="panel-copy">Active and trialing members who are getting set up, connected, and moving through the work.</p><div class="health-grid"><div class="health"><span>Onboarding</span><strong id="onboardingRate">0%</strong><small id="onboardingDetail">0 active members complete</small></div><div class="health"><span>Discord</span><strong id="discordRate">0%</strong><small id="discordDetail">0 active members connected</small></div><div class="health"><span>Progress</span><strong id="moduleAverage">0</strong><small>average modules completed</small></div><div class="health"><span>Monday check-ins</span><strong id="checkinsThisMonth">0</strong><small id="checkinsDetail">active members this month</small></div></div></article>
       </section>
       <section class="panel-grid">
         <article class="panel"><h2>Top Pages</h2><p class="panel-copy" id="topPagesCopy">Most viewed public pages in the last 30 days. Numbers shown are page views.</p><ul class="list" id="topPages"></ul></article>
@@ -121,6 +121,10 @@
       byId('discordRate').textContent=`${percent(members.discordConnected,members.active)}%`;
       byId('discordDetail').textContent=`${members.discordConnected} of ${members.active} active members connected`;
       byId('moduleAverage').textContent=members.averageModulesComplete;
+      if(byId('checkinsThisMonth')){
+        byId('checkinsThisMonth').textContent=number.format(members.checkinsThisMonth||0);
+        byId('checkinsDetail').textContent=`${number.format(members.checkinsThisMonth||0)} of ${number.format(members.active)} active members this month`;
+      }
       byId('topPagesCopy').textContent=`Most viewed public pages ${copy.pages}. Numbers shown are page views.`;
       byId('topSourcesCopy').textContent=`Public tracked activity by referrer ${copy.pages}. Numbers shown are tracked events, not visitors.`;
       renderList('topPages',traffic.topPages);

@@ -978,10 +978,9 @@
       overlay.addEventListener("input", onInput);
       overlay.addEventListener("change", onInput);
     }
-    if (banner) {
-      const start = banner.querySelector("[data-snapshot-start]");
-      if (start) start.addEventListener("click", () => open());
-    }
+    document.addEventListener("click", event => {
+      if (event.target.closest("[data-snapshot-start]")) open();
+    });
     hydrate();
 
     return { open, close, onMemberReady, syncBanner };
