@@ -353,6 +353,7 @@ test("only an allowlisted admin can manage videos, and only active members can w
   assert.match(page.headers["cache-control"], /private, no-store/);
   assert.match(page.headers["x-robots-tag"], /noindex/);
   assert.match(page.text, /Drop a video here/);
+  assert.match(page.text, /state\.mode === "upload" && state\.file/);
   assert.doesNotMatch(page.text, /sb_secret|ADMIN_EMAILS/);
   assert.match(fs.readFileSync(path.join(root, "public", "robots.txt"), "utf8"), /Disallow:\s*\/surplus-admin-videos\.html/);
 
@@ -383,6 +384,19 @@ test("only an allowlisted admin can manage videos, and only active members can w
   assert.match(upload.json.upload.token, /^upload-/);
   assert.match(upload.json.upload.endpoint, /\/storage\/v1\/upload\/resumable$/);
   assert.doesNotMatch(JSON.stringify(upload.json), new RegExp(SECRET));
+
+  const both = await request(appPort, "/api/admin/course-videos", {
+    method: "POST",
+    cookie: ADMIN_TOKEN,
+    body: {
+      moduleKey: "1",
+      title: "Both sources",
+      uploadId: upload.json.upload.uploadId,
+      externalUrl: "https://youtu.be/abcdefghijk"
+    }
+  });
+  assert.equal(both.status, 400);
+  assert.match(both.json.error, /not both/);
 
   const created = await request(appPort, "/api/admin/course-videos", {
     method: "POST",
@@ -435,6 +449,9 @@ test("only an allowlisted admin can manage videos, and only active members can w
   assert.equal(memberList.json.videos[0].title, "Welcome to the module");
   assert.match(memberList.json.videos[0].playbackUrl, /token=play-token/);
   assert.equal(memberList.json.videos[0].completed, false);
+  const playbackExpires = Date.parse(memberList.json.videos[0].expiresAt);
+  assert.ok(playbackExpires > Date.now() + 50 * 60 * 1000);
+  assert.ok(playbackExpires < Date.now() + 70 * 60 * 1000);
   assert.doesNotMatch(JSON.stringify(memberList.json), /storage_path|sb_secret/);
 
   const done = await request(appPort, `/api/member/course-videos/${created.json.video.id}/complete`, {

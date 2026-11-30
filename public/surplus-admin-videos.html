@@ -316,16 +316,18 @@
           homepage: $("homepage").checked
         };
         if ($("duration").value.trim()) payload.duration = $("duration").value.trim();
-        else if (state.file) {
+        else if (state.mode === "upload" && state.file) {
           const seconds = await readDuration(state.file);
           if (seconds) payload.duration = seconds;
         }
         if (state.mode === "link") payload.externalUrl = $("externalUrl").value.trim();
-        if (state.file) {
+        if (state.mode === "upload" && state.file) {
           $("formStatus").textContent = "Uploading the video…";
           payload.uploadId = await uploadFile(state.file, "video");
         } else if (state.mode === "upload" && !state.editing) {
           throw new Error("Choose a video file, or switch to a YouTube or Vimeo link.");
+        } else if (state.mode === "link" && !payload.externalUrl && (!state.editing || state.editing.provider === "file")) {
+          throw new Error("Paste a YouTube or Vimeo link.");
         }
         if (state.thumb) payload.thumbnailUploadId = await uploadFile(state.thumb, "thumbnail");
         setProgress(100, "Saving the lesson…");

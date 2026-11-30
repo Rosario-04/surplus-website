@@ -248,6 +248,7 @@ function memberVideo(row, extras) {
     durationLabel: formatDuration(row.duration_seconds),
     playbackUrl: extras.playbackUrl || "",
     posterUrl: extras.posterUrl || "",
+    expiresAt: extras.expiresAt || null,
     completed: extras.completed === true
   };
 }
@@ -346,8 +347,9 @@ function createCourseVideoApi(deps) {
 
   async function playbackFor(row) {
     if (row.source_type === "upload") {
+      const expiresAt = new Date(Date.now() + PLAYBACK_SECONDS * 1000).toISOString();
       const playbackUrl = await signPlayback(row.storage_path);
-      return { playbackUrl, posterUrl: await posterFor(row) };
+      return { playbackUrl, posterUrl: await posterFor(row), expiresAt };
     }
     const parsed = parseExternalVideo(row.external_url);
     if (parsed.error) return { playbackUrl: "", posterUrl: "" };
@@ -559,9 +561,16 @@ function createCourseVideoApi(deps) {
     return Number(rows[0]?.sort_order || 0) + 1;
   }
 
+  function assertOneSource(body) {
+    if (body.uploadId && String(body.externalUrl || "").trim()) {
+      throw fail(400, "Choose a file or a link, not both.");
+    }
+  }
+
   async function createVideo(admin, body) {
     const module = moduleByKey(body.moduleKey);
     if (!module) throw fail(400, "Choose one of the six modules.");
+    assertOneSource(body);
     const fields = readLessonFields(body, { requireTitle: true });
     const row = {
       id: crypto.randomUUID(),
@@ -604,6 +613,7 @@ function createCourseVideoApi(deps) {
 
   async function updateVideo(id, body) {
     if (!isUuid(id)) throw fail(404, "That video could not be found.");
+    assertOneSource(body);
     const existing = await videoById(id);
     if (!existing) throw fail(404, "That video could not be found.");
     const fields = readLessonFields(body, { requireTitle: false });

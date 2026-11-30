@@ -7736,6 +7736,16 @@ function trustedCoursePoster(value){
   return '';
 }
 
+let moduleVideoRequest = 0;
+let playbackRefreshAttempt = null;
+const playbackRefreshMarginMs = 60 * 1000;
+
+function playbackNeedsRefresh(video, now = Date.now()){
+  if (!video || video.provider !== 'file' || !video.expiresAt) return false;
+  const expires = new Date(video.expiresAt).getTime();
+  return !Number.isFinite(expires) || expires - now < playbackRefreshMarginMs;
+}
+
 function syncModuleVideoLibrary(module){
   const host = document.getElementById('moduleVideoLibrary');
   if (!host) return;
@@ -7744,28 +7754,54 @@ function syncModuleVideoLibrary(module){
     moduleVideoState = { moduleId:null, status:'idle', videos:[], currentId:null };
     return;
   }
-  if (moduleVideoState.moduleId === module.n && (moduleVideoState.status === 'ready' || moduleVideoState.status === 'loading')) return;
+  if (moduleVideoState.moduleId === module.n && moduleVideoState.status === 'loading') return;
+  if (moduleVideoState.moduleId === module.n && moduleVideoState.status === 'ready') {
+    if (moduleVideoState.videos.some(video => playbackNeedsRefresh(video))) {
+      loadModuleVideoLibrary(module.n, { preserve:true });
+    }
+    return;
+  }
   host.replaceChildren();
   loadModuleVideoLibrary(module.n);
 }
 
-async function loadModuleVideoLibrary(moduleId){
-  moduleVideoState = { moduleId, status:'loading', videos:[], currentId:null };
+async function loadModuleVideoLibrary(moduleId, options = {}){
+  const preserve = options.preserve === true && moduleVideoState.moduleId === moduleId && moduleVideoState.videos.length > 0;
+  const requestId = ++moduleVideoRequest;
+  const previousId = preserve ? moduleVideoState.currentId : null;
+  const previousUrls = new Map((preserve ? moduleVideoState.videos : []).map(video => [video.id, video.playbackUrl]));
+  if (preserve) {
+    moduleVideoState.status = 'loading';
+    moduleVideoState.moduleId = moduleId;
+  } else {
+    moduleVideoState = { moduleId, status:'loading', videos:[], currentId:null };
+  }
   try {
     const response = await fetch(`/api/member/course-videos?module=${encodeURIComponent(moduleId)}`, {
       headers:{Accept:'application/json'},
       cache:'no-store'
     });
     const data = await response.json().catch(() => ({}));
-    if (moduleVideoState.moduleId !== moduleId) return;
+    if (requestId !== moduleVideoRequest || moduleVideoState.moduleId !== moduleId) return;
     if (!response.ok) throw new Error(data.error || 'Videos could not be loaded.');
     const videos = Array.isArray(data.videos) ? data.videos : [];
-    moduleVideoState = { moduleId, status:'ready', videos, currentId:videos[0]?.id || null };
+    const currentId = previousId && videos.some(video => video.id === previousId) ? previousId : (videos[0]?.id || null);
+    const urlsChanged = videos.some(video => previousUrls.has(video.id) && previousUrls.get(video.id) !== video.playbackUrl);
+    moduleVideoState = { moduleId, status:'ready', videos, currentId };
+    if (urlsChanged) {
+      const frame = document.getElementById('moduleVideoFrame');
+      if (frame) delete frame.dataset.videoId;
+    }
   } catch (error) {
-    if (moduleVideoState.moduleId !== moduleId) return;
-    moduleVideoState = { moduleId, status:'error', videos:[], currentId:null, error };
+    if (requestId !== moduleVideoRequest || moduleVideoState.moduleId !== moduleId) return;
+    if (preserve) {
+      moduleVideoState.status = 'ready';
+    } else {
+      moduleVideoState = { moduleId, status:'error', videos:[], currentId:null, error };
+    }
   }
-  paintModuleVideoLibrary();
+  if (preserve && document.getElementById('moduleVideoFrame')) paintCurrentCourseVideo();
+  else paintModuleVideoLibrary();
 }
 
 function paintModuleVideoLibrary(){
@@ -7845,6 +7881,10 @@ function paintCurrentCourseVideo(){
     player.src = playback;
     const poster = trustedCoursePoster(video.posterUrl);
     if (poster) player.poster = poster;
+    player.addEventListener('error', () => refreshPlaybackAfterError(video.id));
+    player.addEventListener('loadeddata', () => {
+      if (playbackRefreshAttempt === video.id) playbackRefreshAttempt = null;
+    });
     frame.append(player);
   } else {
     const missing = document.createElement('p');
@@ -7900,9 +7940,25 @@ function paintCurrentCourseVideo(){
   });
 }
 
-function showCourseVideo(videoId){
+async function showCourseVideo(videoId){
+  const selected = moduleVideoState.videos.find(video => video.id === videoId);
+  if (!selected) return;
+  if (playbackNeedsRefresh(selected)) {
+    await loadModuleVideoLibrary(moduleVideoState.moduleId, { preserve:true });
+  }
   if (!moduleVideoState.videos.some(video => video.id === videoId)) return;
   moduleVideoState.currentId = videoId;
+  paintCurrentCourseVideo();
+}
+
+async function refreshPlaybackAfterError(videoId){
+  if (playbackRefreshAttempt === videoId) return;
+  playbackRefreshAttempt = videoId;
+  await loadModuleVideoLibrary(moduleVideoState.moduleId, { preserve:true });
+  if (!moduleVideoState.videos.some(video => video.id === videoId)) return;
+  moduleVideoState.currentId = videoId;
+  const frame = document.getElementById('moduleVideoFrame');
+  if (frame) delete frame.dataset.videoId;
   paintCurrentCourseVideo();
 }
 
