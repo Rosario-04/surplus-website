@@ -95,10 +95,12 @@
   .btn-morph.is-saving .morph-fill{width:100%}
   .sidebar{position:relative}
   .nav-slide,.tab-slide{
-    position:absolute; left:0; top:0; z-index:0; border-radius:10px; pointer-events:none;
-    background:rgba(215,196,154,.14); border:1px solid rgba(215,196,154,.28);
+    position:absolute; left:0; top:0; z-index:0; border:0; pointer-events:none;
+    background:rgba(215,196,154,.14);
     transition:transform .25s cubic-bezier(.16,1,.3,1), width .25s cubic-bezier(.16,1,.3,1), height .25s cubic-bezier(.16,1,.3,1);
   }
+  .nav-slide{border-radius:10px}
+  .tab-slide{border-radius:999px}
   .nav-item,.inspect-switch button,.inspect-ranges button{position:relative; z-index:1}
   .inspect-switch,.inspect-ranges{position:relative}
   .rise-in{animation:rise-in .45s cubic-bezier(.16,1,.3,1) both}
@@ -112,7 +114,7 @@
   }
   .plan-sheet-panel h2{margin:0 0 8px; font-size:20px; letter-spacing:-.02em}
   .plan-sheet-panel p{color:var(--ink-dim); font-size:14px; line-height:1.45}
-  .plan-sheet-close{min-height:38px; margin-bottom:16px; padding:0 12px; border:0; border-radius:999px; background:none; color:var(--ink-dim); font:inherit; font-weight:560; cursor:pointer}
+  .plan-sheet-close{min-height:38px; margin-bottom:16px; padding:0 12px; border:1px solid transparent; border-radius:999px; background:transparent; color:var(--ink-dim); font:inherit; font-weight:560; cursor:pointer; box-shadow:none}
   @media(max-width:720px){
     .plan-sheet-panel{top:auto; left:0; right:0; width:auto; max-height:78vh; border-radius:18px 18px 0 0; transform:translateY(100%); animation-name:sheet-up}
   }
@@ -476,9 +478,9 @@
   .btn-primary{background:var(--gold-bright); color:#14120c; box-shadow:none}
   .btn-ghost{background:transparent; color:var(--ink); border-color:var(--line)}
   .btn-sm{min-height:36px; padding:0 12px; font-size:12px}
-  .btn:focus{outline:none}
-  .btn:focus-visible{outline:2px solid rgba(212,182,106,.9); outline-offset:2px}
-  .btn:active{transform:scale(.97); filter:brightness(.94)}
+  .btn:focus,.btn:focus-visible{outline:none}
+  .btn:focus-visible{border-color:rgba(212,182,106,.95); box-shadow:0 0 0 2px rgba(212,182,106,.9)}
+  .btn:active{filter:brightness(.94)}
 
   /* DASHBOARD HOME */
   .greet{font-family:var(--serif); font-weight:400; font-size:44px; line-height:1.05; letter-spacing:-.025em; margin-bottom:10px; color:var(--ink)}
@@ -1222,21 +1224,17 @@
   .topbar-link,.topbar-icon-btn,.account-link,.nav-item,.mobile-nav-item,.inspect-switch button,.inspect-ranges button,.snapshot-move button,.checkin-close,.plan-sheet-close,.btn-morph{
     transition:background-color .15s ease, border-color .15s ease, filter .15s ease, transform .1s ease-out;
   }
-  .topbar-link:focus,.topbar-icon-btn:focus,.nav-item:focus,.mobile-nav-item:focus,.inspect-switch button:focus,.inspect-ranges button:focus,.snapshot-move button:focus,.checkin-close:focus,.plan-sheet-close:focus,.account-link:focus{outline:none}
-  .topbar-link:focus-visible,.topbar-icon-btn:focus-visible,.nav-item:focus-visible,.mobile-nav-item:focus-visible,  .inspect-switch button:focus-visible,.inspect-ranges button:focus-visible,.snapshot-move button:focus-visible,.checkin-close:focus-visible,.plan-sheet-close:focus-visible,.account-link:focus-visible,.btn:focus-visible{
-    outline:2px solid rgba(212,182,106,.9); outline-offset:2px;
-  }
-  .inspect-switch button:focus-visible,.inspect-ranges button:focus-visible{
-    outline:none;
-    box-shadow:0 0 0 2px rgba(212,182,106,.9);
-  }
+  .topbar-link:focus,.topbar-icon-btn:focus,.nav-item:focus,.mobile-nav-item:focus,.inspect-switch button:focus,.inspect-ranges button:focus,.snapshot-move button:focus,.checkin-close:focus,.plan-sheet-close:focus,.account-link:focus,.btn:focus{outline:none}
   .topbar-link:active,.topbar-icon-btn:active,.nav-item:active,.mobile-nav-item:active,.inspect-switch button:active,.inspect-ranges button:active,.snapshot-move button:active,.checkin-close:active,.plan-sheet-close:active,.btn:active,.btn-morph:active{
-    transform:scale(.97); filter:brightness(.94);
+    filter:brightness(.94);
   }
   @media (hover:hover){
-    .btn-primary:hover,.topbar-link.primary:hover{filter:brightness(1.06); background:var(--gold-bright); color:#14120c; box-shadow:none; transform:none}
-    .btn-ghost:hover,.topbar-link:not(.primary):hover,.topbar-icon-btn:hover,.mobile-app-search:hover,.account-link:hover,.nav-item:not(.active):hover,.mobile-nav-item:not(.active):hover,.snapshot-move button:hover,.checkin-close:hover,.plan-sheet-close:hover,.checkin-dots button:hover{
-      background:rgba(255,255,255,.06); box-shadow:none; transform:none;
+    .btn-primary:hover,.topbar-link.primary:hover{filter:brightness(1.06); background:var(--gold-bright); color:#14120c; transform:none}
+    .btn-ghost:hover,.topbar-link:not(.primary):hover,.topbar-icon-btn:hover,.mobile-app-search:hover,.account-link:hover,.nav-item:not(.active):hover,.mobile-nav-item:not(.active):hover{
+      background:rgba(255,255,255,.06); transform:none;
+    }
+    .snapshot-move button:hover,.checkin-close:hover,.plan-sheet-close:hover,.checkin-dots button:hover{
+      background:transparent; border-color:rgba(215,196,154,.45); transform:none;
     }
     .inspect-switch button:hover:not([aria-pressed="true"]),.inspect-ranges button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.06); transform:none}
     [data-theme="light"] .btn-ghost:hover,
@@ -1245,21 +1243,28 @@
     [data-theme="light"] .mobile-app-search:hover,
     [data-theme="light"] .account-link:hover,
     [data-theme="light"] .nav-item:not(.active):hover,
-    [data-theme="light"] .mobile-nav-item:not(.active):hover,
+    [data-theme="light"] .mobile-nav-item:not(.active):hover{
+      background:rgba(23,23,25,.05); transform:none;
+    }
     [data-theme="light"] .snapshot-move button:hover,
     [data-theme="light"] .checkin-close:hover,
-    [data-theme="light"] .plan-sheet-close:hover,
+    [data-theme="light"] .plan-sheet-close:hover{
+      background:transparent; border-color:rgba(107,84,35,.45); transform:none;
+    }
     [data-theme="light"] .inspect-switch button:hover:not([aria-pressed="true"]),
     [data-theme="light"] .inspect-ranges button:hover:not([aria-pressed="true"]){
-      background:rgba(23,23,25,.05); border-color:var(--line); box-shadow:none; transform:none;
+      background:rgba(23,23,25,.05); border-color:var(--line); transform:none;
     }
     [data-theme="light"] .btn-primary:hover,
     [data-theme="light"] .topbar-link.primary:hover{
-      background:var(--gold-bright); color:#14120c; filter:brightness(1.06); border-color:transparent; box-shadow:none; transform:none;
+      background:var(--gold-bright); color:#14120c; filter:brightness(1.06); border-color:transparent; transform:none;
     }
     .btn:hover:active,.topbar-link:hover:active,.topbar-icon-btn:hover:active,.mobile-app-search:hover:active,.nav-item:hover:active,.mobile-nav-item:hover:active,.inspect-switch button:hover:active,.inspect-ranges button:hover:active,.snapshot-move button:hover:active,.checkin-close:hover:active,.plan-sheet-close:hover:active,.btn-morph:hover:active{
-      transform:scale(.97); filter:brightness(.94);
+      filter:brightness(.94);
     }
+  }
+  .topbar-link:focus-visible,.topbar-icon-btn:focus-visible,.nav-item:focus-visible,.mobile-nav-item:focus-visible,.inspect-switch button:focus-visible,.inspect-ranges button:focus-visible,.snapshot-move button:focus-visible,.checkin-close:focus-visible,.plan-sheet-close:focus-visible,.account-link:focus-visible,.btn:focus-visible{
+    outline:none; border-color:rgba(212,182,106,.95); box-shadow:0 0 0 2px rgba(212,182,106,.9);
   }
   [data-theme="light"] .btn-primary,
   [data-theme="light"] .topbar-link.primary{
@@ -1376,7 +1381,7 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
     min-height:40px; padding:4px; border-radius:10px; cursor:pointer; text-decoration:none;
     color:var(--ink-faint); font-size:10px; letter-spacing:.02em;
-    border:0; background:transparent; font-family:inherit; font-weight:560;
+    border:1px solid transparent; background:transparent; font-family:inherit; font-weight:560;
   }
   .mobile-nav-item.active{color:var(--gold-text)}
   .mobile-nav-item svg{width:16px; height:16px}
@@ -1453,8 +1458,8 @@
       transition:background-color .15s ease, border-color .15s ease, filter .15s ease, transform .1s ease-out;
     }
     .mobile-app-search:focus{outline:none}
-    .mobile-app-search:focus-visible{outline:2px solid rgba(212,182,106,.9); outline-offset:2px}
-    .mobile-app-search:active{transform:scale(.97); filter:brightness(.94)}
+    .mobile-app-search:focus-visible{outline:none; border-color:rgba(212,182,106,.95); box-shadow:0 0 0 2px rgba(212,182,106,.9)}
+    .mobile-app-search:active{filter:brightness(.94)}
     .mobile-app-search svg{width:18px; height:18px}
     .notif-panel{position:fixed; top:84px; left:16px; right:16px; width:auto; max-width:none}
     .preview-banner{
@@ -1735,8 +1740,8 @@
   .snapshot-move strong{display:block; margin-bottom:4px; font-size:14px; font-weight:600; letter-spacing:-.01em; line-height:1.3}
   .snapshot-move p{margin:0; color:var(--ink-dim); font-size:13px; line-height:1.4}
   .snapshot-move button{
-    min-height:38px; margin-top:8px; padding:0 14px; border:0; border-radius:999px; background:none;
-    color:var(--gold-text); font:inherit; font-size:13px; font-weight:560; cursor:pointer;
+    min-height:38px; margin-top:8px; padding:0 14px; border:1px solid transparent; border-radius:999px; background:transparent;
+    color:var(--gold-text); font:inherit; font-size:13px; font-weight:560; cursor:pointer; box-shadow:none;
   }
   .snapshot-move.done{border-color:rgba(157,206,160,.35)}
   .snapshot-move.done strong{color:var(--ink-dim); text-decoration:line-through}
@@ -1762,7 +1767,7 @@
     background:transparent; color:var(--ink-dim); font:inherit; font-size:13px; font-weight:560; cursor:pointer;
   }
   .inspect-switch button[aria-pressed="true"],.inspect-ranges button[aria-pressed="true"]{
-    color:var(--ink); border-color:rgba(215,196,154,.65); background:rgba(215,196,154,.12);
+    color:var(--ink); border-color:rgba(215,196,154,.65); background:transparent;
   }
   .inspect-readout{min-height:72px; margin:0 0 6px}
   .inspect-when,.inspect-prior,.inspect-change,.inspect-foot{margin:0; color:var(--ink-dim); font-size:13px; line-height:1.4}
@@ -1800,8 +1805,8 @@
   .checkin-step,.checkin-nav,.plan-checkin{max-width:100%; min-width:0}
   .checkin-dots{display:flex; gap:2px; align-items:center}
   .checkin-dots button{
-    width:32px; height:36px; padding:0; border:0; border-radius:999px; background:transparent; cursor:pointer;
-    display:grid; place-items:center;
+    width:32px; height:36px; padding:0; border:1px solid transparent; border-radius:999px; background:transparent; cursor:pointer;
+    display:grid; place-items:center; box-shadow:none;
   }
   .checkin-dots button::before{
     content:""; width:8px; height:8px; border-radius:999px; background:rgba(255,255,255,.22);
@@ -1809,8 +1814,8 @@
   .checkin-dots button.is-done::before{background:var(--gold)}
   .checkin-dots button.is-current::before{width:18px; background:var(--gold-bright)}
   .checkin-close{
-    min-height:38px; padding:0 12px; border:0; border-radius:999px; background:none; color:var(--ink-dim);
-    font:inherit; font-size:13px; font-weight:560; cursor:pointer;
+    min-height:38px; padding:0 12px; border:1px solid transparent; border-radius:999px; background:transparent; color:var(--ink-dim);
+    font:inherit; font-size:13px; font-weight:560; cursor:pointer; box-shadow:none;
   }
   .checkin-step{display:block}
   .checkin-flow.is-stepped .checkin-step{display:none}
@@ -2383,10 +2388,10 @@
     .btn{min-height:40px; justify-content:center}
 
     .mobile-nav{min-height:0; padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
-    .mobile-nav-item{max-width:none; min-height:40px; height:40px; justify-content:center; padding:2px 4px; border:0; background:transparent}
+    .mobile-nav-item{max-width:none; min-height:40px; height:40px; justify-content:center; padding:2px 4px; border:1px solid transparent; background:transparent}
     .mobile-nav-item svg{width:16px; height:16px}
     .mobile-nav-item:focus-visible,
-    .mobile-app-search:focus-visible,
+    .mobile-app-search:focus-visible{outline:none; border-color:rgba(212,182,106,.95); box-shadow:0 0 0 2px rgba(212,182,106,.9)}
     .mobile-more-item:focus-visible,
     .mobile-more-close:focus-visible{outline:2px solid var(--gold-bright); outline-offset:2px}
 
