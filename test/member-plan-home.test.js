@@ -5,7 +5,7 @@ const path = require("path");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { planHousehold } = require("../public/member-tools");
-const { homeHtml, comparison, checkinsThisMonth } = require("../public/member-plan-view");
+const { homeHtml, comparison, checkinsThisMonth, progressHtml, milestones, progressPoints } = require("../public/member-plan-view");
 
 function snapshot(input, createdAt) {
   const plan = planHousehold(input);
@@ -77,6 +77,33 @@ test("a missing snapshot asks for the 5-minute start", () => {
   assert.match(html, /data-snapshot-start/);
 });
 
+test("the progress page charts debt and net worth and names milestones", () => {
+  const html = progressHtml({
+    started: first,
+    snapshot: latest,
+    checkins: [
+      { month: "2026-10-01", debtTotal: 3200, savingsTotal: 500, sideIncome: 0 },
+      { month: "2026-11-01", debtTotal: 2500, savingsTotal: 800, sideIncome: 200 }
+    ]
+  }, { now: new Date("2026-11-30T12:00:00") });
+  assert.match(html, /Debt still owed/);
+  assert.match(html, /Cash savings/);
+  assert.match(html, /Side income this month/);
+  assert.match(html, /Debt and net worth/);
+  assert.match(html, /Net worth/);
+  assert.match(html, /First \$1,000 cushion/);
+  assert.match(html, /This month's check-in is not a yearly total|not the year/);
+  assert.doesNotMatch(html, /per year|yearly amount/i);
+  const reached = milestones(first, latest, [{ month: "2026-11-01", debtTotal: 2500, savingsTotal: 1200, sideIncome: 50 }]);
+  const points = progressPoints(first, latest, [
+    { month: "2026-11-01", debtTotal: 2500, savingsTotal: 800, sideIncome: 200 },
+    { month: "2026-09-01", debtTotal: 3600, savingsTotal: 400, sideIncome: 0 }
+  ]);
+  assert.deepEqual(points.map(point => point.sort), ["2026-09", "2026-10", "2026-11"]);
+  assert.equal(reached.find(item => item.title === "First $1,000 cushion").done, true);
+  assert.equal(reached.find(item => item.title === "First side-job dollar").done, true);
+});
+
 test("the member home retires the Ladder, streaks, and Goals from navigation", () => {
   const page = fs.readFileSync(path.join(__dirname, "..", "public", "surplus-member.html"), "utf8");
   const nav = page.slice(page.indexOf("<aside class=\"sidebar\">"), page.indexOf("<!-- MAIN -->"));
@@ -85,6 +112,11 @@ test("the member home retires the Ladder, streaks, and Goals from navigation", (
   assert.doesNotMatch(nav, /Goals &amp; Streak|The Ladder/);
   assert.doesNotMatch(mobile, /data-section="goals"/);
   assert.match(page, /id="myPlanHome"/);
+  assert.match(page, /id="section-progress"/);
+  assert.match(page, />Progress</);
+  const admin = fs.readFileSync(path.join(__dirname, "..", "public", "surplus-admin.html"), "utf8");
+  assert.match(admin, /Monday check-ins/);
+  assert.match(admin, /id="checkinsThisMonth"/);
   assert.match(page, /src="\/member-plan-view\.js"/);
   assert.equal(checkinsThisMonth(["a", "b"], [{ member_id: "a" }, { member_id: "a" }, { member_id: "c" }]), 1);
 });

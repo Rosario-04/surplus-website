@@ -6,6 +6,7 @@ const Stripe = require("stripe");
 const { MEMBER_LESSONS } = require("./member-lessons");
 const { planHousehold, snapshotInputError, PLAN_VERSION } = require("./public/member-tools");
 const { createCourseVideoApi } = require("./course-videos");
+const { checkinsThisMonth } = require("./public/member-plan-view");
 
 const publicDir = path.join(__dirname, "public");
 const dataDir = path.join(__dirname, "data");
@@ -2205,7 +2206,8 @@ async function handleAdminOverview(req, res) {
   try {
     const range = resolveDashboardRange(req);
     const rangeLimit = range.key === "all" ? "10000" : "5000";
-    const [members, foundingBetaSpots, trafficEvents, waitlistEntries, paidInvoices, unresolvedInvoices, cancellationEvents, rangePaidMembers, recentAnalyticsEvents, recentPaidInvoices, recentLifecycleEvents, recentPaidMembers, recentDiscordMembers] = await Promise.all([
+    const checkinMonth = `${new Date().toISOString().slice(0, 7)}-01`;
+    const [members, foundingBetaSpots, trafficEvents, waitlistEntries, paidInvoices, unresolvedInvoices, cancellationEvents, rangePaidMembers, recentAnalyticsEvents, recentPaidInvoices, recentLifecycleEvents, recentPaidMembers, recentDiscordMembers, checkinRows] = await Promise.all([
       supabaseSelect("members", {
         select: "id,name,email,subscription_status,founding_member,created_at,current_period_end,first_paid_at,recurring_amount,recurring_interval,onboarding,progress,discord_username,referral_count,referral_credits",
         order: "created_at.desc",
@@ -2283,7 +2285,12 @@ async function handleAdminOverview(req, res) {
         discord_connected_at: "not.is.null",
         order: "discord_connected_at.desc",
         limit: "30"
-      })
+      }),
+      supabaseSelect("member_checkins", {
+        select: "member_id,month",
+        month: `eq.${checkinMonth}`,
+        limit: "1000"
+      }).catch(() => [])
     ]);
 
     const activeMembers = members.filter((member) => membershipAllowsAccess(member.subscription_status));
@@ -2330,6 +2337,7 @@ async function handleAdminOverview(req, res) {
         foundingRemaining: foundingBetaCapacity.remaining,
         discordConnected,
         onboardingComplete,
+        checkinsThisMonth: checkinsThisMonth(activeMembers.map(member => member.id), checkinRows),
         averageModulesComplete: activeMembers.length ? Number((moduleTotals / activeMembers.length).toFixed(1)) : 0
       },
       billing,

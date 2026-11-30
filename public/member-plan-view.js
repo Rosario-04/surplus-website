@@ -307,8 +307,141 @@
     if (!snapshot || !snapshot.plan || !snapshot.plan.household) return emptyHtml();
     const plan = snapshot.plan;
     const started = payload.started || snapshot;
-    return `${planSection(plan)}${sinceSection(started, snapshot, options && options.checkins)}${movesSection(plan, options && options.done)}
+    const checkins = options && options.checkins;
+    const nudge = Array.isArray(checkins) && checkinDue(checkins, options && options.now)
+      ? `<div class="snapshot-banner"><div><strong>This month's check-in</strong><p>About 2 minutes. Debt left, cash savings, and side income for this month.</p></div><button class="btn btn-primary" type="button" data-open-progress>Start</button></div>`
+      : "";
+    return `${nudge}${planSection(plan)}${sinceSection(started, snapshot, checkins)}${movesSection(plan, options && options.done)}
       <p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p>`;
+  }
+
+  function monthKey(date) {
+    const value = date || new Date();
+    return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-01`;
+  }
+
+  function checkinDue(checkins, now) {
+    const key = monthKey(now || new Date()).slice(0, 7);
+    return !(checkins || []).some(row => String(row.month || "").startsWith(key));
+  }
+
+  function latestCheckin(checkins) {
+    return (checkins || []).slice().sort((a, b) => String(a.month).localeCompare(String(b.month))).pop() || null;
+  }
+
+  function progressPoints(startedSnapshot, currentSnapshot, checkins) {
+    const start = snapshotPoint(startedSnapshot || currentSnapshot);
+    const byMonth = new Map();
+    const startMonth = String(start.at || "").slice(0, 7);
+    if (startMonth) {
+      byMonth.set(startMonth, {
+        sort: startMonth,
+        label: dateLabel(`${startMonth}-01`) || "Start",
+        debt: start.debt,
+        savings: start.savings,
+        net: start.savings - start.debt
+      });
+    }
+    (checkins || []).slice().sort((a, b) => String(a.month).localeCompare(String(b.month))).forEach(row => {
+      const key = String(row.month || "").slice(0, 7);
+      if (!key) return;
+      const previous = [...byMonth.values()].filter(point => point.sort < key).sort((a, b) => a.sort.localeCompare(b.sort)).pop() || start;
+      const debt = row.debtTotal == null ? previous.debt : Number(row.debtTotal);
+      const savings = row.savingsTotal == null ? previous.savings : Number(row.savingsTotal);
+      byMonth.set(key, {
+        sort: key,
+        label: dateLabel(row.month) || row.month,
+        debt,
+        savings,
+        net: savings - debt
+      });
+    });
+    return [...byMonth.values()].sort((a, b) => a.sort.localeCompare(b.sort));
+  }
+
+  function lineChart(points) {
+    const width = 360;
+    const height = 190;
+    const pad = 28;
+    const values = points.flatMap(point => [point.debt, point.net]);
+    const min = Math.min(0, ...values);
+    const max = Math.max(1, ...values);
+    const x = index => pad + (points.length === 1 ? (width - pad * 2) / 2 : index * (width - pad * 2) / (points.length - 1));
+    const y = value => height - pad - ((value - min) / (max - min)) * (height - pad * 2);
+    const path = key => points.map((point, index) => `${index ? "L" : "M"}${x(index).toFixed(1)},${y(point[key]).toFixed(1)}`).join(" ");
+    const dots = key => points.map((point, index) => `<circle cx="${x(index).toFixed(1)}" cy="${y(point[key]).toFixed(1)}" r="3.5" fill="${key === "debt" ? "#c47b7b" : "#c4a15a"}"><title>${escapeHtml(point.label)} ${key === "debt" ? "debt" : "net worth"} ${escapeHtml(formatMoney(point[key]))}</title></circle>`).join("");
+    const labels = points.map((point, index) => `<text x="${x(index).toFixed(1)}" y="${height - 8}" text-anchor="middle" fill="currentColor" font-size="12">${escapeHtml(point.label.split(" ")[0].slice(0, 3))}</text>`).join("");
+    const summary = points.map(point => `${point.label}: debt ${formatMoney(point.debt)}, net worth ${formatMoney(point.net)}`).join(". ");
+    return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Debt and net worth over time. ${escapeHtml(summary)}">
+      <title>Debt and net worth over time</title>
+      <path d="${path("debt")}" fill="none" stroke="#c47b7b" stroke-width="2.5"></path>
+      <path d="${path("net")}" fill="none" stroke="#c4a15a" stroke-width="2.5"></path>
+      ${dots("debt")}${dots("net")}${labels}
+    </svg>`;
+  }
+
+  function milestones(startedSnapshot, currentSnapshot, checkins) {
+    const change = comparison(startedSnapshot, currentSnapshot, checkins);
+    const sideEver = Math.max(change.start.side, change.current.side, ...((checkins || []).map(row => Number(row.sideIncome) || 0)));
+    const before = startedSnapshot && startedSnapshot.plan && startedSnapshot.plan.household && startedSnapshot.plan.household.debts && startedSnapshot.plan.household.debts.items || [];
+    const now = currentSnapshot && currentSnapshot.plan && currentSnapshot.plan.household && currentSnapshot.plan.household.debts && currentSnapshot.plan.household.debts.items || [];
+    const cleared = before.filter(debt => Number(debt.balance) > 0 && now.some(item => item.name === debt.name && item.who === debt.who && Number(item.balance) === 0));
+    const debtFree = change.start.debt > 0 && change.current.debt <= 0;
+    const stageUp = Number(change.current.stage) > Number(change.start.stage);
+    return [
+      { title: "First $1,000 cushion", done: change.current.savings >= 1000, detail: change.current.savings >= 1000 ? "Cash savings reached $1,000." : `Cash savings are ${formatMoney(change.current.savings)}.` },
+      { title: "First side-job dollar", done: sideEver > 0, detail: sideEver > 0 ? "Side income showed up." : "No side income yet. $0 is a fine answer." },
+      { title: debtFree ? "Debt paid off" : "A debt paid off", done: debtFree || cleared.length > 0, detail: debtFree ? "The debt total reached $0." : cleared.length ? `${cleared.map(debt => debt.name).join(", ")} reached $0.` : "Still carrying a balance." },
+      { title: "Stage moved up", done: stageUp, detail: stageUp ? "The plan stage is higher than when you started." : "The stage is the same as your first snapshot." }
+    ];
+  }
+
+  function progressHtml(payload, options) {
+    const snapshot = payload && payload.snapshot;
+    const started = payload && (payload.started || payload.snapshot);
+    const checkins = payload && payload.checkins || [];
+    if (!snapshot || !snapshot.plan) {
+      return `<section class="my-plan-empty"><h2>Check in after your snapshot.</h2><p>The first snapshot is month zero. Take it, then this page can show debt and net worth over time.</p><button class="btn btn-primary" type="button" data-snapshot-start>Start the snapshot</button></section>`;
+    }
+    const now = options && options.now || new Date();
+    const month = monthKey(now);
+    const previous = latestCheckin(checkins);
+    const point = applyCheckins(snapshotPoint(snapshot), checkins);
+    const value = (field, fallback) => {
+      if (previous && previous[field] != null) return previous[field];
+      return fallback;
+    };
+    const points = progressPoints(started, snapshot, checkins);
+    const reached = milestones(started, snapshot, checkins);
+    const rows = points.map(pointRow => `<tr><th scope="row">${escapeHtml(pointRow.label)}</th><td class="num">${money(pointRow.debt)}</td><td class="num">${money(pointRow.savings)}</td><td class="num">${money(pointRow.net)}</td></tr>`).join("");
+    return `<section class="my-plan-block">
+      <h2>This month</h2>
+      <p class="snapshot-note">${escapeHtml(dateLabel(month))}. Amounts are for this month, not the year. The boxes start with your last numbers.</p>
+      <form id="checkinForm" class="checkin-form">
+        <input type="hidden" name="month" value="${escapeHtml(month)}">
+        <label>Debt still owed<input class="snapshot-input" name="debtTotal" inputmode="decimal" value="${escapeHtml(value("debtTotal", point.debt))}"></label>
+        <label>Cash savings<input class="snapshot-input" name="savingsTotal" inputmode="decimal" value="${escapeHtml(value("savingsTotal", point.savings))}"></label>
+        <label>Side income this month<input class="snapshot-input" name="sideIncome" inputmode="decimal" value="${escapeHtml(value("sideIncome", point.side))}"></label>
+        <label>Take-home this month, if you want<input class="snapshot-input" name="takeHome" inputmode="decimal" value="${escapeHtml(value("takeHome", ""))}" placeholder="Optional"></label>
+        <label class="checkin-wide">One win, if you want<textarea class="snapshot-input" name="win" maxlength="280" placeholder="Optional">${escapeHtml(previous && previous.win || "")}</textarea></label>
+        <label class="snapshot-check checkin-wide"><input type="checkbox" name="shareWin"${previous && previous.shareWin ? " checked" : ""}> Save this win with the check-in</label>
+        <p class="snapshot-error" id="checkinError" hidden></p>
+        <button class="btn btn-primary" type="submit">Save this month</button>
+      </form>
+    </section>
+    <section class="my-plan-block">
+      <h2>Debt and net worth</h2>
+      <p class="snapshot-note">Net worth here is cash savings minus debt. The line connects the months you check in. A skipped month is not a penalty.</p>
+      <div class="snapshot-chart">${lineChart(points)}
+        <ul class="snapshot-legend"><li><i style="background:#c47b7b"></i>Debt</li><li><i style="background:#c4a15a"></i>Net worth</li></ul>
+      </div>
+      ${sheet("The numbers", `<table class="snapshot-table"><caption>Debt, savings, and net worth by month</caption><thead><tr><th>Month</th><th class="num">Debt</th><th class="num">Savings</th><th class="num">Net worth</th></tr></thead><tbody>${rows}</tbody></table>`)}
+    </section>
+    <section class="my-plan-block">
+      <h2>Milestones</h2>
+      <div class="snapshot-cards snapshot-cards-3">${reached.map(item => `<article class="snapshot-card${item.done ? " good" : ""}"><span>${item.done ? "Reached" : "Not yet"}</span><strong>${escapeHtml(item.title)}</strong><p class="snapshot-note">${escapeHtml(item.detail)}</p></article>`).join("")}</div>
+    </section>
+    <p class="snapshot-disclaimer">This is an educational plan, not financial, tax, or credit advice.</p>`;
   }
 
   function checkinsThisMonth(activeIds, rows) {
@@ -326,7 +459,12 @@
     comparison,
     homeHtml,
     emptyHtml,
+    progressHtml,
+    milestones,
+    progressPoints,
+    checkinDue,
     checkinsThisMonth,
-    snapshotPoint
+    snapshotPoint,
+    monthKey
   };
 });

@@ -1491,6 +1491,10 @@
   .my-plan-block h2{margin:0 0 12px; font-family:var(--serif); font-weight:500; font-size:32px; letter-spacing:-.02em}
   .my-plan-empty p{max-width:540px; color:var(--ink-dim); line-height:1.5}
   .snapshot-cards-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .checkin-form{display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; max-width:760px}
+  .checkin-form .checkin-wide,.checkin-form button,.checkin-form .snapshot-error{grid-column:1 / -1}
+  .checkin-form textarea.snapshot-input{min-height:88px; font-family:inherit; font-size:16px}
+  @media(max-width:720px){.checkin-form{grid-template-columns:1fr}}
   @media(max-width:720px){
     .snapshot-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
     .snapshot-cards-3{grid-template-columns:1fr}
@@ -2496,6 +2500,10 @@
       <span>Modules</span>
       <span class="nav-meta"><span class="nav-badge" id="sidebarModulesBadge" hidden></span><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
+    <a class="nav-item" data-section="progress">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg>
+      <span>Progress</span>
+    </a>
     <a class="nav-item" data-section="community">
       <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span>Community</span>
@@ -2660,6 +2668,20 @@
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- ===== PROGRESS ===== -->
+    <section class="section" id="section-progress">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Month by month</div>
+          <h1 class="page-title">Is it <em>working?</em></h1>
+          <p class="page-sub">A check-in takes about 2 minutes. It uses this month's numbers, not a yearly total.</p>
+        </div>
+      </div>
+      <div id="progressTracker" aria-live="polite">
+        <p class="snapshot-note">Loading your check-ins…</p>
       </div>
     </section>
 
@@ -3961,6 +3983,7 @@ Reusable template</div>
     <div class="mobile-more-list">
       <div class="mobile-more-group">
         <div class="mobile-more-label">Tools / Account</div>
+        <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('progress')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M7 14l4-4 3 3 5-6"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Progress</span><span class="mobile-more-item-meta">Monthly check-in and milestones</span></span><span class="mobile-more-item-chevron">›</span></button>
         <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('refer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 11h5M18.5 8.5v5"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Referrals</span><span class="mobile-more-item-meta">Share and track your credits</span></span><span class="mobile-more-item-chevron">›</span></button>
         <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Profile</span><span class="mobile-more-item-meta">Membership identity and progress</span></span><span class="mobile-more-item-chevron">›</span></button>
         <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.12 2.12-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.04 1.56v.08h-3v-.08A1.7 1.7 0 0 0 10.66 18.66a1.7 1.7 0 0 0-1.88.34l-.06.06L6.6 16.94l.06-.06A1.7 1.7 0 0 0 7 15a1.7 1.7 0 0 0-1.56-1.04h-.08v-3h.08A1.7 1.7 0 0 0 7 9.92a1.7 1.7 0 0 0-.34-1.88L6.6 7.98 8.72 5.86l.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 11.7 4.7v-.08h3v.08a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.12 2.12-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.04h.08v3h-.08A1.7 1.7 0 0 0 19.4 15z"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Settings &amp; Billing</span><span class="mobile-more-item-meta">Membership and Stripe billing</span></span><span class="mobile-more-item-chevron">›</span></button>
@@ -4315,6 +4338,7 @@ const PALETTE_ITEMS = [
   { type:'Tool',   label:'Sinking Funds',               section:'sinking-funds' },
   { type:'Tool',   label:'Job Price Calculator',        section:'job-price' },
   { type:'Page',   label:'My Plan',                   section:'home' },
+  { type:'Page',   label:'Progress',                  section:'progress' },
   { type:'Page',   label:'Community / Discord',       section:'community' },
   { type:'Page',   label:'Refer & Track',             section:'refer' },
   { type:'Page',   label:'Profile',                   section:'profile' },
@@ -5552,10 +5576,10 @@ async function openBillingPortal(){
 // ---------- NAVIGATION ----------
 const MOBILE_TOOL_SECTIONS = new Set(['foundation-plan','money-planner','offer-tracker','ai-workbench','service-operations','property-readiness']);
 const PRIMARY_MOBILE_SECTIONS = new Set(['home','modules','community','spreadsheets']);
-const MOBILE_MORE_SECTIONS = new Set(['refer','profile','settings']);
+const MOBILE_MORE_SECTIONS = new Set(['progress','refer','profile','settings']);
 const MOBILE_SECTION_TITLES = {
   home:'My Plan', modules:'Learn', 'module-detail':'Learn', spreadsheets:'Tools',
-  community:'Community',
+  community:'Community', progress:'Progress',
   refer:'Referrals', profile:'Profile', settings:'Settings'
 };
 
