@@ -102,6 +102,7 @@
         host.querySelectorAll("[data-inspect-metric]").forEach(button => {
           button.setAttribute("aria-pressed", button.dataset.inspectMetric === current.id ? "true" : "false");
         });
+        slideNav();
       }
 
       function selectAt(clientX) {
@@ -191,6 +192,8 @@
     reveal(root);
     countUp(root);
     bindInspect(root);
+    stageEntrance(root);
+    slideNav();
     const form = root.querySelector("#checkinForm");
     if (form) prepareCheckin(form);
     syncCheckinSheet();
@@ -212,26 +215,110 @@
     });
   }
 
+  function figureKey(node) {
+    const label = node.parentElement && node.parentElement.querySelector("span");
+    return `surplus-figure:${memberKey()}:${label ? label.textContent : "value"}`;
+  }
+
   function countUp(root) {
     root.querySelectorAll("[data-count]").forEach(node => {
       const target = Number(node.dataset.count);
       const view = window.SurplusPlanView;
       if (!view || !Number.isFinite(target)) return;
-      if (reducedMotion) {
+      const key = figureKey(node);
+      const previous = Number(sessionStorage.getItem(key));
+      const from = Number.isFinite(previous) ? previous : 0;
+      sessionStorage.setItem(key, String(target));
+      if (reducedMotion || from === target) {
         node.textContent = view.formatMoney(target);
         return;
       }
       const started = performance.now();
-      const duration = 720;
       function frame(now) {
-        const progress = Math.min(1, (now - started) / duration);
+        const progress = Math.min(1, (now - started) / 450);
         const eased = 1 - Math.pow(1 - progress, 3);
-        node.textContent = view.formatMoney(target * eased);
+        node.textContent = view.formatMoney(from + (target - from) * eased);
         if (progress < 1) requestAnimationFrame(frame);
         else node.textContent = view.formatMoney(target);
       }
       requestAnimationFrame(frame);
     });
+  }
+
+  function stageEntrance(root) {
+    if (reducedMotion) return;
+    const nav = document.querySelector(".sidebar");
+    if (nav && !nav.dataset.risen) {
+      nav.dataset.risen = "1";
+      nav.classList.add("rise-in");
+    }
+    root.querySelectorAll(".my-plan-block, .plan-next").forEach((node, index) => {
+      node.style.animationDelay = `${80 + index * 55}ms`;
+      node.classList.add("rise-in");
+    });
+  }
+
+  function placePill(container, active, className) {
+    if (!container || !active) return;
+    let pill = container.querySelector(`:scope > .${className}`);
+    if (!pill) {
+      pill = document.createElement("span");
+      pill.className = className;
+      pill.setAttribute("aria-hidden", "true");
+      container.appendChild(pill);
+    }
+    const box = container.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    pill.style.width = `${item.width}px`;
+    pill.style.height = `${item.height}px`;
+    pill.style.transform = `translate(${item.left - box.left}px, ${item.top - box.top}px)`;
+  }
+
+  function slideNav() {
+    const sidebar = document.querySelector(".sidebar");
+    placePill(sidebar, sidebar && sidebar.querySelector(".nav-item.active"), "nav-slide");
+    document.querySelectorAll(".inspect-switch, .inspect-ranges").forEach(bar => {
+      placePill(bar, bar.querySelector("[aria-pressed='true']"), "tab-slide");
+    });
+  }
+
+  function openSheet(title, body) {
+    let sheet = document.getElementById("planSheet");
+    if (!sheet) {
+      sheet = document.createElement("div");
+      sheet.id = "planSheet";
+      sheet.className = "plan-sheet";
+      sheet.innerHTML = `<div class="plan-sheet-backdrop" data-sheet-close></div><aside class="plan-sheet-panel" role="dialog" aria-modal="true"><button class="plan-sheet-close" type="button" data-sheet-close>Close</button><h2></h2><p></p></aside>`;
+      document.body.appendChild(sheet);
+    }
+    sheet.querySelector("h2").textContent = title;
+    sheet.querySelector("p").textContent = body;
+    sheet.hidden = false;
+  }
+
+  function closeSheet() {
+    const sheet = document.getElementById("planSheet");
+    if (sheet) sheet.hidden = true;
+  }
+
+  function morphButton(button, saving, done) {
+    if (!button) return;
+    let label = button.querySelector(".morph-label");
+    if (!label) {
+      label = document.createElement("span");
+      label.className = "morph-label";
+      label.textContent = button.textContent.trim();
+      button.textContent = "";
+      const fill = document.createElement("span");
+      fill.className = "morph-fill";
+      button.append(fill, label);
+    }
+    button.classList.add("is-saving");
+    label.textContent = saving;
+    window.setTimeout(() => {
+      button.classList.remove("is-saving");
+      label.textContent = done;
+    }, reducedMotion ? 0 : 460);
   }
 
   function memberKey() {
@@ -490,7 +577,10 @@
       return;
     }
     const button = form.querySelector("[type=submit]");
-    if (button) button.disabled = true;
+    if (button) {
+      button.disabled = true;
+      morphButton(button, "Saving...", "Saved");
+    }
     try {
       const response = await fetch("/api/member/checkins", {
         method: "POST",
@@ -589,12 +679,22 @@
     writeDone(done);
     const card = button.closest(".snapshot-move");
     if (card) card.classList.toggle("done", Boolean(done[id]));
-    button.textContent = done[id] ? "Done this week" : "Mark done";
+    morphButton(button, "Saving...", done[id] ? "Done this week" : "Mark done");
+  });
+
+  document.addEventListener("click", event => {
+    if (event.target.closest("[data-sheet-close]")) closeSheet();
+    const move = event.target.closest(".snapshot-move");
+    if (move && !event.target.closest("button") && document.getElementById(rootId)?.contains(move)) {
+      openSheet(move.querySelector("strong")?.textContent || "This week", move.querySelector("p")?.textContent || "");
+    }
+    const readout = event.target.closest(".inspect-readout");
+    if (readout) openSheet(readout.querySelector(".inspect-when")?.textContent || "This month", readout.innerText);
   });
 
   window.addEventListener("surplus-snapshot-saved", load);
   window.addEventListener("resize", syncCheckinSheet);
-  window.SurplusPlanHome = { reload: load, syncCheckin: syncCheckinSheet, clearDrafts };
+  window.SurplusPlanHome = { reload: load, syncCheckin: syncCheckinSheet, clearDrafts, slideNav };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
   else load();
 })();

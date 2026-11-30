@@ -121,7 +121,7 @@
     const slices = rows.filter(row => row[1] > 0);
     const total = sum(slices, row => row[1]);
     const label = slices.map(row => `${row[0]} ${formatMoney(row[1])}`).join(", ") || "No money assigned yet";
-    const stops = [["#f3e6c0", "#b99a55"], ["#f4ecdc", "#c9b48a"], ["#d9e7d4", "#6f8f68"], ["#f8f3e2", "#d9c7a4"], ["#e6e2dc", "#8d8880"]];
+    const stops = [["#f3e6c0", "#b99a55"], ["#d9d4cc", "#8d8880"], ["#cfc9c0", "#6e6a64"], ["#e7e2da", "#a39e96"], ["#bdb8b0", "#5c5954"]];
     const radius = 36;
     let offset = 0;
     const defs = slices.map((row, index) => gradient(`planSlice${index}`, stops[index % stops.length][0], stops[index % stops.length][1])).join("");
@@ -161,7 +161,7 @@
       const debtTip = `${row[0]} debt ${formatMoney(row[2])}`;
       return `<text x="${x + 22}" y="104" text-anchor="middle" fill="currentColor" font-size="11">${escapeHtml(row[0])}</text>
         <rect class="chart-bar chart-dot" x="${x}" y="${88 - incomeH}" width="18" height="${incomeH}" fill="url(#planIncomeBar)" rx="5" data-tip="${escapeHtml(incomeTip)}" tabindex="0"><title>${escapeHtml(incomeTip)}</title></rect>
-        <rect class="chart-bar chart-dot" x="${x + 24}" y="${88 - debtH}" width="18" height="${debtH}" fill="url(#planDebtBar)" rx="5" data-tip="${escapeHtml(debtTip)}" tabindex="0"><title>${escapeHtml(debtTip)}</title></rect>`;
+        <rect class="chart-bar chart-dot" x="${x + 24}" y="${88 - debtH}" width="18" height="${debtH}" fill="#8a8680" rx="5" data-tip="${escapeHtml(debtTip)}" tabindex="0"><title>${escapeHtml(debtTip)}</title></rect>`;
     }).join("");
     const summary = values.map(row => `${row[0]} income ${formatMoney(row[1])}, debt ${formatMoney(row[2])}`).join(". ");
     return `<section class="snapshot-chart"><h3>Income and debt</h3>
@@ -207,16 +207,13 @@
         <p class="plan-stage-pill">Stage ${escapeHtml(String(stageNumber))} · ${escapeHtml(stageName)}</p>
       </div>
       ${household.stage && household.stage.detail ? `<p class="plan-stage-detail">${escapeHtml(household.stage.detail)}</p>` : ""}
-      <div class="plan-hero-number">
-        <span>Slow-month number</span>
-        <strong class="${slow < 0 ? "bad" : "good"}" data-count="${slow}">${money(slow)}</strong>
-        <p>What's left in a slow month after bills, debt payments, and set-asides.</p>
-      </div>
       <div class="snapshot-cards plan-stats">
+        ${statCard("Slow-month number", formatMoney(slow), slow < 0 ? "bad" : "good", slow)}
         ${statCard("Monthly income", formatMoney(monthly.takeHome), "", monthly.takeHome)}
         ${statCard("Monthly bills", formatMoney(monthly.mustPay), "", monthly.mustPay)}
         ${statCard("Total debt", formatMoney(debt), "", debt)}
       </div>
+      <p class="snapshot-note">What's left in a slow month after bills, debt payments, and set-asides.</p>
       ${household.note ? `<p class="snapshot-note">${escapeHtml(household.note)}</p>` : ""}
       <div class="snapshot-charts">
         ${moneyChart(rows)}
@@ -299,7 +296,7 @@
       return `<article class="snapshot-move${finished ? " done" : ""}">
         <strong>${index + 1}. ${escapeHtml(move.title)}</strong>
         <p>${escapeHtml(move.detail)}</p>
-        <button type="button" data-mark-move="${escapeHtml(id)}">${finished ? "Done this week" : "Mark done"}</button>
+        <button class="btn-morph" type="button" data-mark-move="${escapeHtml(id)}">${finished ? "Done this week" : "Mark done"}</button>
       </article>`;
     }).join("");
   }
@@ -701,7 +698,7 @@
           <div class="checkin-nav">
             <button class="btn btn-ghost" type="button" data-checkin-back hidden>Back</button>
             <button class="btn btn-primary" type="button" data-checkin-next>Continue</button>
-            <button class="btn btn-primary" type="submit">Save this month</button>
+            <button class="btn btn-primary btn-morph" type="submit">Save this month</button>
           </div>
         </form>
       </section>
