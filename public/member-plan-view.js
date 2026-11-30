@@ -266,9 +266,9 @@
     return `${names[Number(match[2]) - 1]} ${Number(match[3])}, ${match[1]}`;
   }
 
-  function moveList(moves, done) {
+  function moveList(moves, done, who) {
     return (moves || []).map((move, index) => {
-      const id = move.id || `move-${index + 1}`;
+      const id = `${who ? `${who}:` : ""}${move.id || `move-${index + 1}`}`;
       const finished = done && done[id];
       return `<article class="snapshot-move${finished ? " done" : ""}">
         <strong>${index + 1}. ${escapeHtml(move.title)}</strong>
@@ -282,7 +282,7 @@
     if (plan.follows === "each-person" && plan.people) {
       const groups = ["me", "partner"].filter(who => plan.people[who] && plan.people[who].plan).map(who => {
         const person = plan.people[who];
-        return `<h3>${escapeHtml(person.label)}</h3><div class="snapshot-move-row">${moveList(person.plan.moves, done)}</div>`;
+        return `<h3>${escapeHtml(person.label)}</h3><div class="snapshot-move-row">${moveList(person.plan.moves, done, who)}</div>`;
       }).join("");
       return `<section class="my-plan-block" id="weekMoves"><h2>This week's 3 moves</h2><p class="snapshot-note">Each person has their own 3 moves. Marking one done stays on this device until next week.</p>${groups}</section>`;
     }

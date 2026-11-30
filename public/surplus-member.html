@@ -5199,18 +5199,8 @@ function resolveNextAction(){
   const resumeLesson = getResumeLessonAction();
   if (resumeLesson) return resumeLesson;
 
-  const accountability = getAccountability();
-  const firstDailyAction = accountability.daily.actions.find(item => !item.completedAt);
   const courseComplete = MODULES.every(isModuleComplete);
   if (courseComplete) {
-    if (firstDailyAction) {
-      return {
-        type:'daily-action', title:'Today\'s action', description:firstDailyAction.text,
-        ctaLabel:'Open Goals', target:'goals', context:'Daily accountability', memberInput:true
-      };
-    }
-    const weeklyAction = getWeeklyGoalAction(accountability);
-    if (weeklyAction) return weeklyAction;
     return {
       type:'tool-review', title:'Review your Money System',
       description:'Use your Money System Planner to review your current plan and make your next dollars intentional.',
@@ -5233,16 +5223,6 @@ function resolveNextAction(){
       context:`Module ${completedModuleMissingTool.n} tool`
     };
   }
-
-  if (firstDailyAction) {
-    return {
-      type:'daily-action', title:'Today\'s action', description:firstDailyAction.text,
-      ctaLabel:'Open Goals', target:'goals', context:'Daily accountability', memberInput:true
-    };
-  }
-
-  const weeklyAction = getWeeklyGoalAction(accountability);
-  if (weeklyAction) return weeklyAction;
 
   const nextModule = getNextModule();
   if (nextModule) {
@@ -5274,7 +5254,6 @@ function runNextAction(){
   if (action.target === 'lesson') return openModuleDetail(action.moduleId, action.lessonId);
   if (action.target === 'module') return openModuleDetail(action.moduleId);
   if (action.target === 'tool') return openMemberTool(action.toolName);
-  if (action.target === 'goals') return navigateTo('goals');
 }
 
 function renderBuildPlan(action){
@@ -5471,7 +5450,10 @@ function applyMember(member){
         : 'Your goal migration could not be saved. Please refresh and try again.');
     });
   }
-  setTimeout(() => { if (window.SurplusSnapshot) SurplusSnapshot.onMemberReady(); }, 250);
+  setTimeout(() => {
+    if (window.SurplusSnapshot) SurplusSnapshot.onMemberReady();
+    if (window.SurplusPlanHome) SurplusPlanHome.reload();
+  }, 250);
 }
 
 async function initializeMemberAccess(){
