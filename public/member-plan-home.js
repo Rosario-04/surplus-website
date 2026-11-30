@@ -46,10 +46,151 @@
     enhance(progress);
   }
 
+  function bindInspect(root) {
+    const view = window.SurplusPlanView;
+    if (!view) return;
+    root.querySelectorAll("[data-inspect]").forEach(setupInspect);
+
+    function setupInspect(host) {
+      const dataNode = host.querySelector(".inspect-json");
+      if (!dataNode || host.dataset.ready === "true") return;
+      host.dataset.ready = "true";
+      let model;
+      try {
+        model = JSON.parse(dataNode.textContent || "{}");
+      } catch (error) {
+        return;
+      }
+      const state = { metric: model.metric || "savings", range: "all" };
+      const plot = host.querySelector(".inspect-plot");
+      const readout = host.querySelector(".inspect-readout");
+      const rule = host.querySelector(".inspect-rule");
+
+      function visiblePoints() {
+        return view.filterHistory(model.points || [], state.range);
+      }
+
+      function metric() {
+        return (view.historyMetrics(model.points || []).find(item => item.id === state.metric)) || view.defaultHistoryMetric(model.points || []);
+      }
+
+      function knownPoints() {
+        const current = metric();
+        return visiblePoints().map((point, index) => ({ point, index, value: view.metricValue(point, current) })).filter(item => item.value != null);
+      }
+
+      function paint(selectedIndex) {
+        const current = metric();
+        const rows = visiblePoints();
+        if (!current || !plot) return;
+        const svg = plot.querySelector("svg");
+        const next = view.historySvg(rows, current, selectedIndex);
+        if (svg) svg.outerHTML = next;
+        else plot.insertAdjacentHTML("afterbegin", next);
+        const known = knownPoints();
+        const selected = known.find(item => item.index === selectedIndex) || known[known.length - 1];
+        if (readout && selected) {
+          const previous = known.filter(item => item.index < selected.index).pop() || null;
+          const change = previous ? view.historyChange(selected.value, previous.value, current) : { text: "Only one record so far.", tone: "flat" };
+          readout.innerHTML = `<p class="inspect-when">${escapeText(selected.point.label)}</p><p class="inspect-value">${escapeText(view.formatMoney(selected.value))}</p>${previous ? `<p class="inspect-prior">Previous record, ${escapeText(previous.point.label)}: ${escapeText(view.formatMoney(previous.value))}</p>` : ""}<p class="inspect-change ${change.tone}">${escapeText(change.text)}</p>`;
+        }
+        if (rule && selected && rows.length) {
+          const left = rows.length === 1 ? 50 : (selected.index / (rows.length - 1)) * 100;
+          rule.hidden = false;
+          rule.style.left = `${left}%`;
+        }
+        host.querySelectorAll("[data-inspect-metric]").forEach(button => {
+          button.setAttribute("aria-pressed", button.dataset.inspectMetric === current.id ? "true" : "false");
+        });
+      }
+
+      function selectAt(clientX) {
+        const rows = visiblePoints();
+        const known = knownPoints();
+        if (!plot || !known.length) return;
+        const box = plot.getBoundingClientRect();
+        const pad = 16;
+        const ratio = rows.length === 1 ? 0 : Math.max(0, Math.min(1, (clientX - box.left - pad) / Math.max(1, box.width - pad * 2)));
+        const index = rows.length === 1 ? 0 : Math.round(ratio * (rows.length - 1));
+        let nearest = known[0];
+        known.forEach(item => {
+          if (Math.abs(item.index - index) < Math.abs(nearest.index - index)) nearest = item;
+        });
+        paint(nearest.index);
+      }
+
+      host.addEventListener("click", event => {
+        const metricButton = event.target.closest("[data-inspect-metric]");
+        const rangeButton = event.target.closest("[data-inspect-range]");
+        if (metricButton) {
+          state.metric = metricButton.dataset.inspectMetric;
+          host.querySelectorAll("[data-inspect-metric]").forEach(button => button.setAttribute("aria-pressed", button === metricButton ? "true" : "false"));
+          paint();
+        }
+        if (rangeButton) {
+          state.range = rangeButton.dataset.inspectRange;
+          host.querySelectorAll("[data-inspect-range]").forEach(button => button.setAttribute("aria-pressed", button === rangeButton ? "true" : "false"));
+          paint();
+        }
+      });
+
+      let drag = null;
+      plot.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal: event.pointerType === "mouse" };
+        if (event.pointerType === "mouse") selectAt(event.clientX);
+      });
+      plot.addEventListener("pointermove", event => {
+        if (event.pointerType === "mouse" && !drag) {
+          selectAt(event.clientX);
+          return;
+        }
+        if (!drag || event.pointerId !== drag.id) return;
+        const dx = Math.abs(event.clientX - drag.x);
+        const dy = Math.abs(event.clientY - drag.y);
+        if (!drag.horizontal) {
+          if (dx < 10 && dy < 10) return;
+          if (dy > dx) {
+            drag = null;
+            return;
+          }
+          drag.horizontal = true;
+        }
+        if (event.cancelable) event.preventDefault();
+        selectAt(event.clientX);
+      }, { passive: false });
+      function endDrag(event) {
+        if (drag && event.pointerId === drag.id) drag = null;
+      }
+      plot.addEventListener("pointerup", endDrag);
+      plot.addEventListener("pointercancel", endDrag);
+      plot.addEventListener("keydown", event => {
+        const known = knownPoints();
+        if (!known.length) return;
+        const currentLeft = parseFloat(rule && rule.style.left || "100");
+        const rows = visiblePoints();
+        const currentIndex = rows.length <= 1 ? 0 : Math.round((currentLeft / 100) * (rows.length - 1));
+        const place = known.findIndex(item => item.index >= currentIndex);
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          const step = event.key === "ArrowRight" ? 1 : -1;
+          const next = known[Math.max(0, Math.min(known.length - 1, (place < 0 ? known.length - 1 : place) + step))];
+          if (next) paint(next.index);
+        }
+      });
+      paint();
+    }
+  }
+
+  function escapeText(value) {
+    return String(value == null ? "" : value).replace(/[&<>]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[character]));
+  }
+
   function enhance(root) {
     if (!root) return;
     reveal(root);
     countUp(root);
+    bindInspect(root);
     const form = root.querySelector("#checkinForm");
     if (form) prepareCheckin(form);
     syncCheckinSheet();

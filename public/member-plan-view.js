@@ -132,7 +132,10 @@
       offset += length;
       return circle;
     }).join("") : `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="currentColor" stroke-opacity="0.2" stroke-width="16"></circle>`;
-    const legend = slices.map((row, index) => `<li><i style="background:${SLICE_COLORS[index % SLICE_COLORS.length]}"></i><span>${escapeHtml(row[0])}</span><b>${money(row[1])}</b></li>`).join("");
+    const legend = slices.map((row, index) => {
+      const share = total > 0 ? Math.round(row[1] / total * 100) : 0;
+      return `<li><i style="background:${SLICE_COLORS[index % SLICE_COLORS.length]}"></i><span>${escapeHtml(row[0])}</span><b>${money(row[1])} · ${share}%</b></li>`;
+    }).join("");
     return `<section class="snapshot-chart"><h3>Where the month goes</h3>
       <div class="snapshot-donut">
         <svg viewBox="0 0 112 112" role="img" aria-label="Where the monthly money goes: ${escapeHtml(label)}"><title>Where the monthly money goes</title><defs>${defs}</defs><g transform="rotate(-90 56 56)">${rings}</g></svg>
@@ -203,6 +206,7 @@
         </div>
         <p class="plan-stage-pill">Stage ${escapeHtml(String(stageNumber))} · ${escapeHtml(stageName)}</p>
       </div>
+      ${household.stage && household.stage.detail ? `<p class="plan-stage-detail">${escapeHtml(household.stage.detail)}</p>` : ""}
       <div class="plan-hero-number">
         <span>Slow-month number</span>
         <strong class="${slow < 0 ? "bad" : "good"}" data-count="${slow}">${money(slow)}</strong>
@@ -339,7 +343,9 @@
     const nudge = Array.isArray(checkins) && checkinDue(checkins, options && options.now)
       ? `<div class="snapshot-banner plan-next"><div><strong>This month's check-in</strong><p>About 2 minutes. Debt left, cash savings, and side income for this month.</p></div><button class="btn btn-primary" type="button" data-open-progress>Start</button></div>`
       : "";
-    return `${nudge}${planSection(plan)}${sinceSection(started, snapshot, checkins)}${movesSection(plan, options && options.done)}
+    const history = Array.isArray(checkins) ? inspectChart(progressPoints(started, snapshot, checkins)) : "";
+    const historyBlock = history ? `<section class="my-plan-block plan-reveal" id="planHistory"><h2>Over time</h2>${history}</section>` : "";
+    return `${nudge}${planSection(plan)}${historyBlock}${sinceSection(started, snapshot, checkins)}${movesSection(plan, options && options.done)}
       <p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p>`;
   }
 
@@ -357,8 +363,15 @@
     return (checkins || []).slice().sort((a, b) => String(a.month).localeCompare(String(b.month))).pop() || null;
   }
 
+  function finiteOrNull(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
   function progressPoints(startedSnapshot, currentSnapshot, checkins) {
-    const start = snapshotPoint(startedSnapshot || currentSnapshot);
+    const source = startedSnapshot || currentSnapshot;
+    const start = snapshotPoint(source);
+    const household = source && source.plan && source.plan.household || {};
     const byMonth = new Map();
     const startMonth = String(start.at || "").slice(0, 7);
     if (startMonth) {
@@ -367,59 +380,219 @@
         label: dateLabel(`${startMonth}-01`) || "Start",
         debt: start.debt,
         savings: start.savings,
-        net: start.savings - start.debt
+        net: start.savings - start.debt,
+        debtKnown: true,
+        savingsKnown: true,
+        surplus: finiteOrNull(household.slowMonthNumber),
+        expenses: finiteOrNull(household.monthly && household.monthly.mustPay),
+        income: null,
+        side: null
       });
     }
     (checkins || []).slice().sort((a, b) => String(a.month).localeCompare(String(b.month))).forEach(row => {
       const key = String(row.month || "").slice(0, 7);
       if (!key) return;
       const previous = [...byMonth.values()].filter(point => point.sort < key).sort((a, b) => a.sort.localeCompare(b.sort)).pop() || start;
-      const debt = row.debtTotal == null ? previous.debt : Number(row.debtTotal);
-      const savings = row.savingsTotal == null ? previous.savings : Number(row.savingsTotal);
+      const existing = byMonth.get(key);
+      const debtKnown = row.debtTotal != null;
+      const savingsKnown = row.savingsTotal != null;
+      const debt = debtKnown ? Number(row.debtTotal) : previous.debt;
+      const savings = savingsKnown ? Number(row.savingsTotal) : previous.savings;
       byMonth.set(key, {
         sort: key,
         label: dateLabel(row.month) || row.month,
         debt,
         savings,
-        net: savings - debt
+        net: savings - debt,
+        debtKnown: debtKnown || Boolean(existing && existing.debtKnown),
+        savingsKnown: savingsKnown || Boolean(existing && existing.savingsKnown),
+        surplus: existing && existing.surplus != null ? existing.surplus : null,
+        expenses: existing && existing.expenses != null ? existing.expenses : null,
+        income: row.takeHome == null ? (existing ? existing.income : null) : Number(row.takeHome),
+        side: row.sideIncome == null ? null : Number(row.sideIncome)
       });
     });
-    return [...byMonth.values()].sort((a, b) => a.sort.localeCompare(b.sort));
+    return [...byMonth.values()].sort((a, b) => a.sort.localeCompare(b.sort)).map(point => ({
+      ...point,
+      netKnown: Boolean(point.debtKnown && point.savingsKnown)
+    }));
   }
 
-  function lineChart(points) {
-    const width = 360;
-    const height = 190;
-    const pad = 28;
-    const values = points.flatMap(point => [point.debt, point.net]);
-    const min = Math.min(0, ...values);
-    const max = Math.max(1, ...values);
-    const x = index => pad + (points.length === 1 ? (width - pad * 2) / 2 : index * (width - pad * 2) / (points.length - 1));
-    const y = value => height - pad - ((value - min) / (max - min)) * (height - pad * 2);
-    const path = key => points.map((point, index) => `${index ? "L" : "M"}${x(index).toFixed(1)},${y(point[key]).toFixed(1)}`).join(" ");
-    const area = points.length > 1
-      ? `${path("net")} L${x(points.length - 1).toFixed(1)},${(height - pad).toFixed(1)} L${x(0).toFixed(1)},${(height - pad).toFixed(1)} Z`
-      : "";
-    const dots = (key, color) => points.map((point, index) => {
-      const name = key === "debt" ? "Debt" : "Net worth";
-      const tip = `${point.label}: ${name} ${formatMoney(point[key])}`;
-      return `<circle class="chart-dot" tabindex="0" cx="${x(index).toFixed(1)}" cy="${y(point[key]).toFixed(1)}" r="4" fill="${color}" data-tip="${escapeHtml(tip)}"><title>${escapeHtml(tip)}</title></circle>`;
-    }).join("");
-    const labels = points.map((point, index) => `<text x="${x(index).toFixed(1)}" y="${height - 8}" text-anchor="middle" fill="currentColor" font-size="11">${escapeHtml(point.label.split(" ")[0].slice(0, 3))}</text>`).join("");
-    const summary = points.map(point => `${point.label}: debt ${formatMoney(point.debt)}, net worth ${formatMoney(point.net)}`).join(". ");
-    return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Debt and net worth over time. ${escapeHtml(summary)}">
-      <title>Debt and net worth over time</title>
-      <defs>
-        ${gradient("planDebtStroke", "#f3d0d0", "#c47b7b")}
-        ${gradient("planNetStroke", "#f3e6c0", "#b99a55")}
-        <linearGradient id="planNetFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b99a55" stop-opacity="0.34"/><stop offset="1" stop-color="#b99a55" stop-opacity="0"/></linearGradient>
-      </defs>
-      <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="currentColor" stroke-opacity="0.16"></line>
-      ${area ? `<path class="chart-area" d="${area}" fill="url(#planNetFill)" stroke="none"></path>` : ""}
-      <path class="chart-line" pathLength="1" d="${path("debt")}" fill="none" stroke="url(#planDebtStroke)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
-      <path class="chart-line" pathLength="1" d="${path("net")}" fill="none" stroke="url(#planNetStroke)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation-delay:.12s"></path>
-      ${dots("debt", "#c47b7b")}${dots("net", "#c4a15a")}${labels}
+  const HISTORY_METRICS = [
+    { id: "surplus", label: "Surplus", key: "surplus", good: "up" },
+    { id: "savings", label: "Savings", key: "savings", good: "up", known: "savingsKnown" },
+    { id: "debt", label: "Debt", key: "debt", good: "down", known: "debtKnown" },
+    { id: "income", label: "Income", key: "income", good: "up" },
+    { id: "expenses", label: "Expenses", key: "expenses", good: "down" },
+    { id: "side", label: "Side income", key: "side", good: "up" },
+    { id: "net", label: "Net worth", key: "net", good: "up", known: "netKnown" }
+  ];
+
+  function metricValue(point, metric) {
+    if (!point || !metric) return null;
+    if (metric.known && point[metric.known] === false) return null;
+    const value = point[metric.key];
+    return Number.isFinite(value) ? value : null;
+  }
+
+  function monthDistance(earlier, later) {
+    const a = String(earlier || "").split("-").map(Number);
+    const b = String(later || "").split("-").map(Number);
+    if (a.length < 2 || b.length < 2) return 0;
+    return (b[0] - a[0]) * 12 + (b[1] - a[1]);
+  }
+
+  function historyMetrics(points) {
+    return HISTORY_METRICS.filter(metric => (points || []).some(point => metricValue(point, metric) != null));
+  }
+
+  function historyRanges(points) {
+    const rows = points || [];
+    if (rows.length < 2) return [];
+    const span = monthDistance(rows[0].sort, rows[rows.length - 1].sort);
+    const ranges = [];
+    if (span > 12) ranges.push({ id: "12", label: "1Y" });
+    if (span > 6) ranges.push({ id: "6", label: "6M" });
+    if (ranges.length) ranges.push({ id: "all", label: "All" });
+    return ranges;
+  }
+
+  function filterHistory(points, rangeId) {
+    const rows = points || [];
+    const months = Number(rangeId);
+    if (!months || rows.length < 2) return rows;
+    const end = rows[rows.length - 1].sort;
+    return rows.filter(point => monthDistance(point.sort, end) <= months);
+  }
+
+  function defaultHistoryMetric(points) {
+    const metrics = historyMetrics(points);
+    return metrics.find(metric => (points || []).filter(point => metricValue(point, metric) != null).length > 1) || metrics[0] || null;
+  }
+
+  function historyChange(current, previous, metric) {
+    if (!Number.isFinite(current) || !Number.isFinite(previous)) {
+      return { text: "Only one record so far.", tone: "flat" };
+    }
+    const delta = current - previous;
+    if (delta === 0) return { text: "Same as the previous record.", tone: "flat" };
+    const up = delta > 0;
+    const tone = metric.good === "down" ? (up ? "bad" : "good") : (up ? "good" : "bad");
+    let percent = "";
+    if (previous !== 0) {
+      const value = Math.abs(delta / Math.abs(previous) * 100);
+      percent = ` · ${value >= 10 ? Math.round(value) : value.toFixed(1)}%`;
+    }
+    return { text: `${up ? "Up" : "Down"} ${formatMoney(Math.abs(delta))} from the previous record${percent}`, tone };
+  }
+
+  function historySvg(points, metric, selectedIndex) {
+    const width = 640;
+    const height = 188;
+    const padX = 16;
+    const padTop = 18;
+    const padBottom = 28;
+    const known = (points || []).map((point, index) => ({ index, value: metricValue(point, metric) })).filter(item => item.value != null);
+    const summary = known.map(item => `${points[item.index].label} ${formatMoney(item.value)}`).join(". ") || "No records yet";
+    const label = metric ? metric.label : "History";
+    if (!known.length) {
+      return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(label)}. No records yet."><title>${escapeHtml(label)}</title></svg>`;
+    }
+    const nums = known.map(item => item.value);
+    let min = Math.min(...nums);
+    let max = Math.max(...nums);
+    if (min === max) {
+      const pad = Math.abs(min) * 0.25 || 1;
+      min -= pad;
+      max += pad;
+    } else {
+      const pad = (max - min) * 0.14;
+      min -= pad;
+      max += pad;
+    }
+    const x = index => {
+      if (points.length === 1) return width / 2;
+      return padX + index * (width - padX * 2) / (points.length - 1);
+    };
+    const y = value => padTop + (1 - (value - min) / (max - min)) * (height - padTop - padBottom);
+    const baseline = y(0);
+    const showZero = min < 0 && max > 0;
+    const segments = [];
+    known.forEach(item => {
+      const previous = segments[segments.length - 1];
+      const prevItem = previous && previous[previous.length - 1];
+      const nextMonth = prevItem && monthDistance(points[prevItem.index].sort, points[item.index].sort) === 1;
+      if (nextMonth) previous.push(item);
+      else segments.push([item]);
+    });
+    const path = segments.map(segment => segment.map((item, index) => `${index ? "L" : "M"}${x(item.index).toFixed(1)},${y(item.value).toFixed(1)}`).join("")).join(" ");
+    const floor = height - padBottom;
+    const area = segments.filter(segment => segment.length > 1).map(segment => {
+      const line = segment.map((item, index) => `${index ? "L" : "M"}${x(item.index).toFixed(1)},${y(item.value).toFixed(1)}`).join("");
+      const end = x(segment[segment.length - 1].index).toFixed(1);
+      const begin = x(segment[0].index).toFixed(1);
+      return `${line} L${end},${floor.toFixed(1)} L${begin},${floor.toFixed(1)} Z`;
+    }).join(" ");
+    const last = known.find(item => item.index === selectedIndex) || known[known.length - 1];
+    const ticks = points.length <= 8 ? points.map((_, index) => index) : [0, Math.floor((points.length - 1) / 2), points.length - 1];
+    const labels = [...new Set(ticks)].map(index => `<text x="${x(index).toFixed(1)}" y="${height - 8}" text-anchor="${index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"}" fill="currentColor" font-size="12">${escapeHtml(points[index].label.split(" ")[0].slice(0, 3))}</text>`).join("");
+    const dots = known.map(item => `<circle cx="${x(item.index).toFixed(1)}" cy="${y(item.value).toFixed(1)}" r="${item.index === last.index ? 4.5 : 3.25}" fill="${item.index === last.index ? "#f4efe6" : "#d7c49a"}" stroke="${item.index === last.index ? "#d7c49a" : "none"}" stroke-width="2"></circle>`).join("");
+    const gid = `hist-${metric.id}-${points.length}-${known.length}`;
+    return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(label)} over time. ${escapeHtml(summary)}">
+      <title>${escapeHtml(label)} over time</title>
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4a36a" stop-opacity="0.28"/><stop offset="1" stop-color="#c4a36a" stop-opacity="0"/></linearGradient></defs>
+      ${showZero ? `<line x1="${padX}" y1="${baseline.toFixed(1)}" x2="${width - padX}" y2="${baseline.toFixed(1)}" stroke="currentColor" stroke-opacity="0.18"></line>` : `<line x1="${padX}" y1="${height - padBottom}" x2="${width - padX}" y2="${height - padBottom}" stroke="currentColor" stroke-opacity="0.12"></line>`}
+      ${known.length > 1 ? `<path class="chart-area" d="${area}" fill="url(#${gid})" stroke="none"></path><path class="chart-line" pathLength="1" d="${path}" fill="none" stroke="#d7c49a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"></path>` : ""}
+      ${dots}
+      ${labels}
     </svg>`;
+  }
+
+  function historyReadout(points, metric) {
+    const known = (points || []).map((point, index) => ({ point, index, value: metricValue(point, metric) })).filter(item => item.value != null);
+    if (!known.length || !metric) return `<p class="inspect-when">No records yet</p>`;
+    const selected = known[known.length - 1];
+    const previous = known.length > 1 ? known[known.length - 2] : null;
+    const change = previous ? historyChange(selected.value, previous.value, metric) : { text: "Only one record so far.", tone: "flat" };
+    const prior = previous ? `<p class="inspect-prior">Previous record, ${escapeHtml(previous.point.label)}: ${money(previous.value)}</p>` : "";
+    return `<p class="inspect-when">${escapeHtml(selected.point.label)}</p><p class="inspect-value">${money(selected.value)}</p>${prior}<p class="inspect-change ${change.tone}">${escapeHtml(change.text)}</p>`;
+  }
+
+  function inspectChart(points) {
+    const metrics = historyMetrics(points);
+    if (!metrics.length) return "";
+    const metric = defaultHistoryMetric(points);
+    const ranges = historyRanges(points);
+    const model = {
+      points: (points || []).map(point => ({
+        sort: point.sort,
+        label: point.label,
+        debt: point.debt,
+        savings: point.savings,
+        net: point.net,
+        debtKnown: point.debtKnown !== false,
+        savingsKnown: point.savingsKnown !== false,
+        netKnown: point.netKnown !== false,
+        surplus: point.surplus,
+        expenses: point.expenses,
+        income: point.income,
+        side: point.side
+      })),
+      metric: metric.id
+    };
+    const switches = metrics.map(item => `<button type="button" data-inspect-metric="${item.id}" aria-pressed="${item.id === metric.id ? "true" : "false"}">${escapeHtml(item.label)}</button>`).join("");
+    const rangeButtons = ranges.map(item => `<button type="button" data-inspect-range="${item.id}" aria-pressed="${item.id === "all" ? "true" : "false"}">${escapeHtml(item.label)}</button>`).join("");
+    return `<div class="inspect" data-inspect>
+      <div class="inspect-switch" role="tablist" aria-label="Chart metric">${switches}</div>
+      ${rangeButtons ? `<div class="inspect-ranges" role="group" aria-label="Time range">${rangeButtons}</div>` : ""}
+      <div class="inspect-readout">${historyReadout(points, metric)}</div>
+      <div class="inspect-plot" tabindex="0" role="group" aria-label="${escapeHtml(metric.label)} chart. Move across the line to read a month.">
+        ${historySvg(points, metric)}
+        <div class="inspect-rule" hidden></div>
+      </div>
+      <p class="inspect-foot">Only saved records are drawn. A missing month is a gap.</p>
+      <script type="application/json" class="inspect-json">${JSON.stringify(model).replace(/</g, "\\u003c")}</script>
+    </div>`;
   }
 
   function milestones(startedSnapshot, currentSnapshot, checkins) {
@@ -536,9 +709,7 @@
         <section class="my-plan-block plan-reveal">
           <h2>Debt and net worth</h2>
           <p class="snapshot-note">Net worth here is cash savings minus debt. The line connects the months you check in. A skipped month is not a penalty.</p>
-          <div class="snapshot-chart">${lineChart(points)}
-            <ul class="snapshot-legend"><li><i style="background:#c47b7b"></i>Debt</li><li><i style="background:#c4a15a"></i>Net worth</li></ul>
-          </div>
+          <div class="snapshot-chart inspect-host">${inspectChart(points)}</div>
           ${sheet("The numbers", `<table class="snapshot-table"><caption>Debt, savings, and net worth by month</caption><thead><tr><th>Month</th><th class="num">Debt</th><th class="num">Savings</th><th class="num">Net worth</th></tr></thead><tbody>${rows}</tbody></table>`)}
         </section>
         <section class="my-plan-block plan-reveal">
@@ -572,6 +743,14 @@
     checkinDue,
     checkinsThisMonth,
     snapshotPoint,
-    monthKey
+    monthKey,
+    historyMetrics,
+    historyRanges,
+    filterHistory,
+    historySvg,
+    historyReadout,
+    historyChange,
+    metricValue,
+    defaultHistoryMetric
   };
 });

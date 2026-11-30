@@ -1612,6 +1612,32 @@
   .snapshot-cards.plan-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
   .plan-stats .snapshot-card:last-child{grid-column:auto}
   .plan-progress{display:grid; gap:16px}
+  .inspect{min-width:0}
+  .inspect-switch,.inspect-ranges{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px}
+  .inspect-switch button,.inspect-ranges button{
+    min-height:36px; padding:0 12px; border-radius:999px; border:1px solid rgba(255,255,255,.12);
+    background:transparent; color:var(--ink-dim); font:inherit; font-size:13px; font-weight:560; cursor:pointer;
+  }
+  .inspect-switch button[aria-pressed="true"],.inspect-ranges button[aria-pressed="true"]{
+    color:var(--ink); border-color:rgba(215,196,154,.65); background:rgba(215,196,154,.12);
+  }
+  .inspect-readout{min-height:72px; margin:0 0 6px}
+  .inspect-when,.inspect-prior,.inspect-change,.inspect-foot{margin:0; color:var(--ink-dim); font-size:13px; line-height:1.4}
+  .inspect-value{margin:2px 0; font-size:28px; font-weight:600; letter-spacing:-.03em; line-height:1.1; font-variant-numeric:tabular-nums}
+  .inspect-change.good{color:#9dcea0}
+  .inspect-change.bad{color:#f0a3a3}
+  .inspect-plot{position:relative; touch-action:pan-y; cursor:crosshair; outline:none}
+  .inspect-plot:focus-visible{outline:2px solid var(--gold-bright); outline-offset:3px}
+  .inspect-rule{position:absolute; top:12px; bottom:28px; width:1px; background:rgba(244,239,230,.5); transform:translateX(-50%); pointer-events:none}
+  .inspect-foot{margin-top:6px}
+  .plan-stage-detail{margin:8px 0 0; max-width:36rem; color:var(--ink-dim); font-size:13px; line-height:1.4}
+  #section-home .continue-thumb{height:48px}
+  #section-home .continue-body{padding:14px 16px 16px}
+  #section-home .home-grid{margin-top:4px}
+  .snapshot-move button{display:inline-flex; align-items:center; min-height:44px}
+  [data-theme="light"] .inspect-change.good{color:var(--good)}
+  [data-theme="light"] .inspect-change.bad{color:var(--bad)}
+  [data-theme="light"] .inspect-switch button,[data-theme="light"] .inspect-ranges button{border-color:rgba(58,47,31,.16)}
   .checkin-lead{margin-bottom:16px}
   .checkin-lead h2{margin-bottom:8px}
   .checkin-complete{
