@@ -179,31 +179,11 @@
     </section>`;
   }
 
-  function planSection(plan) {
+  function planHeroHtml(plan) {
     const household = plan.household || {};
     const monthly = household.monthly || {};
-    const yearly = household.yearly || {};
-    const streams = household.streams || [];
     const slow = Number(household.slowMonthNumber) || 0;
     const rows = splitRows(household);
-    const checks = checksEachMonth(streams);
-    const sameFrequency = streams.length > 0 && streams.every(stream => stream.frequency === streams[0].frequency);
-    const withPartner = plan.householdType === "with_partner" && plan.people && plan.people.partner;
-    const splitBody = rows.map(([label, amount]) => `<tr>
-      <th scope="row">${escapeHtml(label)}</th>
-      <td class="num">${money(amount / (checks || 1))}</td>
-      <td class="num">${money(amount)}</td>
-      <td class="num">${money(amount * 12)}</td>
-    </tr>`).join("");
-    const splitTotal = sum(rows, row => row[1]);
-    const yearlyRows = [
-      ["Must-pay bills", yearly.mustPay],
-      ["Debt payments", yearly.debtMinimums],
-      ["Set-asides", yearly.setAsides],
-      ["Slow-month number", yearly.slowMonthNumber],
-      ["Side income", yearly.sideIncome]
-    ];
-    const people = peopleTable(plan, withPartner, monthly, rows);
     const stageNumber = household.stage && household.stage.number || "";
     const stageName = household.stage && household.stage.name || "Not set";
     const debt = debtTotal(plan);
@@ -228,20 +208,51 @@
         ${moneyChart(rows, monthly.takeHome)}
         ${coupleChart(plan)}
       </div>
-      ${sheet("Paycheck split", `<table class="snapshot-table">
-        <caption>Where each paycheck goes${sameFrequency ? "" : ". Per paycheck is averaged because the paychecks come on different schedules."}</caption>
-        <thead><tr><th>Bucket</th><th class="num">Per paycheck</th><th class="num">Monthly</th><th class="num">Yearly</th></tr></thead>
-        <tbody>${splitBody}</tbody>
-        <tfoot><tr><th scope="row">Total</th><td class="num">${money(splitTotal / (checks || 1))}</td><td class="num">${money(splitTotal)}</td><td class="num">${money(splitTotal * 12)}</td></tr></tfoot>
-      </table>`)}
-      ${sheet("Over a year", `<table class="snapshot-table">
-        <caption>Yearly totals calculated from the monthly plan</caption>
-        <thead><tr><th>Item</th><th class="num">Yearly</th></tr></thead>
-        <tbody>${yearlyRows.map(([label, amount]) => `<tr><th scope="row">${escapeHtml(label)}</th><td class="num">${money(amount)}</td></tr>`).join("")}</tbody>
-        <tfoot><tr><th scope="row">Total take-home</th><td class="num">${money(yearly.takeHome)}</td></tr></tfoot>
-      </table>`)}
-      ${people}
     </section>`;
+  }
+
+  function planDetailTablesHtml(plan) {
+    const household = plan.household || {};
+    const monthly = household.monthly || {};
+    const yearly = household.yearly || {};
+    const streams = household.streams || [];
+    const rows = splitRows(household);
+    const checks = checksEachMonth(streams);
+    const sameFrequency = streams.length > 0 && streams.every(stream => stream.frequency === streams[0].frequency);
+    const withPartner = plan.householdType === "with_partner" && plan.people && plan.people.partner;
+    const splitBody = rows.map(([label, amount]) => `<tr>
+      <th scope="row">${escapeHtml(label)}</th>
+      <td class="num">${money(amount / (checks || 1))}</td>
+      <td class="num">${money(amount)}</td>
+      <td class="num">${money(amount * 12)}</td>
+    </tr>`).join("");
+    const splitTotal = sum(rows, row => row[1]);
+    const yearlyRows = [
+      ["Must-pay bills", yearly.mustPay],
+      ["Debt payments", yearly.debtMinimums],
+      ["Set-asides", yearly.setAsides],
+      ["Slow-month number", yearly.slowMonthNumber],
+      ["Side income", yearly.sideIncome]
+    ];
+    const people = peopleTable(plan, withPartner, monthly, rows);
+    return `<details class="my-plan-block plan-reveal plan-detail-tables" id="myPlanTables">
+      <summary><span>Paycheck split, yearly totals, and each person's breakdown</span><span class="plan-detail-toggle" aria-hidden="true"></span></summary>
+      <div class="plan-detail-body">
+        ${sheet("Paycheck split", `<table class="snapshot-table">
+          <caption>Where each paycheck goes${sameFrequency ? "" : ". Per paycheck is averaged because the paychecks come on different schedules."}</caption>
+          <thead><tr><th>Bucket</th><th class="num">Per paycheck</th><th class="num">Monthly</th><th class="num">Yearly</th></tr></thead>
+          <tbody>${splitBody}</tbody>
+          <tfoot><tr><th scope="row">Total</th><td class="num">${money(splitTotal / (checks || 1))}</td><td class="num">${money(splitTotal)}</td><td class="num">${money(splitTotal * 12)}</td></tr></tfoot>
+        </table>`)}
+        ${sheet("Over a year", `<table class="snapshot-table">
+          <caption>Yearly totals calculated from the monthly plan</caption>
+          <thead><tr><th>Item</th><th class="num">Yearly</th></tr></thead>
+          <tbody>${yearlyRows.map(([label, amount]) => `<tr><th scope="row">${escapeHtml(label)}</th><td class="num">${money(amount)}</td></tr>`).join("")}</tbody>
+          <tfoot><tr><th scope="row">Total take-home</th><td class="num">${money(yearly.takeHome)}</td></tr></tfoot>
+        </table>`)}
+        ${people}
+      </div>
+    </details>`;
   }
 
   function peopleTable(plan, withPartner, monthly, rows) {
@@ -351,7 +362,7 @@
       : "";
     const history = Array.isArray(checkins) ? inspectChart(progressPoints(started, snapshot, checkins)) : "";
     const historyBlock = history ? `<section class="my-plan-block plan-reveal" id="planHistory"><h2>Over time</h2>${history}</section>` : "";
-    return `${nudge}${planSection(plan)}${historyBlock}${sinceSection(started, snapshot, checkins)}${movesSection(plan, options && options.done)}
+    return `${nudge}${planHeroHtml(plan)}${movesSection(plan, options && options.done)}${sinceSection(started, snapshot, checkins)}${historyBlock}${planDetailTablesHtml(plan)}
       <p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p>`;
   }
 

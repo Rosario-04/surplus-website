@@ -60,6 +60,19 @@ test("the home plan uses tables, cards, and this week's moves", () => {
   assert.equal((html.match(/<th scope="row">Total<\/th>/g) || []).length >= 1, true);
 });
 
+test("this week's moves sit above the detailed tables, which are collapsed by default", () => {
+  const html = homeHtml({ started: first, snapshot: latest });
+  assert.match(html, /<details[^>]*id="myPlanTables"[^>]*>/);
+  assert.doesNotMatch(html, /<details[^>]*id="myPlanTables"[^>]*\sopen/);
+  const movesIndex = html.indexOf("This week's 3 moves");
+  const sinceIndex = html.indexOf("Since you joined");
+  const tablesIndex = html.indexOf('id="myPlanTables"');
+  const heroIndex = html.indexOf('id="myPlanCard"');
+  assert.ok(heroIndex >= 0 && heroIndex < movesIndex, "hero card renders before the moves checklist");
+  assert.ok(movesIndex < tablesIndex, "moves render before the collapsed detail tables");
+  assert.ok(sinceIndex < tablesIndex, "progress since joining renders before the collapsed detail tables");
+});
+
 test("since you joined compares the first snapshot with the latest one", () => {
   const change = comparison(first, latest);
   assert.equal(change.debtDown, 1500);
