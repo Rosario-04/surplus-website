@@ -66,6 +66,30 @@
     });
   }
 
+  function separateMonthLabels(axes) {
+    if (!axes) return;
+    const labels = [...axes.querySelectorAll(".inspect-xlabel")];
+    labels.forEach(label => { label.hidden = false; });
+    let guard = 0;
+    while (guard < labels.length) {
+      guard += 1;
+      const shown = labels.filter(label => !label.hidden);
+      let dropped = false;
+      for (let index = 1; index < shown.length; index += 1) {
+        const previous = shown[index - 1].getBoundingClientRect();
+        const current = shown[index].getBoundingClientRect();
+        if (previous.width < 1 || current.width < 1) return;
+        if (previous.right + 8 > current.left) {
+          const drop = index === shown.length - 1 ? shown[index - 1] : shown[index];
+          drop.hidden = true;
+          dropped = true;
+          break;
+        }
+      }
+      if (!dropped) break;
+    }
+  }
+
   function bindInspect(root) {
     const view = window.SurplusPlanView;
     if (!view) return;
@@ -83,6 +107,10 @@
       }
       const state = { metric: model.metric || "savings", range: "all" };
       const plot = host.querySelector(".inspect-plot");
+      if (plot && typeof ResizeObserver === "function") {
+        const observer = new ResizeObserver(() => separateMonthLabels(plot.querySelector(".inspect-axes")));
+        observer.observe(plot);
+      }
       const readout = host.querySelector(".inspect-readout");
       const rule = host.querySelector(".inspect-rule");
       let tip = plot && plot.querySelector(".inspect-tip");
@@ -116,6 +144,7 @@
           plot.appendChild(axes);
         }
         axes.innerHTML = view.historyAxes(rows, current);
+        separateMonthLabels(axes);
         const known = knownPoints();
         const selected = known.find(item => item.index === selectedIndex) || known[known.length - 1];
         const previous = selected ? known.filter(item => item.index < selected.index).pop() || null : null;
@@ -142,7 +171,7 @@
         rule.style.left = `${left}%`;
         tip.hidden = false;
         tip.innerHTML = `<strong>${escapeText(month)}</strong><span>${escapeText(value)}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill : "No check-in")}</em>`;
-        const point = plot.querySelector("svg circle[r='5']") || plot.querySelector("svg circle");
+        const point = plot.querySelector("svg circle.chart-scrub") || plot.querySelector("svg circle.chart-dot");
         const plotBox = plot.getBoundingClientRect();
         const pointBox = point ? point.getBoundingClientRect() : null;
         const pointY = pointBox ? pointBox.top - plotBox.top : plotBox.height / 2;

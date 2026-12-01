@@ -391,7 +391,7 @@
       return `<div class="snapshot-cards">
           ${statCard("Monthly income", formatMoney(monthly.takeHome))}
           ${statCard("Monthly bills", formatMoney(monthly.mustPay))}
-          ${statCard("Slow-month number", formatMoney(slow), slow < 0 ? "bad" : "good")}
+          ${statCard("Slow-month number", formatMoney(slow), slow < 0 ? "bad" : "surplus")}
           ${statCard("Total debt", formatMoney(debtBalance))}
           ${statCard(`Stage ${household.stage && household.stage.number || ""}`, household.stage && household.stage.name || "Not set", "stage")}
         </div>
@@ -552,10 +552,10 @@
       const circumference = 2 * Math.PI * radius;
       const rings = total > 0 ? slices.map((row, index) => {
         const length = row[1] / total * circumference;
-        const circle = `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="${colors[index % colors.length]}" stroke-width="14" stroke-dasharray="${length} ${circumference - length}" stroke-dashoffset="${-offset}"></circle>`;
+        const circle = `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="${colors[index % colors.length]}" stroke-width="22" stroke-linecap="butt" stroke-dasharray="${length} ${circumference - length}" stroke-dashoffset="${-offset}"></circle>`;
         offset += length;
         return circle;
-      }).join("") : `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="#3a3834" stroke-width="14"></circle>`;
+      }).join("") : `<circle r="${radius}" cx="56" cy="56" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="22"></circle>`;
       const legend = slices.map((row, index) => `<li><i style="background:${colors[index % colors.length]}"></i>${escapeHtml(row[0])}<b>${escapeHtml(formatMoney(row[1]))}</b></li>`).join("");
       return `<section class="snapshot-chart"><h3>Where the month goes</h3>
         <div class="snapshot-donut">
@@ -600,16 +600,20 @@
         return `<section class="snapshot-chart wide"><h3>Debt payoff</h3><p class="snapshot-note">No debt listed.</p></section>`;
       }
       const max = Math.max(1, ...debts.map(debt => Number(debt.balance) || 0));
-      const height = 28 + debts.length * 26;
+      const height = 24 + debts.length * 36;
+      const svgW = 440;
+      const trackW = 180;
+      const barX = 156;
       const bars = debts.map((debt, index) => {
-        const width = Math.max(4, ((Number(debt.balance) || 0) / max) * 150);
-        const y = 16 + index * 26;
-        return `<text x="0" y="${y + 10}" fill="currentColor" font-size="11">${index + 1}. ${escapeHtml(debt.name)}</text>
-          <rect x="118" y="${y}" width="${width}" height="12" fill="#c4a15a" rx="2"></rect>
-          <text x="${124 + width}" y="${y + 10}" fill="currentColor" font-size="11">${escapeHtml(formatMoney(debt.balance))}</text>`;
+        const width = Math.max(4, ((Number(debt.balance) || 0) / max) * trackW);
+        const y = 10 + index * 36;
+        return `<text class="chart-label" x="0" y="${y + 12}" font-size="13" font-weight="600">${index + 1}. ${escapeHtml(debt.name)}</text>
+          <rect class="chart-track" x="${barX}" y="${y}" width="${trackW}" height="16" rx="4"></rect>
+          <rect class="chart-bar-h chart-bar-income" x="${barX}" y="${y}" width="${width}" height="16" rx="4"></rect>
+          <text class="chart-value" x="${svgW - 4}" y="${y + 12}" text-anchor="end" font-size="13" font-weight="650">${escapeHtml(formatMoney(debt.balance))}</text>`;
       }).join("");
       return `<section class="snapshot-chart wide"><h3>Debt payoff</h3>
-        <svg viewBox="0 0 360 ${height}" role="img" aria-label="Debts in payoff order. ${escapeHtml(dated)}. ${debts.map(debt => `${debt.name} ${formatMoney(debt.balance)}`).join(", ")}">
+        <svg viewBox="0 0 ${svgW} ${height}" role="img" aria-label="Debts in payoff order. ${escapeHtml(dated)}. ${debts.map(debt => `${debt.name} ${formatMoney(debt.balance)}`).join(", ")}">
           <title>${escapeHtml(dated)}</title>
           ${bars}
         </svg>
