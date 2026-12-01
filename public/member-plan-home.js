@@ -142,7 +142,7 @@
         rule.style.left = `${left}%`;
         tip.hidden = false;
         tip.innerHTML = `<strong>${escapeText(month)}</strong><span>${escapeText(value)}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill : "No check-in")}</em>`;
-        const point = plot.querySelector("svg circle[r='5']") || plot.querySelector("svg circle");
+        const point = plot.querySelector("svg circle.chart-scrub") || plot.querySelector("svg circle.chart-dot");
         const plotBox = plot.getBoundingClientRect();
         const pointBox = point ? point.getBoundingClientRect() : null;
         const pointY = pointBox ? pointBox.top - plotBox.top : plotBox.height / 2;
