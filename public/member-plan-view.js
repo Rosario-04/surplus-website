@@ -138,7 +138,7 @@
     const legend = slices.map((row, index) => {
       const share = total > 0 ? Math.round(row[1] / total * 100) : 0;
       const color = SLICE_COLORS[index % SLICE_COLORS.length];
-      return `<li data-slice="${index}"><span class="legend-name"><i style="background:${color}"></i>${escapeHtml(row[0])}</span><span class="legend-track" aria-hidden="true"><span style="width:${share}%;background:${color}"></span></span><b>${money(row[1])} · ${share}%</b></li>`;
+      return `<li data-slice="${index}"><span class="legend-name"><i style="background:${color}"></i><span>${escapeHtml(row[0])}</span></span><span class="legend-track" aria-hidden="true"><span style="width:${share}%;background:${color}"></span></span><b>${money(row[1])} · ${share}%</b></li>`;
     }).join("");
     return `<section class="snapshot-chart"><h3>Where the month goes</h3>
       <div class="snapshot-donut">
@@ -689,7 +689,12 @@
     const labelStep = frame.rows.length > 8 ? 2 : 1;
     const indexes = [];
     for (let index = 0; index < frame.rows.length; index += labelStep) indexes.push(index);
-    if (indexes[indexes.length - 1] !== frame.rows.length - 1) indexes.push(frame.rows.length - 1);
+    const last = frame.rows.length - 1;
+    const previous = indexes[indexes.length - 1];
+    if (previous !== last) {
+      if (last - previous >= labelStep) indexes.push(last);
+      else indexes[indexes.length - 1] = last;
+    }
     const xLabels = [...new Set(indexes)].map(index => {
       const left = (frame.x(index) / frame.width) * 100;
       const align = index === 0 ? "start" : index === frame.rows.length - 1 ? "end" : "mid";
@@ -739,14 +744,16 @@
     const switches = metrics.map(item => `<button type="button" data-inspect-metric="${item.id}" aria-pressed="${item.id === metric.id ? "true" : "false"}">${escapeHtml(item.label)}</button>`).join("");
     const rangeButtons = ranges.map(item => `<button type="button" data-inspect-range="${item.id}" aria-pressed="${item.id === "all" ? "true" : "false"}">${escapeHtml(item.label)}</button>`).join("");
     return `<div class="inspect" data-inspect>
-      <div class="inspect-switch" role="tablist" aria-label="Chart metric">${switches}</div>
+      <div class="inspect-toolbar">
+        <div class="inspect-switch" role="tablist" aria-label="Chart metric">${switches}</div>
+        <button class="inspect-info" type="button" title="A dashed line is a month with no check-in." aria-label="A dashed line is a month with no check-in.">i</button>
+      </div>
       ${rangeButtons ? `<div class="inspect-ranges" role="group" aria-label="Time range">${rangeButtons}</div>` : ""}
       <div class="inspect-readout">${historyReadout(points, metric)}</div>
       <div class="inspect-plot" tabindex="0" role="group" aria-label="${escapeHtml(metric.label)} chart. Move across the line to read a month.">
         ${historySvg(points, metric)}
         <div class="inspect-rule" hidden></div>
       </div>
-      <button class="inspect-info" type="button" title="A dashed line is a month with no check-in." aria-label="A dashed line is a month with no check-in.">i</button>
       <script type="application/json" class="inspect-json">${JSON.stringify(model).replace(/</g, "\\u003c")}</script>
     </div>`;
   }
