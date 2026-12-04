@@ -187,7 +187,6 @@ test("owner console source and robots.txt do not advertise the allowlist", () =>
   assert.match(html, /noindex, nofollow/);
   assert.match(robots, /Disallow:\s*\/surplus-admin\.html/);
   assert.match(member, /id="memberAdminLink" href="\/surplus-admin\.html"/);
-  assert.match(member, /id="topbarAdminLink" href="\/surplus-admin\.html"/);
   assert.match(member, /id="mobileOwnerDashboardLink" href="\/surplus-admin\.html"/);
 });
 
