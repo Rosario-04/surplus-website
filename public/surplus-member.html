@@ -393,6 +393,8 @@
   .sidebar-foot{
     margin-top:auto; padding-top:13px; border-top:1px solid var(--line);
   }
+  .sidebar-actions{display:grid; gap:2px; margin-top:8px}
+  button.nav-item{width:100%; appearance:none; background:transparent; font:inherit; text-align:left}
   .user-card{
     width:100%; min-height:48px; appearance:none;
     display:flex; align-items:center; gap:9px; padding:7px 8px;
@@ -1198,12 +1200,14 @@
   /* ---------- TOP BAR ---------- */
   .topbar{
     position:sticky; top:0; z-index:80;
-    display:flex; align-items:center; gap:14px;
-    padding:14px 44px; margin:-36px -44px 24px;
-    background:rgba(10,10,12,.55); backdrop-filter:blur(20px);
-    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:flex-end; gap:14px;
+    min-height:56px;
+    padding:8px 28px; margin:-36px -44px 24px;
+    background:var(--bg);
+    backdrop-filter:none; -webkit-backdrop-filter:none;
+    border-bottom:1px solid var(--line-crisp);
   }
-  [data-theme="light"] .topbar{background:rgba(250,247,239,.7)}
+  [data-theme="light"] .topbar{background:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none}
   .topbar-search{
     flex:1; max-width:520px; position:relative;
     display:flex; align-items:center; gap:10px;
@@ -1462,11 +1466,13 @@
       margin:-24px -16px 24px;
       padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
       min-height:58px;
-      background:rgba(10,10,12,.88);
-      backdrop-filter:blur(18px);
+      justify-content:flex-start;
+      background:var(--bg);
+      backdrop-filter:none; -webkit-backdrop-filter:none;
     }
-    [data-theme="light"] .topbar{background:rgba(250,247,239,.9)}
-    .topbar > :not(.mobile-app-header){display:none !important}
+    [data-theme="light"] .topbar{background:var(--bg)}
+    .topbar > :not(.mobile-app-header):not(.theme-toggle){display:none !important}
+    .topbar .theme-toggle{display:flex !important; margin-left:auto}
     .mobile-app-header{width:100%; display:flex; align-items:center; gap:10px}
     .mobile-app-brand{display:flex; align-items:center; gap:10px; min-width:0; flex:1}
     .mobile-app-mark{
@@ -3064,11 +3070,24 @@
           <button class="demo-btn" id="btnExpired" onclick="setState('expired')">Expired</button>
         </div>
       </div>
-      <div class="account-links">
-        <a class="account-link primary" id="memberAdminLink" href="/surplus-admin.html" hidden>Owner dashboard</a>
-        <a class="account-link primary" href="/surplus.html">Back to website</a>
-        <button class="account-link" type="button" onclick="logOut()">Log out</button>
-      </div>
+      <nav class="sidebar-actions" aria-label="Account actions">
+        <button class="nav-item sidebar-action" type="button" onclick="openPalette()">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>Search</span>
+        </button>
+        <a class="nav-item sidebar-action" id="memberAdminLink" href="/surplus-admin.html" hidden>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 16v-5M12 16V8M16 16v-3"/></svg>
+          <span>Owner dashboard</span>
+        </a>
+        <a class="nav-item sidebar-action" href="/surplus.html">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
+          <span>Return to website</span>
+        </a>
+        <button class="nav-item sidebar-action" type="button" onclick="logOut()">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+          <span>Log out</span>
+        </button>
+      </nav>
     </div>
   </aside>
 
@@ -3082,28 +3101,11 @@
           <span class="mobile-app-mark" aria-hidden="true">S</span>
           <span class="mobile-app-title" id="mobileSectionTitle">My Plan</span>
         </div>
-        <button class="mobile-app-search" type="button" onclick="openPalette()" aria-label="Search Surplus">
-          <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        </button>
       </div>
-      <div class="topbar-search" onclick="openPalette()">
-        <svg class="ico" viewBox="0 0 24 24" style="opacity:.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <span class="topbar-search-text">Search modules and tools…</span>
-        <span class="topbar-search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
-      </div>
-      <div class="topbar-spacer"></div>
-      <a class="topbar-link" id="topbarAdminLink" href="/surplus-admin.html" hidden>Owner dashboard</a>
-      <a class="topbar-link primary" href="/surplus.html">Return to website</a>
-      <button class="topbar-link" type="button" onclick="logOut()">Log out</button>
-      <button class="topbar-icon-btn" onclick="toggleTheme()" title="Toggle theme">
+      <button class="topbar-icon-btn theme-toggle" type="button" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
         <svg class="ico" id="themeIconDark" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="ico" id="themeIconLight" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
       </button>
-      <div class="notif-wrap">
-        <button class="topbar-icon-btn coming-soon-btn" type="button" disabled title="Notifications coming soon" aria-label="Notifications coming soon">
-          <svg class="ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        </button>
-      </div>
     </div>
 
     <!-- ===== HOME ===== -->
@@ -4511,6 +4513,7 @@ Reusable template</div>
       </div>
       <div class="mobile-more-group">
         <div class="mobile-more-label">General</div>
+        <button class="mobile-more-item" type="button" onclick="closeMobileMore(); openPalette()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Search</span><span class="mobile-more-item-meta">Modules, tools, and settings</span></span><span class="mobile-more-item-chevron">›</span></button>
         <button class="mobile-more-item" type="button" onclick="toggleTheme()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Appearance</span><span class="mobile-more-item-meta">Switch light or dark theme</span></span><span class="mobile-more-item-chevron">›</span></button>
         <a class="mobile-more-item" href="/surplus.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 12 4l9 8"/><path d="M5 10v10h14V10"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Return to website</span><span class="mobile-more-item-meta">Open the public Surplus site</span></span><span class="mobile-more-item-chevron">›</span></a>
         <button class="mobile-more-item" type="button" onclick="logOut()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Log out</span><span class="mobile-more-item-meta">End this member session</span></span><span class="mobile-more-item-chevron">›</span></button>
@@ -5937,7 +5940,6 @@ function applyMember(member){
   document.getElementById('settingsName').textContent = name;
   document.getElementById('settingsEmail').textContent = member.email;
   document.getElementById('memberAdminLink').hidden = !member.isAdmin;
-  document.getElementById('topbarAdminLink').hidden = !member.isAdmin;
   document.getElementById('mobileOwnerDashboardLink').hidden = !member.isAdmin;
   document.getElementById('mobileOwnerGroup').hidden = !member.isAdmin;
   document.body.classList.toggle('member-access-active', memberHasAccess(member));
@@ -6155,7 +6157,7 @@ function openMobileMoreSection(id){
 function navigateTo(id){
   if (id === 'goals' || id === 'ladder') id = 'home';
   const navSection = mobilePrimarySection(id);
-  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.section === navSection));
+  document.querySelectorAll('.nav-item[data-section]').forEach(el => el.classList.toggle('active', el.dataset.section === navSection));
   updateMobileNavigation(id);
   document.querySelectorAll('.section').forEach(el => el.classList.toggle('active', el.id === `section-${id}`));
   if (id === 'home') renderHomeNextAction();
@@ -6167,7 +6169,7 @@ function navigateTo(id){
   window.SurplusPlanHome?.syncCheckin();
   window.SurplusPlanHome?.slideNav();
 }
-document.querySelectorAll('.nav-item').forEach(el => {
+document.querySelectorAll('.nav-item[data-section]').forEach(el => {
   el.addEventListener('click', e => { e.preventDefault(); navigateTo(el.dataset.section); });
 });
 
@@ -7483,7 +7485,8 @@ function renderNotifs(){
       </div>
     </div>`).join('');
   const unread = NOTIFS.filter(n => n.unread).length;
-  document.getElementById('notifDot').style.display = unread > 0 ? '' : 'none';
+  const dot = document.getElementById('notifDot');
+  if (dot) dot.style.display = unread > 0 ? '' : 'none';
 }
 function toggleNotifs(e){
   e.stopPropagation();
