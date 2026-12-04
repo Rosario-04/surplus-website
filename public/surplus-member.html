@@ -6157,7 +6157,7 @@ function openMobileMoreSection(id){
 function navigateTo(id){
   if (id === 'goals' || id === 'ladder') id = 'home';
   const navSection = mobilePrimarySection(id);
-  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.section === navSection));
+  document.querySelectorAll('.nav-item[data-section]').forEach(el => el.classList.toggle('active', el.dataset.section === navSection));
   updateMobileNavigation(id);
   document.querySelectorAll('.section').forEach(el => el.classList.toggle('active', el.id === `section-${id}`));
   if (id === 'home') renderHomeNextAction();
@@ -6169,7 +6169,7 @@ function navigateTo(id){
   window.SurplusPlanHome?.syncCheckin();
   window.SurplusPlanHome?.slideNav();
 }
-document.querySelectorAll('.nav-item').forEach(el => {
+document.querySelectorAll('.nav-item[data-section]').forEach(el => {
   el.addEventListener('click', e => { e.preventDefault(); navigateTo(el.dataset.section); });
 });
 
