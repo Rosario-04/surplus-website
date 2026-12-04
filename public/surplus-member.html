@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="vb">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
@@ -2942,6 +2942,7 @@
   /* Tiny inline SVG icons */
   .ico{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0}
 </style>
+<link rel="stylesheet" href="/version-b.css">
 </head>
 <body>
 
@@ -3101,6 +3102,7 @@
           <span class="mobile-app-mark" aria-hidden="true">S</span>
           <span class="mobile-app-title" id="mobileSectionTitle">My Plan</span>
         </div>
+        <button class="vb-avatar" type="button" onclick="toggleMobileMore()" aria-label="Open account" id="accountAvatar">S</button>
       </div>
       <button class="topbar-icon-btn theme-toggle" type="button" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
         <svg class="ico" id="themeIconDark" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -4479,28 +4481,24 @@ Reusable template</div>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
     Plan
   </button>
+  <button class="mobile-nav-item" type="button" data-section="modules" onclick="navigateTo('modules')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+    Modules
+  </button>
   <button class="mobile-nav-item" type="button" data-section="progress" onclick="navigateTo('progress')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg>
     Progress
   </button>
-  <button class="mobile-nav-item" type="button" data-section="modules" onclick="navigateTo('modules')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
-    Learn
-  </button>
   <button class="mobile-nav-item" type="button" data-section="spreadsheets" onclick="navigateTo('spreadsheets')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
     Tools
-  </button>
-  <button class="mobile-nav-item mobile-more-trigger" id="mobileMoreTrigger" type="button" onclick="toggleMobileMore()" aria-label="Open more navigation" aria-expanded="false" aria-controls="mobileMoreSheet">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
-    More
   </button>
 </nav>
 
 <div class="mobile-more-overlay" id="mobileMoreOverlay" hidden onclick="closeMobileMore()">
   <section class="mobile-more-sheet" id="mobileMoreSheet" role="dialog" aria-modal="true" aria-labelledby="mobileMoreTitle" onclick="event.stopPropagation()">
     <div class="mobile-more-header">
-      <h2 class="mobile-more-title" id="mobileMoreTitle">More</h2>
+      <h2 class="mobile-more-title" id="mobileMoreTitle">Account</h2>
       <button class="mobile-more-close" type="button" onclick="closeMobileMore()" aria-label="Close more navigation">×</button>
     </div>
     <div class="mobile-more-list">
@@ -5933,6 +5931,8 @@ function applyMember(member){
   const firstLetter = name.trim().charAt(0).toUpperCase() || 'S';
   document.getElementById('userName').textContent = name;
   document.getElementById('userAvatar').textContent = firstLetter;
+  const accountAvatar = document.getElementById('accountAvatar');
+  if (accountAvatar) accountAvatar.textContent = firstLetter;
   document.getElementById('profileAvatar').textContent = firstLetter;
   const greetingName = document.getElementById('greetingName');
   if (greetingName) greetingName.textContent = `${name.split(/\s+/)[0]}.`;
@@ -6140,11 +6140,11 @@ function closeMobileMore(){
 function toggleMobileMore(){
   const overlay = document.getElementById('mobileMoreOverlay');
   const trigger = document.getElementById('mobileMoreTrigger');
-  if (!overlay || !trigger) return;
+  if (!overlay) return;
   if (!overlay.hidden){ closeMobileMore(); return; }
   overlay.hidden = false;
   overlay.classList.add('open');
-  trigger.setAttribute('aria-expanded', 'true');
+  trigger?.setAttribute('aria-expanded', 'true');
   document.body.classList.add('mobile-more-open');
   requestAnimationFrame(() => document.querySelector('.mobile-more-close')?.focus({preventScroll:true}));
 }

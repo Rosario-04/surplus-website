@@ -190,7 +190,22 @@
     </section>`;
   }
 
-  function planSection(plan) {
+  function sparkSvg(values) {
+    const nums = (values || []).filter(value => Number.isFinite(value));
+    if (nums.length < 2) return "";
+    const width = 280;
+    const height = 72;
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    const span = max - min || 1;
+    const x = index => 8 + index * (width - 16) / (nums.length - 1);
+    const y = value => 8 + (1 - (value - min) / span) * (height - 16);
+    const line = nums.map((value, index) => `${index ? "L" : "M"}${x(index).toFixed(1)},${y(value).toFixed(1)}`).join(" ");
+    const last = nums.length - 1;
+    return `<svg class="vb-spark" viewBox="0 0 ${width} ${height}" aria-hidden="true"><path d="${line} L${x(last).toFixed(1)},${height} L${x(0).toFixed(1)},${height} Z" fill="currentColor" opacity="0.12"></path><path d="${line}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="${x(last).toFixed(1)}" cy="${y(nums[last]).toFixed(1)}" r="4.5" fill="currentColor"></circle></svg>`;
+  }
+
+  function planSection(plan, options) {
     const household = plan.household || {};
     const monthly = household.monthly || {};
     const yearly = household.yearly || {};
@@ -218,7 +233,13 @@
     const stageNumber = household.stage && household.stage.number || "";
     const stageName = household.stage && household.stage.name || "Not set";
     const debt = debtTotal(plan);
-    return `<section class="my-plan-block plan-reveal" id="myPlanCard">
+    const checkins = options && options.checkins;
+    const points = Array.isArray(checkins) && options.current ? progressPoints(options.started || options.current, options.current, checkins) : [];
+    const spark = sparkSvg(points.map(point => point.surplus));
+    const debtPoints = points.filter(point => Number.isFinite(point.debt));
+    const debtDelta = debtPoints.length > 1 ? debtPoints[debtPoints.length - 2].debt - debtPoints[debtPoints.length - 1].debt : null;
+    const debtSub = debtDelta == null ? "Total still owed" : `${debtDelta >= 0 ? "▼" : "▲"} ${formatMoney(Math.abs(debtDelta))} vs last record`;
+    return `<section class="my-plan-block plan-reveal vb-plan" id="myPlanCard">
       <div class="plan-hero-head">
         <div>
           <p class="plan-kicker">Household</p>
@@ -227,18 +248,26 @@
         <p class="plan-stage-pill">Stage ${escapeHtml(String(stageNumber))} · ${escapeHtml(stageName)}</p>
       </div>
       ${household.stage && household.stage.detail ? `<p class="plan-stage-detail">${escapeHtml(household.stage.detail)}</p>` : ""}
-      <div class="snapshot-cards plan-stats">
-        ${statCard("Slow-month number", formatMoney(slow), slow < 0 ? "bad" : "surplus", slow)}
-        ${statCard("Monthly income", formatMoney(monthly.takeHome), "", monthly.takeHome)}
-        ${statCard("Monthly bills", formatMoney(monthly.mustPay), "", monthly.mustPay)}
-        ${statCard("Total debt", formatMoney(debt), "", debt)}
+      <div class="vb-grid">
+        <article class="tile tile-hero snapshot-card surplus">
+          <span>Slow-month number</span>
+          <strong class="vb-hero-num"${Number.isFinite(slow) ? ` data-count="${slow}"` : ""}>${escapeHtml(formatMoney(slow))}</strong>
+          <p class="snapshot-note">What's left in a slow month after bills, debt payments, and set-asides.</p>
+          ${spark}
+        </article>
+        <div class="tile tile-moves">${movesSection(plan, options && options.done)}</div>
+        <article class="tile tile-kpi snapshot-card"><span>Monthly income</span><strong${Number.isFinite(Number(monthly.takeHome)) ? ` data-count="${monthly.takeHome}"` : ""}>${escapeHtml(formatMoney(monthly.takeHome))}</strong><p class="snapshot-note">per month</p></article>
+        <article class="tile tile-kpi snapshot-card"><span>Monthly bills</span><strong${Number.isFinite(Number(monthly.mustPay)) ? ` data-count="${monthly.mustPay}"` : ""}>${escapeHtml(formatMoney(monthly.mustPay))}</strong><p class="snapshot-note">per month</p></article>
+        <article class="tile tile-kpi snapshot-card"><span>Total debt</span><strong${Number.isFinite(debt) ? ` data-count="${debt}"` : ""}>${escapeHtml(formatMoney(debt))}</strong><p class="snapshot-note">${escapeHtml(debtSub)}</p></article>
       </div>
-      <p class="snapshot-note">What's left in a slow month after bills, debt payments, and set-asides.</p>
       ${household.note ? `<p class="snapshot-note">${escapeHtml(household.note)}</p>` : ""}
-      <div class="snapshot-charts">
+      <div class="sechead"><b>Pinned</b><button type="button" class="vb-showall" onclick="var box=this.closest('.vb-plan').querySelector('.vb-all'); box.open=true; box.scrollIntoView({behavior:'smooth',block:'start'})">Show all</button></div>
+      <div class="snapshot-charts vb-pin">
         ${moneyChart(rows, monthly.takeHome)}
         ${coupleChart(plan)}
       </div>
+      <details class="vb-all">
+      <summary>Paycheck split, the year, and each person</summary>
       ${sheet("Paycheck split", `<table class="snapshot-table">
         <caption>Where each paycheck goes${sameFrequency ? "" : ". Per paycheck is averaged because the paychecks come on different schedules."}</caption>
         <thead><tr><th>Bucket</th><th class="num">Per paycheck</th><th class="num">Monthly</th><th class="num">Yearly</th></tr></thead>
@@ -252,6 +281,7 @@
         <tfoot><tr><th scope="row">Total take-home</th><td class="num">${money(yearly.takeHome)}</td></tr></tfoot>
       </table>`)}
       ${people}
+      </details>
     </section>`;
   }
 
@@ -361,8 +391,8 @@
       ? `<div class="snapshot-banner plan-next"><div><strong>This month's check-in</strong><p>About 2 minutes. Debt left, cash savings, and side income for this month.</p></div><button class="btn btn-primary" type="button" data-open-progress>Start</button></div>`
       : "";
     const history = Array.isArray(checkins) ? inspectChart(progressPoints(started, snapshot, checkins)) : "";
-    const historyBlock = history ? `<section class="my-plan-block plan-reveal" id="planHistory"><h2>Over time</h2>${history}</section>` : "";
-    return `${nudge}${planSection(plan)}${historyBlock}${sinceSection(started, snapshot, checkins)}${movesSection(plan, options && options.done)}
+    const historyBlock = history ? `<section class="tile tile-time plan-reveal" id="planHistory"><h2>Over time</h2>${history}</section>` : "";
+    return `${nudge}${planSection(plan, { checkins, started, current: snapshot, done: options && options.done })}${historyBlock}${sinceSection(started, snapshot, checkins)}
       <p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p>`;
   }
 
@@ -831,7 +861,23 @@
     const savedLabel = (dateLabel(month) || "This month").replace(" 1,", "");
     const dots = [...fields.map(field => field.label), "One win, if you want", "Review"].map((label, index) => `<button type="button" data-checkin-dot="${index}" aria-label="${escapeHtml(label)}"></button>`).join("");
     const steps = fields.map((field, index) => checkinStep(index, totalSteps, field)).join("");
-    return `<div class="plan-progress">
+    const trendPoints = progressPoints(started, snapshot, checkins);
+    const trend = (key, label, goodDown) => {
+      const known = trendPoints.filter(point => Number.isFinite(point[key]));
+      if (!known.length) return "";
+      const current = known[known.length - 1][key];
+      const previous = known.length > 1 ? known[known.length - 2][key] : null;
+      const delta = previous == null ? null : current - previous;
+      const improved = delta == null ? false : goodDown ? delta < 0 : delta > 0;
+      const note = delta == null ? "One record so far" : `${delta < 0 ? "▼" : "▲"} ${formatMoney(Math.abs(delta))} vs last record`;
+      return `<article class="tile trend-card"><span>${escapeHtml(label)}</span><strong>${escapeHtml(formatMoney(current))}</strong><p class="${improved ? "good" : ""}">${escapeHtml(note)}</p>${sparkSvg(known.map(point => point[key]))}</article>`;
+    };
+    return `<div class="plan-progress vb-progress">
+      <div class="vb-trends">
+        ${trend("net", "Net worth", false)}
+        ${trend("debt", "Debt", true)}
+        ${trend("savings", "Savings", false)}
+      </div>
       <section class="my-plan-block plan-checkin">
         <div class="checkin-lead">
           <p class="plan-kicker">About 2 minutes</p>

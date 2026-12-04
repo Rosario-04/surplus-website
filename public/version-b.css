@@ -1,0 +1,132 @@
+/* Version B preview: widget grid, icon rail, glass only on floating chrome. */
+html.vb{
+  --gold:#C9A96E; --gold-ink:#C9A96E; --on-gold:#17140E;
+  --bg:#000; --card:#161617; --card2:#1F1F21;
+  --text:#F5F1EA; --text2:rgba(245,241,234,.62); --text3:rgba(245,241,234,.38);
+  --sep:rgba(245,241,234,.09); --hair:rgba(245,241,234,.06);
+  --fill:rgba(245,241,234,.08); --fill2:rgba(245,241,234,.14);
+  --good:#8FB08C;
+  --glass:rgba(34,33,31,.72); --glass-edge:rgba(255,255,255,.11);
+  --ink:var(--text); --ink-dim:var(--text2); --ink-faint:var(--text3);
+  --line-crisp:var(--hair); --surface-block:#0B0B0C; --surface-raised:#161617;
+  --gold-bright:#C9A96E; --gold-text:#C9A96E;
+}
+html.vb[data-theme="light"]{
+  --gold-ink:#9C7A3C; --bg:#F2F0EB; --card:#FFFFFF; --card2:#F7F5F0;
+  --text:#1C1B18; --text2:rgba(28,27,24,.58); --text3:rgba(28,27,24,.34);
+  --sep:rgba(28,27,24,.09); --hair:rgba(28,27,24,.06);
+  --fill:rgba(28,27,24,.06); --fill2:rgba(28,27,24,.10);
+  --good:#4F7F55;
+  --glass:rgba(255,255,255,.78); --glass-edge:rgba(0,0,0,.08);
+  --ink:var(--text); --ink-dim:var(--text2); --ink-faint:var(--text3);
+  --surface-block:#F2F0EB; --surface-raised:#FFFFFF; --gold-text:#9C7A3C;
+}
+html.vb body{background:var(--bg); color:var(--text); font-size:15px}
+html.vb body::before{display:none}
+
+@media (min-width:701px){
+  html.vb .sidebar{
+    width:84px; margin:12px 0 12px 12px; height:calc(100vh - 24px); top:12px;
+    border-radius:34px; padding:14px 8px; border:1px solid var(--glass-edge);
+    background:var(--glass); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+  }
+  html.vb .sidebar-name, html.vb .nav-section-label, html.vb .user-info, html.vb .user-chevron,
+  html.vb .nav-item span, html.vb .sidebar-action span, html.vb .demo-toggle{display:none}
+  html.vb .nav-item, html.vb .sidebar-action{justify-content:center; padding:0; width:46px; height:46px; min-height:46px; margin:0 auto; border-radius:23px}
+  html.vb .sidebar-brand{justify-content:center; border:0; padding:4px 0 8px}
+  html.vb .sidebar-mark{width:32px; height:32px; border-radius:9px; background:var(--gold); box-shadow:none}
+  html.vb .sidebar-foot{border:0; padding-top:0}
+  html.vb .sidebar-actions{gap:6px}
+  html.vb .user-card{justify-content:center; padding:0; width:46px; height:46px; margin:8px auto 0}
+  html.vb .main{padding:8px 28px 48px 12px}
+  html.vb .topbar{margin:-8px -28px 8px 0; background:transparent; border:0; min-height:48px}
+}
+
+html.vb .greet, html.vb .page-title{font-size:36px; font-weight:700; letter-spacing:-.025em; font-style:normal}
+html.vb .greet em{font-style:normal; font-weight:700; color:inherit}
+html.vb #homePrimaryAction, html.vb .greet-sub{display:none}
+html.vb .page-eyebrow{letter-spacing:.04em; text-transform:uppercase; font-size:12px; color:var(--text2)}
+html.vb .page-head{margin-bottom:12px; align-items:flex-end}
+
+html.vb .vb-grid{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px}
+html.vb .tile-hero{grid-column:span 4}
+html.vb .tile-moves{grid-column:span 2}
+html.vb .tile-kpi{grid-column:span 2}
+html.vb .tile, html.vb .snapshot-chart, html.vb .tile-time, html.vb .trend-card{
+  background:var(--card); border:1px solid var(--hair); border-radius:22px; box-shadow:none; backdrop-filter:none;
+}
+html.vb .tile-hero{min-height:200px; padding:22px 26px; position:relative}
+html.vb .tile-hero span, html.vb .tile-kpi span, html.vb .trend-card span{font-size:13px; font-weight:600; color:var(--text2); letter-spacing:0; text-transform:none}
+html.vb .vb-hero-num, html.vb .tile-hero strong{font-size:56px; color:var(--gold-ink); letter-spacing:-.03em; line-height:1}
+html.vb .vb-spark{color:var(--gold); width:min(540px,46%); margin-left:auto; display:block}
+html.vb .tile-moves{grid-column:2; grid-row:1}
+html.vb .tile-moves .my-plan-block{background:transparent; border:0; box-shadow:none; padding:8px 4px; margin:0}
+html.vb .tile-moves h2{font-size:13px; color:var(--text2)}
+html.vb .tile-kpi{min-height:120px}
+html.vb .tile-kpi strong{font-size:32px}
+html.vb #section-home .greet em{font-style:normal; font-weight:700; color:inherit}
+html.vb .sechead{display:flex; align-items:baseline; justify-content:space-between; margin:18px 4px 10px}
+html.vb .sechead b{font-size:21px; font-weight:700}
+html.vb .vb-showall{border:0; background:transparent; color:var(--gold-ink); font:inherit; font-size:14px; cursor:pointer}
+html.vb .snapshot-charts, html.vb .vb-pin{grid-template-columns:1fr 1fr 1fr}
+html.vb #planHistory{grid-column:1 / -1}
+html.vb .my-plan-block{background:transparent; border:0; box-shadow:none; padding:0}
+html.vb .vb-all{margin-top:16px}
+html.vb .vb-all summary{cursor:pointer; color:var(--gold-ink); margin-bottom:12px}
+html.vb .chart-line-solid{stroke-width:3.5px}
+html.vb #sinceJoined{margin-top:16px}
+
+html.vb .vb-trends{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:14px}
+html.vb .trend-card{padding:16px}
+html.vb .trend-card strong{display:block; font-size:30px; margin:6px 0}
+html.vb .trend-card p.good{color:var(--good)}
+html.vb .plan-checkin{
+  border-radius:28px; background:var(--card); border:1px solid var(--hair); padding:18px;
+}
+html.vb .checkin-flow{max-width:420px}
+
+html.vb .modules-grid{display:flex; gap:12px; overflow-x:auto; padding-bottom:8px}
+html.vb .module-card{flex:0 0 226px; min-height:320px; border-radius:26px; background:#1B1B1C; border:1px solid var(--hair)}
+html.vb .filter-row{display:none}
+
+@media (max-width:700px){
+  html.vb .vb-grid, html.vb .snapshot-charts, html.vb .vb-pin, html.vb .vb-trends{grid-template-columns:1fr}
+  html.vb .tile-hero, html.vb .tile-moves, html.vb .tile-kpi{grid-column:auto; grid-row:auto}
+  html.vb .vb-hero-num, html.vb .tile-hero strong{font-size:42px}
+  html.vb .mobile-nav{
+    left:16px; right:16px; bottom:16px; width:auto; height:64px; border-radius:32px;
+    background:var(--glass); border:1px solid var(--glass-edge);
+    backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+    padding:5px;
+  }
+  html.vb .mobile-nav-item{border-radius:27px; font-size:11px; font-weight:650; max-width:none}
+  html.vb .mobile-nav-item.active{background:var(--fill2); color:var(--gold-ink)}
+  html.vb .mobile-app-header{gap:8px}
+  html.vb .greet, html.vb .page-title{font-size:33px}
+  html.vb .main{padding-bottom:120px}
+  html.vb .plan-checkin{
+    position:fixed; left:8px; right:8px; bottom:8px; top:88px; z-index:180;
+    border-radius:32px; overflow:auto; box-shadow:0 16px 40px rgba(0,0,0,.35);
+  }
+}
+html.vb .mobile-more-overlay.open{
+  display:block; position:fixed; inset:0; z-index:220; background:rgba(0,0,0,.52);
+}
+html.vb .mobile-more-overlay.open .mobile-more-sheet{
+  display:block; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(420px,calc(100% - 24px)); max-height:min(78vh,680px); overflow:auto;
+  border-radius:28px; background:var(--card); border:1px solid var(--sep); padding:18px;
+}
+html.vb .vb-avatar{
+  width:36px; height:36px; border-radius:18px; border:0; background:var(--fill2);
+  color:var(--text); font-weight:650; cursor:pointer;
+}
+
+@media (prefers-reduced-transparency:reduce){
+  html.vb .sidebar, html.vb .mobile-nav, html.vb .glass{
+    backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--card);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html.vb .vb-spark, html.vb .chart-line-solid, html.vb .chart-area{animation:none}
+}
