@@ -303,6 +303,7 @@
 
   function reveal(root) {
     const nodes = root.querySelectorAll(".plan-reveal");
+    if (document.documentElement.classList.contains("vb")) return;
     if (!nodes.length || reducedMotion || typeof IntersectionObserver !== "function") return;
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -323,6 +324,7 @@
   }
 
   function countUp(root) {
+    if (document.documentElement.classList.contains("vb")) return;
     root.querySelectorAll("[data-count]").forEach(node => {
       const target = Number(node.dataset.count);
       const view = window.SurplusPlanView;
@@ -348,7 +350,7 @@
   }
 
   function stageEntrance(root) {
-    if (reducedMotion) return;
+    if (reducedMotion || document.documentElement.classList.contains("vb")) return;
     const nav = document.querySelector(".sidebar");
     if (nav && !nav.dataset.risen) {
       nav.dataset.risen = "1";
