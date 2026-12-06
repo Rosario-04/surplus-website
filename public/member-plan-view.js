@@ -535,6 +535,27 @@
     return `<div class="ios-money"><section class="ios-tile"><div class="ios-label">Coming in this month</div><div class="ios-big ios-gold">${escapeHtml(formatMoney(take))}</div><p class="ios-support">Paychecks ${escapeHtml(formatMoney(take - (Number(monthly.sideIncome) || 0)))} · side income ${escapeHtml(formatMoney(monthly.sideIncome))}</p>${bar}<div class="ios-legend-list">${legend}</div></section><div class="ios-head"><h2>Paychecks</h2></div><div class="ios-list">${paychecks.map(line).join("") || `<div class="ios-row"><div class="ios-t">Add a paycheck</div></div>`}</div>${side.length ? `<div class="ios-head"><h2>Side income</h2></div><div class="ios-list">${side.map(line).join("")}</div>` : ""}<details class="ios-details"><summary>Paycheck split, the year, and each person</summary>${planSection(plan)}</details></div>`;
   }
 
+  function payoffChart(points, estimate) {
+    const known = (points || []).filter(point => Number.isFinite(point.debt));
+    if (known.length < 2) return "";
+    const width = 360;
+    const height = 156;
+    const max = Math.max(1, ...known.map(point => point.debt));
+    const y = value => 16 + (1 - Math.max(0, value) / max) * (height - 48);
+    const historyWidth = estimate ? 110 : width - 24;
+    const x = index => 8 + index * (historyWidth - 8) / (known.length - 1);
+    const line = known.map((point, index) => `${index ? "L" : "M"}${x(index).toFixed(1)},${y(point.debt).toFixed(1)}`).join(" ");
+    const end = known[known.length - 1];
+    const endX = x(known.length - 1);
+    const endY = y(end.debt);
+    const zeroX = width - 36;
+    const zeroY = y(0);
+    const projection = estimate
+      ? `<path d="M${endX.toFixed(1)},${endY.toFixed(1)} L${zeroX},${zeroY.toFixed(1)}" fill="none" stroke="var(--c-debt)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 8"></path><circle cx="${zeroX}" cy="${zeroY.toFixed(1)}" r="5" fill="var(--ios-surface)" stroke="var(--c-debt)" stroke-width="3"></circle><text x="${zeroX}" y="${height - 4}" text-anchor="end" font-size="11" fill="var(--ios-text-2)">${escapeHtml(estimate.label)}</text>`
+      : "";
+    return `<svg class="ios-payoff" viewBox="0 0 ${width} ${height}" role="img" aria-label="Payoff timeline"><path d="${line}" fill="none" stroke="var(--c-debt)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="5" fill="var(--c-debt)" stroke="var(--ios-surface)" stroke-width="3"></circle>${projection}<text x="8" y="${height - 4}" font-size="11" fill="var(--ios-text-2)">${escapeHtml(known[0].label || "")}</text><text x="${endX.toFixed(1)}" y="${height - 4}" text-anchor="middle" font-size="11" fill="var(--ios-text-2)">Today</text></svg><div class="ios-sub">Solid line is recorded check-ins. Dotted line is the rough estimate to $0.</div>`;
+  }
+
   function debtFreeEstimate(points, total) {
     const known = (points || []).filter(point => Number.isFinite(point.debt));
     if (known.length < 4 || !(total > 0)) return null;
@@ -576,6 +597,7 @@
     }).filter(Boolean);
     const ownerName = { me: "You", partner: "Partner", shared: "Shared" };
     const groups = owners.map(group => `<div class="ios-head"><h2>${ownerName[group.who]}</h2><span>${escapeHtml(formatMoney(group.sum))}</span></div><div class="ios-list">${group.rows.map(debt => `<div class="ios-row"><div class="ios-main"><div class="ios-t">${escapeHtml(debt.name || "Debt")}</div><div class="ios-s">${debt.interestRate != null ? `${escapeHtml(String(debt.interestRate))}% APR` : "Rate not added"} · ${escapeHtml(formatMoney(debt.minimum))} / month</div></div><div class="ios-v">${escapeHtml(formatMoney(debt.balance))}</div></div>`).join("")}</div>`).join("");
+    const payoff = payoffChart(known, estimate);
     const note = estimate
       ? `<p class="ios-foot">Debt-free · Rough estimate · ${escapeHtml(estimate.label)}</p><p class="ios-foot">Based on your recent pace of ${escapeHtml(formatMoney(estimate.pace))} a month. Doesn't include interest.</p>`
       : `<p class="ios-foot">Debt-free · Rough estimate</p><p class="ios-foot">Not enough history yet. Doesn't include interest.</p>`;
@@ -583,7 +605,7 @@
     const planNote = recorded != null && debts.length && Math.abs(recorded - planTotal) > 0.5
       ? `<p class="ios-foot">Account balances below are from the plan. The total above is your latest check-in.</p>`
       : "";
-    return `<div class="ios-debt"><section class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>You owe</div><div class="ios-big">${escapeHtml(formatMoney(total))}</div>${checked}${delta == null ? "" : `<div class="ios-sub delta-good">${delta <= 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`}${debtBars(known.map(point => point.debt))}</section>${planNote}${groups || `<p class="snapshot-note">No debts added</p>`}${note}</div>`;
+    return `<div class="ios-debt"><section class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>You owe</div><div class="ios-big">${escapeHtml(formatMoney(total))}</div>${checked}${delta == null ? "" : `<div class="ios-sub delta-good">${delta <= 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`}${payoff || debtBars(known.map(point => point.debt))}</section>${planNote}${groups || `<p class="snapshot-note">No debts added</p>`}${note}</div>`;
   }
 
   function monthKey(date) {
@@ -1073,6 +1095,9 @@
           </div>
           <p class="checkin-autosave" id="checkinAutosave" aria-live="polite"></p>
           <p class="snapshot-error" id="checkinError" hidden></p>
+          <div class="ios-keypad" aria-hidden="false">
+            ${["1","2","3","4","5","6","7","8","9",".","0","back"].map(key => `<button type="button" class="ios-key" data-key="${key}">${key === "back" ? "⌫" : key}</button>`).join("")}
+          </div>
           <div class="checkin-nav">
             <button class="btn btn-ghost" type="button" data-checkin-back hidden>Back</button>
             <button class="btn btn-primary" type="button" data-checkin-next>Continue</button>

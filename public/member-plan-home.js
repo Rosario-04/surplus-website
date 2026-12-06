@@ -623,6 +623,8 @@
       if (!snapshotResponse.ok) throw new Error(snapshot.error || "Your plan could not be loaded.");
       const banner = document.getElementById("snapshotBanner");
       if (banner && snapshot.snapshot) banner.hidden = true;
+      window.__surplusHasSnapshot = Boolean(snapshot.snapshot && snapshot.snapshot.plan && snapshot.snapshot.plan.household);
+      if (typeof window.renderHomeNextAction === "function") window.renderHomeNextAction();
       if (!checkinResponse.ok || !Array.isArray(checkin.checkins)) {
         render({
           ...snapshot,
@@ -720,6 +722,16 @@
       const index = Number(dot.dataset.checkinDot);
       const current = Number(form.dataset.step || 0);
       if (index <= current || validateCheckinStep(form)) showCheckinStep(form, index, true);
+    }
+    const key = event.target.closest("[data-key]");
+    if (key && form && !form.hidden) {
+      const input = form.querySelector(".checkin-step.is-current input");
+      if (input && !input.readOnly) {
+        const digit = key.dataset.key;
+        if (digit === "back") input.value = input.value.slice(0, -1);
+        else if (!(digit === "." && input.value.includes("."))) input.value = `${input.value}${digit}`;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
     }
     const opener = event.target.closest("[data-checkin-open]");
     if (opener && form) {
