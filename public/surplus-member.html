@@ -3206,7 +3206,7 @@
       <div class="page-head">
         <div>
           <div class="page-eyebrow">Tools &amp; Templates</div>
-          <h1 class="page-title">Tools for the <em>work.</em></h1>
+          <h1 class="page-title">Tools</h1>
           <p class="page-sub">Six practical member tools, one for every course module. Open the tool connected to the module you are working through.</p>
         </div>
       </div>
@@ -3704,8 +3704,8 @@ Reusable template</div>
       <div class="page-head">
         <div>
           <div class="page-eyebrow">The Surplus Community</div>
-          <h1 class="page-title">Nobody is coming <em>to save you.</em></h1>
-          <p class="page-sub">Accept Discord's rules screen, connect on this page for the Member role, then use the room on a weekly rhythm.</p>
+          <h1 class="page-title">Community</h1>
+          <p class="page-sub">Connect Discord for the Member role, then use the rooms below.</p>
         </div>
       </div>
 
@@ -3727,7 +3727,7 @@ Reusable template</div>
         <div class="discord-hero-grid">
           <div>
             <div class="discord-eyebrow">Founded by Rosario Sarinana · Built in public</div>
-            <h2 class="discord-title">Walk into the <em>room.</em></h2>
+            <h2 class="discord-title">Founding Beta room</h2>
             <p class="discord-body">The Surplus community lives on Discord. Accept the rules screen, read the pinned Start Here post in #choose-your-path, then connect here. You get the Member role. Founding members also get the Founding Member role, and the member rooms open.</p>
             <div class="discord-stats">
               <div class="discord-stat">
@@ -4232,7 +4232,7 @@ Reusable template</div>
       <div class="page-head">
         <div>
           <div class="page-eyebrow">Refer &amp; Track</div>
-          <h1 class="page-title">Bring builders. <em>Track the momentum.</em></h1>
+          <h1 class="page-title">Refer &amp; Track</h1>
           <p class="page-sub">Every member gets a referral link. Qualified referrals and referral credits are tracked on your Surplus account.</p>
         </div>
       </div>
@@ -4289,7 +4289,7 @@ Reusable template</div>
       <div class="page-head">
         <div>
           <div class="page-eyebrow">Your Profile</div>
-          <h1 class="page-title">Your <em>page</em> in the room.</h1>
+          <h1 class="page-title">Profile</h1>
           <p class="page-sub">Your saved Surplus profile. Member-editable and public profiles are coming in a future update.</p>
         </div>
       </div>
@@ -4342,7 +4342,7 @@ Reusable template</div>
       <div class="page-head">
         <div>
           <div class="page-eyebrow">Account</div>
-          <h1 class="page-title">Settings &amp; <em>billing.</em></h1>
+          <h1 class="page-title">Settings &amp; Billing</h1>
           <p class="page-sub">Manage your profile, subscription, and notifications.</p>
         </div>
       </div>
@@ -8440,7 +8440,7 @@ function renderModuleDetail(){
     document.getElementById('lessonControls').innerHTML = '';
   } else if (!hasLessonAccess) {
     document.getElementById('lessonContent').innerHTML = `${lessonHeader}
-      <div class="lesson-action"><div class="lesson-action-label">Membership required</div><p>Your saved progress is still here. Reactivate your membership to continue this lesson.</p><button class="btn btn-primary btn-sm" type="button" style="margin-top:12px" onclick="resubscribe()">View membership options →</button></div>`;
+      <p class="ios-note">Membership is required to read this lesson. Your saved progress is still here. <button class="ios-link" type="button" onclick="resubscribe()">View membership</button></p>`;
     const lockedNext = currentIndex < module.lessons.length - 1 ? module.lessons[currentIndex + 1] : null;
     document.getElementById('lessonControls').innerHTML = `
       <div class="ios-next-copy"><span>Next</span><strong>${lockedNext ? escapeHtml(lockedNext.title) : 'End of module'}</strong></div>
