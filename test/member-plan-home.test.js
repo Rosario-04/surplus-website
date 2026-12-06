@@ -5,7 +5,7 @@ const path = require("path");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { planHousehold } = require("../public/member-tools");
-const { homeHtml, moneyHtml, comparison, checkinsThisMonth, progressHtml, milestones, progressPoints, readMonthlyAmount } = require("../public/member-plan-view");
+const { homeHtml, moneyHtml, debtHtml, comparison, checkinsThisMonth, progressHtml, milestones, progressPoints, readMonthlyAmount } = require("../public/member-plan-view");
 
 function snapshot(input, createdAt) {
   const plan = planHousehold(input);
@@ -105,6 +105,30 @@ test("the progress page charts debt and net worth and names milestones", () => {
   assert.equal(reached.find(item => item.title === "First side-job dollar").done, true);
 });
 
+test("the debt page uses the latest check-in and the months between records", () => {
+  const owed = snapshot({
+    householdType: "solo",
+    income: [{ label: "Job", who: "me", amount: 3000, frequency: "monthly" }],
+    billsMonthly: 1000,
+    debts: [{ name: "Card", who: "me", type: "card", balance: 10000, minimum: 100, interestRate: 20 }]
+  }, "2026-01-15T00:00:00.000Z");
+  const html = debtHtml({ started: owed, snapshot: owed }, {
+    checkins: [
+      { month: "2026-03-01", debtTotal: 10000, savingsTotal: 100 },
+      { month: "2026-06-01", debtTotal: 9000, savingsTotal: 100 },
+      { month: "2026-09-01", debtTotal: 8000, savingsTotal: 100 },
+      { month: "2026-12-01", debtTotal: 7000, savingsTotal: 100 }
+    ]
+  });
+  assert.match(html, /You owe/);
+  assert.match(html, /\$7,000/);
+  assert.match(html, /Latest check-in/);
+  assert.match(html, /Account balances below are from the plan/);
+  assert.match(html, /\$333\.33 a month/);
+  assert.match(html, /Sep 2028/);
+  assert.doesNotMatch(html, /\$1,000 a month/);
+});
+
 test("a failed check-in read does not open an editable form, and bad amounts are rejected", () => {
   const html = progressHtml({ snapshot: latest, started: first, checkins: null, checkinsError: "Your check-ins could not be loaded." });
   assert.match(html, /could not be loaded/);
@@ -126,6 +150,7 @@ test("the member home retires the Ladder, streaks, and Goals from navigation", (
   assert.match(nav, /Debt/);
   assert.doesNotMatch(nav, /Goals &amp; Streak|The Ladder/);
   assert.doesNotMatch(mobile, /data-section="goals"/);
+  assert.match(page, /mobile-app-header[\s\S]*id="accountAvatar"/);
   assert.match(page, /id="myPlanHome"/);
   assert.match(page, /id="section-progress"/);
   assert.match(page, />Trends</);

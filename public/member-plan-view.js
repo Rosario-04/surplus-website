@@ -539,9 +539,16 @@
     const known = (points || []).filter(point => Number.isFinite(point.debt));
     if (known.length < 4 || !(total > 0)) return null;
     const last = known.slice(-4);
-    const drops = [1, 2, 3].map(index => last[index - 1].debt - last[index].debt);
-    if (drops.some(drop => !(drop > 0))) return null;
-    const pace = drops.reduce((sum, drop) => sum + drop, 0) / drops.length;
+    let drop = 0;
+    let elapsed = 0;
+    for (let index = 1; index < last.length; index += 1) {
+      const span = monthDistance(last[index - 1].sort, last[index].sort);
+      const change = last[index - 1].debt - last[index].debt;
+      if (!(span > 0) || !(change > 0)) return null;
+      drop += change;
+      elapsed += span;
+    }
+    const pace = drop / elapsed;
     const months = Math.ceil(total / pace);
     const [year, month] = last[3].sort.split("-").map(Number);
     const when = new Date(Date.UTC(year, month - 1 + months, 1));
@@ -554,10 +561,12 @@
     if (!snapshot || !snapshot.plan) return `<section class="my-plan-block"><p class="snapshot-note">No debts added</p></section>`;
     const plan = snapshot.plan;
     const debts = (plan.inputs && plan.inputs.debts) || [];
-    const total = debts.reduce((sum, debt) => sum + (Number(debt.balance) || 0), 0) || debtTotal(plan);
+    const planTotal = debts.reduce((sum, debt) => sum + (Number(debt.balance) || 0), 0) || debtTotal(plan);
     const checkins = options && options.checkins;
     const points = Array.isArray(checkins) ? progressPoints(payload.started || snapshot, snapshot, checkins) : [];
     const known = points.filter(point => Number.isFinite(point.debt));
+    const recorded = known.length ? known[known.length - 1].debt : null;
+    const total = recorded == null ? planTotal : recorded;
     const delta = known.length > 1 ? known[known.length - 1].debt - known[known.length - 2].debt : null;
     const estimate = debtFreeEstimate(points, total);
     const owners = ["me", "partner", "shared"].map(who => {
@@ -570,7 +579,11 @@
     const note = estimate
       ? `<p class="ios-foot">Debt-free · Rough estimate · ${escapeHtml(estimate.label)}</p><p class="ios-foot">Based on your recent pace of ${escapeHtml(formatMoney(estimate.pace))} a month. Doesn't include interest.</p>`
       : `<p class="ios-foot">Debt-free · Rough estimate</p><p class="ios-foot">Not enough history yet. Doesn't include interest.</p>`;
-    return `<div class="ios-debt"><section class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>You owe</div><div class="ios-big">${escapeHtml(formatMoney(total))}</div>${delta == null ? "" : `<div class="ios-sub delta-good">${delta <= 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`}${debtBars(known.map(point => point.debt))}</section>${groups || `<p class="snapshot-note">No debts added</p>`}${note}</div>`;
+    const checked = recorded != null ? `<div class="ios-sub">Latest check-in</div>` : "";
+    const planNote = recorded != null && debts.length && Math.abs(recorded - planTotal) > 0.5
+      ? `<p class="ios-foot">Account balances below are from the plan. The total above is your latest check-in.</p>`
+      : "";
+    return `<div class="ios-debt"><section class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>You owe</div><div class="ios-big">${escapeHtml(formatMoney(total))}</div>${checked}${delta == null ? "" : `<div class="ios-sub delta-good">${delta <= 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`}${debtBars(known.map(point => point.debt))}</section>${planNote}${groups || `<p class="snapshot-note">No debts added</p>`}${note}</div>`;
   }
 
   function monthKey(date) {
