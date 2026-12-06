@@ -340,19 +340,237 @@
     </section>`;
   }
 
+  function ringSvg(left, takeHome, short) {
+    const size = 120;
+    const stroke = 16;
+    const r = (size - stroke) / 2;
+    const c = 2 * Math.PI * r;
+    const cx = size / 2;
+    if (short) {
+      return `<svg class="ios-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="Short this month"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--negative)" stroke-opacity=".18" stroke-width="${stroke}"></circle><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--negative)" stroke-width="3.5"></circle><text x="${cx}" y="${cx + 6}" text-anchor="middle" font-size="16" font-weight="650" fill="var(--negative)">${escapeHtml(formatMoney(left).replace("-", "−"))}</text></svg>`;
+    }
+    const ratio = takeHome > 0 && left > 0 ? Math.min(1, left / takeHome) : 0;
+    const arc = ratio * c;
+    const pct = takeHome > 0 && left > 0 ? Math.round((left / takeHome) * 100) : 0;
+    return `<svg class="ios-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="Money left ring"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--c-left)" stroke-opacity=".18" stroke-width="${stroke}"></circle><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--c-left)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${(c - arc).toFixed(1)}" transform="rotate(-90 ${cx} ${cx})"></circle><text x="${cx}" y="${cx + 6}" text-anchor="middle" font-size="16" font-weight="650" fill="var(--ios-text)">${pct}%</text></svg>`;
+  }
+
+  function sparkLine(values, color) {
+    const nums = (values || []).filter(value => Number.isFinite(value));
+    if (nums.length < 2) return "";
+    const width = 320;
+    const height = 72;
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    const span = max - min || 1;
+    const x = index => 6 + index * (width - 12) / (nums.length - 1);
+    const y = value => 8 + (1 - (value - min) / span) * (height - 20);
+    const line = nums.map((value, index) => `${index ? "L" : "M"}${x(index).toFixed(1)},${y(value).toFixed(1)}`).join(" ");
+    const last = nums.length - 1;
+    return `<svg class="ios-spark" viewBox="0 0 ${width} ${height}" aria-hidden="true"><path d="${line} L${x(last).toFixed(1)},${height} L${x(0).toFixed(1)},${height} Z" fill="${color}" opacity=".1"></path><path d="${line}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="${x(last).toFixed(1)}" cy="${y(nums[last]).toFixed(1)}" r="4.5" fill="${color}" stroke="var(--ios-surface)" stroke-width="2.5"></circle></svg>`;
+  }
+
+  function debtBars(values) {
+    const nums = (values || []).filter(value => Number.isFinite(value) && value >= 0);
+    if (nums.length < 2) return "";
+    const width = 320;
+    const height = 96;
+    const max = Math.max(...nums, 1);
+    const gap = 8;
+    const bar = (width - gap * (nums.length - 1)) / nums.length;
+    const rects = nums.map((value, index) => {
+      const h = Math.max(4, (height - 18) * value / max);
+      const x = index * (bar + gap);
+      const opacity = index === nums.length - 1 ? "1" : ".35";
+      return `<rect x="${x.toFixed(1)}" y="${(height - 16 - h).toFixed(1)}" width="${bar.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="var(--c-debt)" opacity="${opacity}"></rect>`;
+    }).join("");
+    return `<svg class="ios-bars" viewBox="0 0 ${width} ${height}" aria-hidden="true">${rects}</svg>`;
+  }
+
+  function checkinStreak(checkins) {
+    const months = [...new Set((checkins || []).map(row => String(row.month || "").slice(0, 7)).filter(Boolean))].sort();
+    if (!months.length) return 0;
+    let streak = 1;
+    for (let index = months.length - 1; index > 0; index -= 1) {
+      const [year, month] = months[index].split("-").map(Number);
+      const previous = new Date(Date.UTC(year, month - 2, 1));
+      const key = `${previous.getUTCFullYear()}-${String(previous.getUTCMonth() + 1).padStart(2, "0")}`;
+      if (months[index - 1] !== key) break;
+      streak += 1;
+    }
+    return streak;
+  }
+
+  function weeklyMoves(plan) {
+    const debts = (plan.inputs && plan.inputs.debts) || [];
+    const rated = debts.filter(debt => Number(debt.balance) > 0 && Number(debt.interestRate) > 0)
+      .sort((a, b) => Number(b.interestRate) - Number(a.interestRate));
+    const picks = [];
+    if (rated[0]) {
+      picks.push({
+        id: "extra-highest-apr",
+        title: `Send extra to your ${rated[0].name}`,
+        detail: `${rated[0].interestRate}% APR · your highest rate`
+      });
+    }
+    const side = plan.household && plan.household.monthly && plan.household.monthly.sideIncome;
+    const tax = plan.household && plan.household.monthly && plan.household.monthly.sideIncomeTaxSetAside;
+    if (side > 0) {
+      picks.push({
+        id: "side-income-nudge",
+        title: "Set aside part of this month's side income",
+        detail: tax > 0 ? `About ${formatMoney(tax)} of it is the tax set-aside` : "Side income is already in this month's plan"
+      });
+    }
+    picks.push({
+      id: "next-lesson",
+      title: "Finish the next lesson",
+      detail: "Learn · pick up where you left off"
+    });
+    (plan.household && plan.household.moves || []).forEach(move => {
+      if (picks.length >= 3) return;
+      if (picks.some(item => item.id === move.id)) return;
+      picks.push({ id: move.id, title: move.title, detail: move.detail });
+    });
+    return picks.slice(0, 3);
+  }
+
+  function tightSuggestions(plan) {
+    const monthly = plan.household.monthly || {};
+    const short = Math.abs(Number(plan.household.slowMonthNumber) || 0);
+    const items = [{
+      title: "Pick up extra side income",
+      detail: `About ${formatMoney(short)} would close the gap`
+    }];
+    const subscriptions = ((plan.inputs && plan.inputs.bills) || []).filter(bill => /subscription/i.test(bill.label || ""));
+    const subscriptionTotal = subscriptions.reduce((total, bill) => total + (Number(bill.monthly) || 0), 0);
+    if (subscriptionTotal > 0) {
+      items.push({ title: "Look at your subscriptions", detail: `${formatMoney(subscriptionTotal)} a month right now` });
+    }
+    if (Number(monthly.setAsides) > 0) {
+      items.push({ title: "Pause set-asides for a month", detail: `Frees up ${formatMoney(monthly.setAsides)} · restart anytime` });
+    }
+    return items.slice(0, 3);
+  }
+
+  function sideDelta(plan, checkins) {
+    const current = plan.household && plan.household.monthly && plan.household.monthly.sideIncome;
+    const known = (checkins || []).filter(row => row.sideIncome != null && row.month).sort((a, b) => String(a.month).localeCompare(String(b.month)));
+    if (!known.length || !Number.isFinite(Number(current))) return null;
+    const previous = known[known.length - 1];
+    const delta = Number(current) - Number(previous.sideIncome);
+    const label = (dateLabel(previous.month).split(" ")[0]) || previous.month;
+    return { delta, label };
+  }
+
+  function moveRows(moves, done) {
+    const finished = moves.filter(move => done && done[move.id]).length;
+    const rows = moves.map(move => `<div class="ios-row"><button class="ios-check${done && done[move.id] ? " on" : ""}" type="button" data-mark-move="${escapeHtml(move.id)}" aria-pressed="${done && done[move.id] ? "true" : "false"}" aria-label="${escapeHtml(move.title)}"></button><div class="ios-main"><div class="ios-t">${escapeHtml(move.title)}</div><div class="ios-s">${escapeHtml(move.detail || "")}</div></div></div>`).join("");
+    return { finished, rows };
+  }
+
   function homeHtml(payload, options) {
     const snapshot = payload && payload.snapshot;
     if (!snapshot || !snapshot.plan || !snapshot.plan.household) return emptyHtml();
     const plan = snapshot.plan;
-    const started = payload.started || snapshot;
+    const household = plan.household;
+    const monthly = household.monthly || {};
+    const left = Number(household.slowMonthNumber);
+    const coming = Number(monthly.plannedTakeHome != null ? monthly.plannedTakeHome : monthly.takeHome);
+    const short = Number.isFinite(left) && left < 0;
     const checkins = options && options.checkins;
-    const nudge = Array.isArray(checkins) && checkinDue(checkins, options && options.now)
-      ? `<div class="snapshot-banner plan-next"><div><strong>This month's check-in</strong><p>About 2 minutes. Debt left, cash savings, and side income for this month.</p></div><button class="btn btn-primary" type="button" data-open-progress>Start</button></div>`
+    const done = options && options.done;
+    const points = Array.isArray(checkins) ? progressPoints(payload.started || snapshot, snapshot, checkins) : [];
+    const change = comparison(payload.started || snapshot, snapshot, checkins);
+    const side = sideDelta(plan, checkins);
+    const sideNote = side ? `<div class="ios-sub ${side.delta >= 0 ? "delta-good" : ""}">${side.delta >= 0 ? "▲" : "▼"} ${escapeHtml(formatMoney(Math.abs(side.delta)))} vs ${escapeHtml(side.label)}</div>` : "";
+    const streak = Array.isArray(checkins) ? checkinStreak(checkins) : 0;
+    const streakPills = streak > 0 ? `<div class="ios-pills">${[0, 1, 2, 3, 4, 5, 6].map(index => `<i class="${index < streak ? "on" : ""}"></i>`).join("")}</div>` : "";
+    const streakTile = streak > 0 ? `<article class="ios-tile ios-stat"><div class="ios-label">Check-in streak</div><div class="ios-big">${streak} month${streak === 1 ? "" : "s"}</div>${streakPills}</article>` : "";
+    const checkin = Array.isArray(checkins) && checkinDue(checkins, options && options.now)
+      ? `<button class="ios-row ios-checkin" type="button" data-open-progress><span class="ios-main"><span class="ios-t">This month's check-in</span><span class="ios-s">About 2 minutes · keeps your streak going</span></span><span class="ios-pill">Start</span></button>`
       : "";
-    const history = Array.isArray(checkins) ? inspectChart(progressPoints(started, snapshot, checkins)) : "";
-    const historyBlock = history ? `<section class="my-plan-block plan-reveal" id="planHistory"><h2>Over time</h2>${history}</section>` : "";
-    return `${nudge}${planSection(plan)}${historyBlock}${sinceSection(started, snapshot, checkins)}${movesSection(plan, options && options.done)}
-      <p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p>`;
+    const support = short
+      ? `${escapeHtml(formatMoney(coming))} coming in, and ${escapeHtml(formatMoney((Number(monthly.mustPay) || 0) + (Number(monthly.debtMinimums) || 0) + (Number(monthly.setAsides) || 0)))} going to bills, debt payments and set-asides.`
+      : `${escapeHtml(formatMoney(coming))} coming in, after ${escapeHtml(formatMoney(monthly.mustPay))} in bills, ${escapeHtml(formatMoney(monthly.debtMinimums))} in debt payments and ${escapeHtml(formatMoney(monthly.setAsides))} set aside.`;
+    const hero = short
+      ? `<section class="ios-tile ios-hero is-short">${ringSvg(left, coming, true)}<div class="ios-hero-copy"><div class="ios-big ios-short">You're ${escapeHtml(formatMoney(Math.abs(left)))} short</div><div class="ios-hero-sub">this month</div></div><p class="ios-support">${support}</p></section>`
+      : `<section class="ios-tile ios-hero">${ringSvg(left, coming, false)}<div class="ios-hero-copy"><div class="ios-big ios-gold">${escapeHtml(formatMoney(left))}</div><div class="ios-hero-sub">you can spend this month</div></div><p class="ios-support">${support}</p></section>`;
+    const suggestions = short ? tightSuggestions(plan) : [];
+    const suggestionBlock = short ? `<div class="ios-head"><h2>Here's what to try first</h2></div><div class="ios-list">${suggestions.map(item => `<div class="ios-row"><div class="ios-main"><div class="ios-t">${escapeHtml(item.title)}</div><div class="ios-s">${escapeHtml(item.detail)}</div></div></div>`).join("")}</div><p class="ios-foot">Short months happen. Nothing here is a penalty.</p>` : "";
+    const moves = short ? { finished: 0, rows: "" } : moveRows(weeklyMoves(plan), done);
+    const moveBlock = short ? "" : `<div class="ios-head"><h2>This week's 3 moves</h2><span>${moves.finished} of ${weeklyMoves(plan).length}</span></div><div class="ios-list">${moves.rows}</div>`;
+    const nets = points.filter(point => Number.isFinite(point.net));
+    const debts = points.filter(point => Number.isFinite(point.debt));
+    const savings = points.filter(point => Number.isFinite(point.savings));
+    const trendDelta = (series, downGood) => {
+      if (series.length < 2) return "";
+      const delta = series[series.length - 1] - series[series.length - 2];
+      const good = downGood ? delta <= 0 : delta >= 0;
+      return `<div class="ios-sub ${good ? "delta-good" : ""}">${delta < 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`;
+    };
+    const trends = nets.length ? `<div class="ios-head"><h2>Trends</h2><button type="button" class="ios-link" data-open-progress>Show all</button></div><div class="ios-trends"><article class="ios-tile"><div class="ios-label"><i class="ios-dot net"></i>Net worth</div><div class="ios-big">${escapeHtml(formatMoney(nets[nets.length - 1].net))}</div>${trendDelta(nets.map(point => point.net), false)}${sparkLine(nets.map(point => point.net), "var(--c-net)")}</article><article class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>Debt</div><div class="ios-big">${escapeHtml(formatMoney(debts.length ? debts[debts.length - 1].debt : 0))}</div>${trendDelta(debts.map(point => point.debt), true)}${debtBars(debts.map(point => point.debt))}</article><article class="ios-tile"><div class="ios-label"><i class="ios-dot set"></i>Savings</div><div class="ios-big">${escapeHtml(formatMoney(savings.length ? savings[savings.length - 1].savings : 0))}</div>${trendDelta(savings.map(point => point.savings), false)}${sparkLine(savings.map(point => point.savings), "var(--c-set)")}</article></div>` : "";
+    const since = (change.debtDown || change.savingsUp || change.sideUp) ? `<p class="ios-since">Since you joined${change.start && change.start.at ? ` on ${escapeHtml(dateLabel(change.start.at))}` : ""}. Debt ${escapeHtml(changeLabel(-change.debtDown))}. Savings ${escapeHtml(changeLabel(change.savingsUp))}.</p>` : "";
+    return `<div class="ios-summary"><div class="ios-primary">${hero}${moveBlock}${suggestionBlock}</div><div class="ios-aside">${checkin}<div class="ios-stats"><article class="ios-tile ios-stat"><div class="ios-label"><i class="ios-dot side"></i>Side income this month</div><div class="ios-big">${escapeHtml(formatMoney(monthly.sideIncome))}</div>${sideNote}</article>${streakTile}</div></div>${trends}${since}<p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p></div>`;
+  }
+
+  function moneyHtml(payload) {
+    const snapshot = payload && payload.snapshot;
+    if (!snapshot || !snapshot.plan || !snapshot.plan.household) return `<section class="my-plan-block"><p class="snapshot-note">Add your paychecks and bills and this fills in.</p></section>`;
+    const plan = snapshot.plan;
+    const monthly = plan.household.monthly || {};
+    const take = Number(monthly.takeHome) || 0;
+    const parts = [
+      ["Bills", monthly.mustPay, "var(--c-bills)"],
+      ["Debt payments", monthly.debtMinimums, "var(--c-debt)"],
+      ["Set-asides", monthly.setAsides, "var(--c-set)"],
+      ["Left to spend", plan.household.slowMonthNumber, "var(--c-left)"]
+    ];
+    const bar = take > 0 ? `<div class="ios-stack">${parts.map(([, amount, color]) => `<b style="width:${Math.max(0, (Number(amount) || 0) / take * 100)}%;background:${color}"></b>`).join("")}</div>` : "";
+    const legend = parts.map(([label, amount, color]) => `<div class="ios-legend"><i style="background:${color}"></i><span>${escapeHtml(label)}</span><b>${escapeHtml(formatMoney(amount))}</b><em>${take > 0 ? `${Math.round(((Number(amount) || 0) / take) * 100)}%` : ""}</em></div>`).join("");
+    const inputs = plan.inputs || {};
+    const paychecks = (inputs.income || []).filter(item => item.kind !== "side");
+    const side = (inputs.income || []).filter(item => item.kind === "side");
+    const line = item => `<div class="ios-row"><div class="ios-main"><div class="ios-t">${escapeHtml(item.label || "Income")}</div><div class="ios-s">${escapeHtml(item.frequency || "")}</div></div><div class="ios-v">${escapeHtml(formatMoney(item.amount))}</div></div>`;
+    return `<div class="ios-money"><section class="ios-tile"><div class="ios-label">Coming in this month</div><div class="ios-big ios-gold">${escapeHtml(formatMoney(take))}</div><p class="ios-support">Paychecks ${escapeHtml(formatMoney(take - (Number(monthly.sideIncome) || 0)))} · side income ${escapeHtml(formatMoney(monthly.sideIncome))}</p>${bar}<div class="ios-legend-list">${legend}</div></section><div class="ios-head"><h2>Paychecks</h2></div><div class="ios-list">${paychecks.map(line).join("") || `<div class="ios-row"><div class="ios-t">Add a paycheck</div></div>`}</div>${side.length ? `<div class="ios-head"><h2>Side income</h2></div><div class="ios-list">${side.map(line).join("")}</div>` : ""}<details class="ios-details"><summary>Paycheck split, the year, and each person</summary>${planSection(plan)}</details></div>`;
+  }
+
+  function debtFreeEstimate(points, total) {
+    const known = (points || []).filter(point => Number.isFinite(point.debt));
+    if (known.length < 4 || !(total > 0)) return null;
+    const last = known.slice(-4);
+    const drops = [1, 2, 3].map(index => last[index - 1].debt - last[index].debt);
+    if (drops.some(drop => !(drop > 0))) return null;
+    const pace = drops.reduce((sum, drop) => sum + drop, 0) / drops.length;
+    const months = Math.ceil(total / pace);
+    const [year, month] = last[3].sort.split("-").map(Number);
+    const when = new Date(Date.UTC(year, month - 1 + months, 1));
+    const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return { pace, label: `${names[when.getUTCMonth()]} ${when.getUTCFullYear()}` };
+  }
+
+  function debtHtml(payload, options) {
+    const snapshot = payload && payload.snapshot;
+    if (!snapshot || !snapshot.plan) return `<section class="my-plan-block"><p class="snapshot-note">No debts added</p></section>`;
+    const plan = snapshot.plan;
+    const debts = (plan.inputs && plan.inputs.debts) || [];
+    const total = debts.reduce((sum, debt) => sum + (Number(debt.balance) || 0), 0) || debtTotal(plan);
+    const checkins = options && options.checkins;
+    const points = Array.isArray(checkins) ? progressPoints(payload.started || snapshot, snapshot, checkins) : [];
+    const known = points.filter(point => Number.isFinite(point.debt));
+    const delta = known.length > 1 ? known[known.length - 1].debt - known[known.length - 2].debt : null;
+    const estimate = debtFreeEstimate(points, total);
+    const owners = ["me", "partner", "shared"].map(who => {
+      const rows = debts.filter(debt => (debt.who || "me") === who);
+      const sum = rows.reduce((total, debt) => total + (Number(debt.balance) || 0), 0);
+      return rows.length ? { who, sum, rows } : null;
+    }).filter(Boolean);
+    const ownerName = { me: "You", partner: "Partner", shared: "Shared" };
+    const groups = owners.map(group => `<div class="ios-head"><h2>${ownerName[group.who]}</h2><span>${escapeHtml(formatMoney(group.sum))}</span></div><div class="ios-list">${group.rows.map(debt => `<div class="ios-row"><div class="ios-main"><div class="ios-t">${escapeHtml(debt.name || "Debt")}</div><div class="ios-s">${debt.interestRate != null ? `${escapeHtml(String(debt.interestRate))}% APR` : "Rate not added"} · ${escapeHtml(formatMoney(debt.minimum))} / month</div></div><div class="ios-v">${escapeHtml(formatMoney(debt.balance))}</div></div>`).join("")}</div>`).join("");
+    const note = estimate
+      ? `<p class="ios-foot">Debt-free · Rough estimate · ${escapeHtml(estimate.label)}</p><p class="ios-foot">Based on your recent pace of ${escapeHtml(formatMoney(estimate.pace))} a month. Doesn't include interest.</p>`
+      : `<p class="ios-foot">Debt-free · Rough estimate</p><p class="ios-foot">Not enough history yet. Doesn't include interest.</p>`;
+    return `<div class="ios-debt"><section class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>You owe</div><div class="ios-big">${escapeHtml(formatMoney(total))}</div>${delta == null ? "" : `<div class="ios-sub delta-good">${delta <= 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`}${debtBars(known.map(point => point.debt))}</section>${groups || `<p class="snapshot-note">No debts added</p>`}${note}</div>`;
   }
 
   function monthKey(date) {
@@ -879,6 +1097,8 @@
     formatMoney,
     comparison,
     homeHtml,
+    moneyHtml,
+    debtHtml,
     emptyHtml,
     progressHtml,
     readMonthlyAmount,

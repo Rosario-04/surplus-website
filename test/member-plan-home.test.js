@@ -5,7 +5,7 @@ const path = require("path");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { planHousehold } = require("../public/member-tools");
-const { homeHtml, comparison, checkinsThisMonth, progressHtml, milestones, progressPoints, readMonthlyAmount } = require("../public/member-plan-view");
+const { homeHtml, moneyHtml, comparison, checkinsThisMonth, progressHtml, milestones, progressPoints, readMonthlyAmount } = require("../public/member-plan-view");
 
 function snapshot(input, createdAt) {
   const plan = planHousehold(input);
@@ -43,21 +43,22 @@ const latest = snapshot({
 
 test("the home plan uses tables, cards, and this week's moves", () => {
   const html = homeHtml({ started: first, snapshot: latest });
-  assert.match(html, /Your plan/);
-  assert.match(html, /Slow-month number/);
-  assert.match(html, /Paycheck split/);
-  assert.match(html, /Per paycheck/);
-  assert.match(html, /Over a year/);
-  assert.match(html, /Each person/);
-  assert.match(html, />You</);
-  assert.match(html, />Partner</);
-  assert.match(html, />Household</);
-  assert.match(html, /Since you joined/);
+  const money = moneyHtml({ started: first, snapshot: latest });
+  assert.match(html, /you can spend this month|short/);
   assert.match(html, /This week's 3 moves/);
+  assert.match(html, /Since you joined/);
   assert.match(html, /educational plan, not financial, tax, or credit advice/);
-  assert.match(html, /Where the monthly money goes/);
-  assert.doesNotMatch(html, /per year|yearly amount|enter a yearly/i);
-  assert.equal((html.match(/<th scope="row">Total<\/th>/g) || []).length >= 1, true);
+  assert.match(money, /Paycheck split/);
+  assert.match(money, /Per paycheck/);
+  assert.match(money, /Over a year/);
+  assert.match(money, /Each person/);
+  assert.match(money, />You</);
+  assert.match(money, />Partner</);
+  assert.match(money, />Household</);
+  assert.match(money, /Where the monthly money goes/);
+  assert.match(money, /Slow-month number/);
+  assert.doesNotMatch(html + money, /per year|yearly amount|enter a yearly/i);
+  assert.equal((money.match(/<th scope="row">Total<\/th>/g) || []).length >= 1, true);
 });
 
 test("since you joined compares the first snapshot with the latest one", () => {
@@ -120,12 +121,14 @@ test("the member home retires the Ladder, streaks, and Goals from navigation", (
   const page = fs.readFileSync(path.join(__dirname, "..", "public", "surplus-member.html"), "utf8");
   const nav = page.slice(page.indexOf("<aside class=\"sidebar\">"), page.indexOf("<!-- MAIN -->"));
   const mobile = page.slice(page.indexOf("mobile-nav"), page.indexOf("mobile-more-overlay"));
-  assert.match(nav, /My Plan/);
+  assert.match(nav, /Summary/);
+  assert.match(nav, /Money/);
+  assert.match(nav, /Debt/);
   assert.doesNotMatch(nav, /Goals &amp; Streak|The Ladder/);
   assert.doesNotMatch(mobile, /data-section="goals"/);
   assert.match(page, /id="myPlanHome"/);
   assert.match(page, /id="section-progress"/);
-  assert.match(page, />Progress</);
+  assert.match(page, />Trends</);
   const admin = fs.readFileSync(path.join(__dirname, "..", "public", "surplus-admin.html"), "utf8");
   assert.match(admin, /Monday check-ins/);
   assert.match(admin, /id="checkinsThisMonth"/);

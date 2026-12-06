@@ -41,6 +41,10 @@
     celebrateMonth = "";
     const options = { done: readDone(), checkins: payload && payload.checkins, now: new Date(), celebrate };
     if (root) root.innerHTML = view.homeHtml(payload, options);
+    const money = document.getElementById("moneyPlan");
+    const debt = document.getElementById("debtPlan");
+    if (money && view.moneyHtml) money.innerHTML = view.moneyHtml(payload);
+    if (debt && view.debtHtml) debt.innerHTML = view.debtHtml(payload, options);
     if (progress) progress.innerHTML = view.progressHtml(payload, options);
     enhance(root);
     enhance(progress);
@@ -764,6 +768,17 @@
     const id = button.dataset.markMove;
     done[id] = !done[id];
     writeDone(done);
+    if (button.classList.contains("ios-check")) {
+      button.classList.toggle("on", Boolean(done[id]));
+      button.setAttribute("aria-pressed", done[id] ? "true" : "false");
+      const head = button.closest(".ios-summary") && button.closest(".ios-summary").querySelector(".ios-head span");
+      if (head) {
+        const total = button.closest(".ios-list").querySelectorAll(".ios-check").length;
+        const count = button.closest(".ios-list").querySelectorAll(".ios-check.on").length;
+        head.textContent = `${count} of ${total}`;
+      }
+      return;
+    }
     const card = button.closest(".snapshot-move");
     if (card) card.classList.toggle("done", Boolean(done[id]));
     morphButton(button, "Saving...", done[id] ? "Done this week" : "Mark done");
