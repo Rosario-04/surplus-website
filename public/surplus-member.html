@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="ios">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
@@ -2871,6 +2871,7 @@
   /* Tiny inline SVG icons */
   .ico{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0}
 </style>
+<link rel="stylesheet" href="/redesign.css">
 </head>
 <body>
 
@@ -2937,19 +2938,24 @@
       <div class="sidebar-name">Surplus<small>BY ROSARIO</small></div>
     </div>
 
+    <button class="side-search" type="button" onclick="openPalette()"><span>Search</span></button>
     <div class="nav-section-label">Main</div>
     <a tabindex="0" class="nav-item active" data-section="home">
       <svg class="ico" viewBox="0 0 24 24"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
-      <span>My Plan</span>
+      <span>Summary</span>
+    </a>
+    <a tabindex="0" class="nav-item" data-section="money">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v9h9"/><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+      <span>Money</span>
+    </a>
+    <a tabindex="0" class="nav-item" data-section="debt">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+      <span>Debt</span>
     </a>
     <a tabindex="0" class="nav-item" data-section="modules">
       <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg>
-      <span>Modules</span>
+      <span>Learn</span>
       <span class="nav-meta"><span class="nav-badge" id="sidebarModulesBadge" hidden></span><span class="nav-lock" aria-label="Locked">🔒</span></span>
-    </a>
-    <a tabindex="0" class="nav-item" data-section="progress">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg>
-      <span>Progress</span>
     </a>
     <a tabindex="0" class="nav-item" data-section="community">
       <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -2962,7 +2968,7 @@
       <span class="nav-meta"><span class="nav-lock" aria-label="Locked">🔒</span></span>
     </a>
 
-    <div class="nav-section-label">Account</div>
+    <div class="nav-section-label">More</div>
     <a tabindex="0" class="nav-item" data-section="refer">
       <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
       <span>Refer &amp; Track</span>
@@ -3015,11 +3021,12 @@
       <div class="mobile-app-header">
         <div class="mobile-app-brand">
           <span class="mobile-app-mark" aria-hidden="true">S</span>
-          <span class="mobile-app-title" id="mobileSectionTitle">My Plan</span>
+          <span class="mobile-app-title" id="mobileSectionTitle">Summary</span>
         </div>
         <button class="mobile-app-search" type="button" onclick="openPalette()" aria-label="Search Surplus">
           <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
         </button>
+        <button class="ios-avatar" id="accountAvatar" type="button" onclick="toggleMobileMore()" aria-label="Open account">S</button>
       </div>
       <div class="topbar-search" onclick="openPalette()">
         <svg class="ico" viewBox="0 0 24 24" style="opacity:.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -3046,7 +3053,7 @@
       <div class="page-head">
         <div>
           <div class="page-eyebrow" id="homeEyebrow">Wednesday, April 23</div>
-          <h1 class="greet">My <em>plan.</em></h1>
+          <h1 class="greet">Summary</h1>
           <p class="greet-sub" id="personalizedSummary">Your household plan, what changed since you joined, and this week's 3 moves.</p>
         </div>
         <button class="btn btn-primary" id="homePrimaryAction" onclick="navigateTo('modules')">Continue learning →</button>
@@ -3123,12 +3130,33 @@
       </div>
     </section>
 
+    <section class="section" id="section-money">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">This month</div>
+          <h1 class="page-title">Money</h1>
+        </div>
+      </div>
+      <div id="moneyPlan" aria-live="polite"></div>
+    </section>
+
+    <section class="section" id="section-debt">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">What you owe</div>
+          <h1 class="page-title">Debt</h1>
+        </div>
+      </div>
+      <div id="debtPlan" aria-live="polite"></div>
+    </section>
+
     <!-- ===== PROGRESS ===== -->
     <section class="section" id="section-progress">
       <div class="page-head">
         <div>
+          <button class="ios-back" type="button" onclick="navigateTo('home')">‹ Summary</button>
           <div class="page-eyebrow">Month by month</div>
-          <h1 class="page-title">Is it <em>working?</em></h1>
+          <h1 class="page-title">Trends</h1>
           <p class="page-sub">A check-in takes about 2 minutes. It uses this month's numbers, not a yearly total.</p>
         </div>
       </div>
@@ -3146,7 +3174,7 @@
       <div class="page-head">
         <div>
           <div class="page-eyebrow">Course Roadmap</div>
-          <h1 class="page-title">Modules &amp; <em>lessons.</em></h1>
+          <h1 class="page-title">Learn</h1>
           <p class="page-sub">Work through six practical modules at your pace. Written lessons, saved progress, and one interactive member tool for every module are ready now.</p>
         </div>
       </div>
@@ -3178,7 +3206,7 @@
       <div class="page-head">
         <div>
           <div class="page-eyebrow">Tools &amp; Templates</div>
-          <h1 class="page-title">Tools for the <em>work.</em></h1>
+          <h1 class="page-title">Tools</h1>
           <p class="page-sub">Six practical member tools, one for every course module. Open the tool connected to the module you are working through.</p>
         </div>
       </div>
@@ -3676,8 +3704,8 @@ Reusable template</div>
       <div class="page-head">
         <div>
           <div class="page-eyebrow">The Surplus Community</div>
-          <h1 class="page-title">Nobody is coming <em>to save you.</em></h1>
-          <p class="page-sub">Accept Discord's rules screen, connect on this page for the Member role, then use the room on a weekly rhythm.</p>
+          <h1 class="page-title">Community</h1>
+          <p class="page-sub">Connect Discord for the Member role, then use the rooms below.</p>
         </div>
       </div>
 
@@ -3699,7 +3727,7 @@ Reusable template</div>
         <div class="discord-hero-grid">
           <div>
             <div class="discord-eyebrow">Founded by Rosario Sarinana · Built in public</div>
-            <h2 class="discord-title">Walk into the <em>room.</em></h2>
+            <h2 class="discord-title">Founding Beta room</h2>
             <p class="discord-body">The Surplus community lives on Discord. Accept the rules screen, read the pinned Start Here post in #choose-your-path, then connect here. You get the Member role. Founding members also get the Founding Member role, and the member rooms open.</p>
             <div class="discord-stats">
               <div class="discord-stat">
@@ -4204,7 +4232,7 @@ Reusable template</div>
       <div class="page-head">
         <div>
           <div class="page-eyebrow">Refer &amp; Track</div>
-          <h1 class="page-title">Bring builders. <em>Track the momentum.</em></h1>
+          <h1 class="page-title">Refer &amp; Track</h1>
           <p class="page-sub">Every member gets a referral link. Qualified referrals and referral credits are tracked on your Surplus account.</p>
         </div>
       </div>
@@ -4261,7 +4289,7 @@ Reusable template</div>
       <div class="page-head">
         <div>
           <div class="page-eyebrow">Your Profile</div>
-          <h1 class="page-title">Your <em>page</em> in the room.</h1>
+          <h1 class="page-title">Profile</h1>
           <p class="page-sub">Your saved Surplus profile. Member-editable and public profiles are coming in a future update.</p>
         </div>
       </div>
@@ -4314,7 +4342,7 @@ Reusable template</div>
       <div class="page-head">
         <div>
           <div class="page-eyebrow">Account</div>
-          <h1 class="page-title">Settings &amp; <em>billing.</em></h1>
+          <h1 class="page-title">Settings &amp; Billing</h1>
           <p class="page-sub">Manage your profile, subscription, and notifications.</p>
         </div>
       </div>
@@ -4408,37 +4436,23 @@ Reusable template</div>
 
 <!-- ============ MOBILE BOTTOM NAV ============ -->
 <nav class="mobile-nav">
-  <button class="mobile-nav-item active" type="button" data-section="home" onclick="navigateTo('home')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
-    Plan
-  </button>
-  <button class="mobile-nav-item" type="button" data-section="progress" onclick="navigateTo('progress')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg>
-    Progress
-  </button>
-  <button class="mobile-nav-item" type="button" data-section="modules" onclick="navigateTo('modules')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
-    Learn
-  </button>
-  <button class="mobile-nav-item" type="button" data-section="spreadsheets" onclick="navigateTo('spreadsheets')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
-    Tools
-  </button>
-  <button class="mobile-nav-item mobile-more-trigger" id="mobileMoreTrigger" type="button" onclick="toggleMobileMore()" aria-label="Open more navigation" aria-expanded="false" aria-controls="mobileMoreSheet">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
-    More
-  </button>
+  <button class="mobile-nav-item active" type="button" data-section="home" onclick="navigateTo('home')">Summary</button>
+  <button class="mobile-nav-item" type="button" data-section="money" onclick="navigateTo('money')">Money</button>
+  <button class="mobile-nav-item" type="button" data-section="debt" onclick="navigateTo('debt')">Debt</button>
+  <button class="mobile-nav-item" type="button" data-section="modules" onclick="navigateTo('modules')">Learn</button>
+  <button class="mobile-nav-item" type="button" data-section="community" onclick="navigateTo('community')">Community</button>
 </nav>
 
 <div class="mobile-more-overlay" id="mobileMoreOverlay" hidden onclick="closeMobileMore()">
   <section class="mobile-more-sheet" id="mobileMoreSheet" role="dialog" aria-modal="true" aria-labelledby="mobileMoreTitle" onclick="event.stopPropagation()">
     <div class="mobile-more-header">
-      <h2 class="mobile-more-title" id="mobileMoreTitle">More</h2>
+      <h2 class="mobile-more-title" id="mobileMoreTitle">Account</h2>
       <button class="mobile-more-close" type="button" onclick="closeMobileMore()" aria-label="Close more navigation">×</button>
     </div>
     <div class="mobile-more-list">
       <div class="mobile-more-group">
         <div class="mobile-more-label">Tools / Account</div>
+        <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('spreadsheets')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Tools</span><span class="mobile-more-item-meta">Calculators and member tools</span></span><span class="mobile-more-item-chevron">›</span></button>
         <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('community')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Community</span><span class="mobile-more-item-meta">Discord and the member room</span></span><span class="mobile-more-item-chevron">›</span></button>
         <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('refer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 11h5M18.5 8.5v5"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Referrals</span><span class="mobile-more-item-meta">Share and track your credits</span></span><span class="mobile-more-item-chevron">›</span></button>
         <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Profile</span><span class="mobile-more-item-meta">Membership identity and progress</span></span><span class="mobile-more-item-chevron">›</span></button>
@@ -5667,7 +5681,7 @@ function getWeeklyGoalAction(accountability){
 
 function resolveNextAction(){
   ensureCurrentAccountabilityPeriod();
-  if (!MEMBER_ONBOARDING.completed) {
+  if (!MEMBER_ONBOARDING.completed && !MEMBER_ONBOARDING.snapshotCompletedAt && !window.__surplusHasSnapshot) {
     return {
       type:'onboarding',
       title:'Finish setup',
@@ -5865,6 +5879,8 @@ function applyMember(member){
   const firstLetter = name.trim().charAt(0).toUpperCase() || 'S';
   document.getElementById('userName').textContent = name;
   document.getElementById('userAvatar').textContent = firstLetter;
+  const accountAvatar = document.getElementById('accountAvatar');
+  if (accountAvatar) accountAvatar.textContent = firstLetter;
   document.getElementById('profileAvatar').textContent = firstLetter;
   const greetingName = document.getElementById('greetingName');
   if (greetingName) greetingName.textContent = `${name.split(/\s+/)[0]}.`;
@@ -6033,16 +6049,17 @@ async function openBillingPortal(){
 
 // ---------- NAVIGATION ----------
 const MOBILE_TOOL_SECTIONS = new Set(['foundation-plan','money-planner','offer-tracker','ai-workbench','service-operations','property-readiness']);
-const PRIMARY_MOBILE_SECTIONS = new Set(['home','progress','modules','spreadsheets']);
-const MOBILE_MORE_SECTIONS = new Set(['community','refer','profile','settings']);
+const PRIMARY_MOBILE_SECTIONS = new Set(['home','money','debt','modules','community']);
+const MOBILE_MORE_SECTIONS = new Set(['refer','profile','settings','spreadsheets','progress']);
 const MOBILE_SECTION_TITLES = {
-  home:'My Plan', modules:'Learn', 'module-detail':'Learn', spreadsheets:'Tools',
-  community:'Community', progress:'Progress',
-  refer:'Referrals', profile:'Profile', settings:'Settings'
+  home:'Summary', money:'Money', debt:'Debt', modules:'Learn', 'module-detail':'Learn', spreadsheets:'Tools',
+  community:'Community', progress:'Trends',
+  refer:'Refer & Track', profile:'Profile', settings:'Settings'
 };
 
 function mobilePrimarySection(id){
   if (id === 'module-detail') return 'modules';
+  if (id === 'progress') return 'home';
   if (MOBILE_TOOL_SECTIONS.has(id)) return 'spreadsheets';
   return id;
 }
@@ -6073,11 +6090,11 @@ function closeMobileMore(){
 function toggleMobileMore(){
   const overlay = document.getElementById('mobileMoreOverlay');
   const trigger = document.getElementById('mobileMoreTrigger');
-  if (!overlay || !trigger) return;
+  if (!overlay) return;
   if (!overlay.hidden){ closeMobileMore(); return; }
   overlay.hidden = false;
   overlay.classList.add('open');
-  trigger.setAttribute('aria-expanded', 'true');
+  trigger?.setAttribute('aria-expanded', 'true');
   document.body.classList.add('mobile-more-open');
   requestAnimationFrame(() => document.querySelector('.mobile-more-close')?.focus({preventScroll:true}));
 }
@@ -6212,34 +6229,28 @@ function renderModules(){
     grid.innerHTML = '<p class="filter-empty">No modules in this view yet.</p>';
     return;
   }
-  grid.innerHTML = visible.map(m => {
+  const art = [
+    '<rect width="226" height="200" fill="#1F1B14"/><circle cx="130" cy="110" r="54" fill="#C9A96E"/>',
+    '<rect width="226" height="200" fill="#1B1D1C"/><rect x="40" y="60" width="150" height="22" rx="11" fill="#F5F1EA" opacity=".8"/><rect x="40" y="96" width="110" height="22" rx="11" fill="#F5F1EA" opacity=".45"/>',
+    '<rect width="226" height="200" fill="#201C19"/><rect x="36" y="120" width="30" height="40" rx="6" fill="#F5F1EA" opacity=".3"/><rect x="78" y="90" width="30" height="70" rx="6" fill="#F5F1EA" opacity=".55"/><rect x="120" y="60" width="30" height="100" rx="6" fill="#F5F1EA" opacity=".8"/>',
+    '<rect width="226" height="200" fill="#1A1C1E"/><circle cx="96" cy="110" r="40" fill="#F5F1EA" opacity=".5"/><circle cx="146" cy="110" r="40" fill="#F5F1EA" opacity=".28"/>',
+    '<rect width="226" height="200" fill="#1D1B1F"/><path d="M113 40 L128 90 L178 105 L128 120 L113 170 L98 120 L48 105 L98 90Z" fill="#F5F1EA" opacity=".85"/>',
+    '<rect width="226" height="200" fill="#1B1E1B"/><circle cx="113" cy="105" r="58" fill="none" stroke="#F5F1EA" stroke-width="10" opacity=".3"/><circle cx="113" cy="105" r="28" fill="#F5F1EA" opacity=".85"/>'
+  ];
+  const current = visible.find(module => getModuleProgressPercent(module) < 100) || visible[0];
+  const currentState = current ? getModuleLessonState(current) : null;
+  const currentLesson = current ? getLessonById(current, currentState.currentLessonId) : null;
+  const lessonNumber = current && currentLesson ? current.lessons.findIndex(lesson => lesson.id === currentLesson.id) + 1 : 0;
+  const continueCard = current ? `<button class="ios-continue" type="button" onclick="openModuleDetail(${current.n})"><span class="ios-art">${`<svg viewBox="0 0 226 200" aria-hidden="true">${art[(current.n - 1) % art.length]}</svg>`}</span><span><span class="ios-kicker">Continue · Module ${current.n}</span><strong>${escapeHtml(currentLesson ? currentLesson.title : current.title)}</strong><span class="ios-track"><b style="width:${getModuleProgressPercent(current)}%"></b></span><span class="ios-s">Lesson ${lessonNumber || 1} of ${current.lessons.length}</span></span></button>` : '';
+  const cards = `<div class="ios-head"><h2>Library</h2><span>${visible.length} modules</span></div><div class="ios-library">${visible.map(m => {
     const progress = getModuleProgressPercent(m);
     const lessonState = getModuleLessonState(m);
-    const completedLessons = lessonState.completedLessonIds.length;
-    const statusClass = progress === 100 ? 'complete' : progress > 0 ? 'in-progress' : 'available';
-    const statusLabel = progress === 100 ? 'Complete' : progress > 0 ? 'In progress' : 'Available';
-    const cta = progress === 100 ? 'Review →' : progress > 0 ? 'Resume →' : 'Start →';
-    return `
-    <div class="card module-card hover-lift" data-module-id="${m.n}" onclick="openModuleDetail(${m.n})">
-      <div class="module-thumb">
-        <div class="module-number">${m.n.toString().padStart(2,'0')}</div>
-        <div class="module-thumb-status ${statusClass}">${statusLabel}</div>
-      </div>
-      <div class="module-body">
-        <div class="module-stage">${m.stage}</div>
-        <h3 class="module-title">${m.title}</h3>
-        <p class="module-desc">${m.desc}</p>
-        <div style="font-size:11px;color:var(--ink-faint);margin-bottom:12px">${completedLessons} / ${m.lessons.length} lessons · ${m.duration}</div>
-        <div class="module-foot">
-          <div class="module-progress">
-            <div class="module-progress-label"><span>Progress</span><strong>${progress}%</strong></div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
-          </div>
-          <button class="btn btn-primary btn-sm" style="flex-shrink:0" onclick="event.stopPropagation();openModuleDetail(${m.n})">${cta}</button>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
+    const done = lessonState.completedLessonIds.length;
+    return `<button class="ios-mcard" type="button" data-module-id="${m.n}" onclick="openModuleDetail(${m.n})"><svg viewBox="0 0 226 200" aria-hidden="true">${art[(m.n - 1) % art.length]}</svg><span class="ios-kicker">Module ${m.n}</span><strong>${escapeHtml(m.title)}</strong><span class="ios-s">${progress > 0 ? `${done} of ${m.lessons.length} done` : `${m.lessons.length} lessons`}</span></button>`;
+  }).join('')}</div>`;
+  const upcoming = current ? current.lessons.filter(lesson => !currentState.completedLessonIds.includes(lesson.id)).slice(0, 3) : [];
+  const upNext = upcoming.length ? `<div class="ios-head"><h2>Up next</h2></div><div class="ios-list">${upcoming.map((lesson, index) => `<button class="ios-row" type="button" onclick="openModuleDetail(${current.n},'${lesson.id}')"><span class="ios-main"><span class="ios-t">${escapeHtml(lesson.title)}</span><span class="ios-s">${escapeHtml(current.title)}</span></span><span class="ios-play${index === 0 ? ' on' : ''}" aria-hidden="true"></span></button>`).join('')}</div>` : '';
+  grid.innerHTML = `<div class="ios-learn">${continueCard}${cards}${upNext}</div>`;
 }
 
 // ---------- RENDER SHEETS ----------
@@ -8429,18 +8440,23 @@ function renderModuleDetail(){
     document.getElementById('lessonControls').innerHTML = '';
   } else if (!hasLessonAccess) {
     document.getElementById('lessonContent').innerHTML = `${lessonHeader}
-      <div class="lesson-action"><div class="lesson-action-label">Membership required</div><p>Your saved progress is still here. Reactivate your membership to continue this lesson.</p><button class="btn btn-primary btn-sm" type="button" style="margin-top:12px" onclick="resubscribe()">View membership options →</button></div>`;
-    document.getElementById('lessonControls').innerHTML = '';
+      <p class="ios-note">Membership is required to read this lesson. Your saved progress is still here. <button class="ios-link" type="button" onclick="resubscribe()">View membership</button></p>`;
+    const lockedNext = currentIndex < module.lessons.length - 1 ? module.lessons[currentIndex + 1] : null;
+    document.getElementById('lessonControls').innerHTML = `
+      <div class="ios-next-copy"><span>Next</span><strong>${lockedNext ? escapeHtml(lockedNext.title) : 'End of module'}</strong></div>
+      <button class="btn btn-primary btn-sm" type="button" disabled>Mark complete</button>`;
   } else if (protectedLesson) {
     document.getElementById('lessonContent').innerHTML = `${lessonHeader}
       ${renderCourseVideo(protectedLesson.video,'lesson')}
       <div class="lesson-body">${protectedLesson.content.map(paragraph => `<p>${paragraph}</p>`).join('')}</div>
       ${protectedLesson.action ? `<div class="lesson-action"><div class="lesson-action-label">Action step</div><p>${protectedLesson.action}</p></div>` : ''}
       ${lessonReflectionMarkup(currentLesson.id)}`;
+    const nextLesson = currentIndex < module.lessons.length - 1 ? module.lessons[currentIndex + 1] : null;
     document.getElementById('lessonControls').innerHTML = `
       <button class="btn btn-ghost btn-sm" type="button" onclick="openPreviousLesson()" ${currentIndex === 0 ? 'disabled' : ''}>← Previous</button>
-      <button class="btn btn-primary btn-sm" type="button" onclick="completeActiveLesson()" ${currentIsComplete || moduleIsComplete ? 'disabled' : ''}>${moduleIsComplete ? 'Module complete' : currentIsComplete ? 'Lesson complete' : 'Complete lesson'}</button>
-      <button class="btn btn-ghost btn-sm next-control" type="button" onclick="openNextLesson()" ${currentIndex === module.lessons.length - 1 ? 'disabled' : ''}>Next →</button>`;
+      <div class="ios-next-copy"><span>Next</span><strong>${nextLesson ? escapeHtml(nextLesson.title) : 'End of module'}</strong></div>
+      <button class="btn btn-primary btn-sm" type="button" onclick="completeActiveLesson()" ${currentIsComplete || moduleIsComplete ? 'disabled' : ''}>${moduleIsComplete ? 'Module complete' : currentIsComplete ? 'Lesson complete' : 'Mark complete'}</button>
+      <button class="btn btn-ghost btn-sm next-control" type="button" onclick="openNextLesson()" ${nextLesson ? '' : 'disabled'}>Next →</button>`;
   } else if (MEMBER_LESSON_CONTENT_ERROR || MEMBER_LESSON_CONTENT) {
     document.getElementById('lessonContent').innerHTML = `${lessonHeader}
       <div class="lesson-action"><div class="lesson-action-label">Lesson unavailable</div><p>We couldn't load this lesson. Try again.</p><button class="btn btn-ghost btn-sm" type="button" style="margin-top:12px" onclick="retryMemberLessons()">Retry</button></div>`;

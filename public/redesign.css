@@ -1,0 +1,241 @@
+/* Approved iOS redesign. Clarity first. Tiles stay flat. Glass is only on floating chrome. */
+html.ios{
+  --gold:#C9A96E; --gold-ink:#C9A96E; --on-gold:#17140E;
+  --negative:#FF453A;
+  --c-bills:#F5F1EA; --c-debt:#8CA3B8; --c-set:#8A857C; --c-side:#8FA68E; --c-left:#C9A96E; --c-net:#A9A4C8;
+  --ios-bg:#000; --ios-surface:#151516; --ios-text:#F5F1EA; --ios-text-2:rgba(245,241,234,.62); --ios-text-3:rgba(245,241,234,.38);
+  --ios-sep:rgba(245,241,234,.09); --ios-hair:rgba(245,241,234,.08);
+  --ios-fill-2:rgba(245,241,234,.14);
+  --good:#8FB08C; --bad:#D98B7C;
+  --glass:rgba(44,42,39,.55); --glass-edge:rgba(255,255,255,.10);
+  --bg:var(--ios-bg); --ink:var(--ios-text); --ink-dim:var(--ios-text-2); --ink-faint:var(--ios-text-3);
+  --surface-block:var(--ios-surface); --surface-raised:#1c1c1e;
+}
+html.ios[data-theme="light"]{
+  --gold-ink:#9C7A3C; --negative:#D70015;
+  --c-bills:#2A2824; --c-debt:#5F7C94; --c-set:#A9A398; --c-side:#6F8E6E; --c-net:#7C76A8;
+  --ios-bg:#F2F0EB; --ios-surface:#fff; --ios-text:#1C1B18; --ios-text-2:rgba(28,27,24,.58); --ios-text-3:rgba(28,27,24,.34);
+  --ios-sep:rgba(28,27,24,.09); --ios-hair:rgba(28,27,24,.08);
+  --ios-fill-2:rgba(28,27,24,.10);
+  --good:#4F7F55; --bad:#B5584A;
+  --glass:rgba(255,255,255,.72); --glass-edge:rgba(0,0,0,.08);
+  --bg:var(--ios-bg); --ink:var(--ios-text); --ink-dim:var(--ios-text-2); --ink-faint:var(--ios-text-3);
+  --surface-block:#fff; --surface-raised:#F7F5F0;
+}
+html.ios body{background:var(--ios-bg); color:var(--ios-text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
+html.ios body::before{display:none}
+html.ios .topbar-search, html.ios .notif-wrap, html.ios .mobile-app-search, html.ios .topbar-link, html.ios #homePrimaryAction, html.ios .greet-sub,
+html.ios .mobile-more-item[onclick*="openMobileMoreSection('community')"]{display:none !important}
+html.ios .sidebar{
+  width:248px; margin:12px; border-radius:28px; border:1px solid var(--glass-edge);
+  background:var(--glass); backdrop-filter:blur(14px) saturate(1.6); -webkit-backdrop-filter:blur(14px) saturate(1.6);
+}
+html.ios .topbar{
+  margin:0 0 18px; border-radius:28px; border:1px solid var(--glass-edge);
+  background:var(--glass); backdrop-filter:blur(14px) saturate(1.6); min-height:56px;
+}
+html.ios .greet, html.ios .page-title{font-style:normal; font-weight:700; letter-spacing:-.025em; font-size:34px}
+html.ios .page-eyebrow{letter-spacing:.04em; text-transform:uppercase; font-size:12px; color:var(--ios-text-2)}
+html.ios .ios-avatar{
+  width:36px; height:36px; border-radius:18px; border:0; background:var(--ios-fill-2); color:var(--ios-text);
+  font-weight:650; cursor:pointer; flex:none;
+}
+@media (min-width:701px){
+  html.ios .topbar .mobile-app-header{display:flex; width:auto; order:2; margin-left:auto; background:none}
+  html.ios .topbar .mobile-app-brand, html.ios .topbar .mobile-app-search{display:none !important}
+  html.ios .topbar > .topbar-icon-btn{order:3}
+}
+@media (max-width:700px){
+  html.ios .mobile-app-header .ios-avatar{display:inline-flex !important}
+}
+html.ios .side-search{
+  display:flex; align-items:center; width:100%; height:34px; margin:0 0 10px; padding:0 10px;
+  border:0; border-radius:10px; background:rgba(245,241,234,.08); color:var(--ios-text-2); font:inherit; cursor:pointer;
+}
+html.ios .ios-tile{
+  background:var(--ios-surface); border:1px solid var(--ios-hair); border-radius:22px; padding:16px; color:var(--ios-text);
+}
+html.ios .ios-hero{display:grid; grid-template-columns:120px minmax(0,1fr); gap:8px 18px; align-items:center}
+html.ios .ios-hero.is-short{background:color-mix(in srgb, var(--negative) 9%, var(--ios-surface))}
+html.ios .ios-hero-copy{min-width:0}
+html.ios .ios-support{grid-column:1 / -1; margin:8px 0 0; padding-top:12px; border-top:1px solid var(--ios-sep); color:var(--ios-text-2); font-size:13px; line-height:1.45}
+html.ios .ios-big{font-size:40px; font-weight:700; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums}
+html.ios .ios-gold{color:var(--gold-ink)}
+html.ios .ios-short{color:var(--negative); font-size:30px}
+html.ios .ios-hero-sub{margin-top:6px; font-size:17px; font-weight:600}
+html.ios .ios-hero.is-short .ios-hero-sub{color:var(--ios-text-2); font-size:17px}
+html.ios .ios-head{display:flex; align-items:baseline; justify-content:space-between; margin:22px 4px 9px}
+html.ios .ios-head h2{margin:0; font-size:21px; font-weight:700; letter-spacing:-.02em}
+html.ios .ios-head span, html.ios .ios-link{color:var(--ios-text-2); font-size:14px; font-weight:500; background:none; border:0; cursor:pointer; font-family:inherit}
+html.ios .ios-link{color:var(--gold-ink)}
+html.ios .ios-list{background:var(--ios-surface); border:1px solid var(--ios-hair); border-radius:18px; overflow:hidden}
+html.ios .ios-row{position:relative; display:flex; align-items:center; gap:12px; min-height:54px; padding:8px 14px; width:100%; background:transparent; border:0; color:inherit; text-align:left; font:inherit}
+html.ios .ios-row + .ios-row{box-shadow:inset 0 1px 0 var(--ios-sep)}
+html.ios .ios-main{flex:1; min-width:0}
+html.ios .ios-t{display:block; font-size:15px; font-weight:500}
+html.ios .ios-s, html.ios .ios-sub, html.ios .ios-foot{display:block; color:var(--ios-text-2); font-size:12.5px}
+html.ios .ios-foot{margin:8px 6px 0}
+html.ios .ios-v{font-weight:650; font-variant-numeric:tabular-nums}
+html.ios .ios-check{width:22px; height:22px; border-radius:11px; border:2px solid var(--ios-text-3); background:transparent; flex:none; cursor:pointer}
+html.ios .ios-check.on{background:var(--gold); border-color:var(--gold)}
+html.ios .ios-checkin{border-radius:18px; border:1px solid var(--ios-hair); background:var(--ios-surface); margin-top:12px}
+html.ios .ios-pill{display:inline-flex; align-items:center; height:32px; padding:0 14px; border-radius:16px; background:var(--gold); color:var(--on-gold); font-size:14px; font-weight:650}
+html.ios .ios-stats, html.ios .ios-trends{display:grid; gap:10px}
+html.ios .ios-stats{grid-template-columns:1fr 1fr; margin-top:12px}
+html.ios .ios-trends{grid-template-columns:1fr}
+html.ios .ios-stat{min-height:112px}
+html.ios .ios-stat .ios-big, html.ios .ios-trends .ios-big{font-size:26px; margin-top:10px}
+html.ios .ios-label{display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--ios-text-2)}
+html.ios .ios-dot{width:9px; height:9px; border-radius:3px; display:inline-block}
+html.ios .ios-dot.side{background:var(--c-side)} html.ios .ios-dot.net{background:var(--c-net)}
+html.ios .ios-dot.debt{background:var(--c-debt)} html.ios .ios-dot.set{background:var(--c-set)}
+html.ios .delta-good{color:var(--good)}
+html.ios .ios-pills{display:flex; gap:4px; margin-top:10px}
+html.ios .ios-pills i{flex:1; height:8px; border-radius:4px; border:1.5px solid var(--ios-text-3)}
+html.ios .ios-pills i.on{background:var(--gold); border-color:var(--gold)}
+html.ios .ios-spark, html.ios .ios-bars{width:100%; height:72px; margin-top:8px}
+html.ios .ios-since{margin:16px 4px; color:var(--ios-text-2); font-size:13px}
+html.ios .ios-stack{display:flex; height:12px; gap:2px; border-radius:6px; overflow:hidden; margin:14px 0}
+html.ios .ios-stack b{display:block; height:100%}
+html.ios .ios-legend{display:grid; grid-template-columns:12px 1fr auto auto; gap:8px; align-items:center; min-height:34px; font-size:14px}
+html.ios .ios-legend i{width:9px; height:9px; border-radius:3px}
+html.ios .ios-legend em{color:var(--ios-text-2); font-style:normal; width:36px; text-align:right}
+html.ios .ios-back{border:0; background:none; color:var(--gold-ink); font:inherit; font-size:16px; font-weight:500; cursor:pointer; padding:0 0 8px}
+html.ios .ios-details{margin-top:18px}
+html.ios .ios-details summary{cursor:pointer; color:var(--gold-ink); margin-bottom:10px}
+@media (min-width:900px){
+  html.ios .ios-trends{grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+  html.ios .ios-summary{display:grid; grid-template-columns:minmax(0,1.7fr) minmax(240px,.85fr); gap:14px 16px; align-items:start}
+  html.ios .ios-trends, html.ios .ios-since, html.ios .snapshot-disclaimer{grid-column:1 / -1}
+  html.ios .ios-stats{grid-template-columns:1fr}
+  html.ios .ios-aside{display:flex; flex-direction:column; gap:12px}
+}
+@media (max-width:700px){
+  /* Floating tab: 56px bar, 16px off the bottom, then the home-indicator inset.
+     The document scrolls, so the same total is padding on the content column. */
+  html.ios{
+    --tab-h:56px;
+    --tab-bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+    --tab-clear:calc(var(--tab-h) + var(--tab-bottom) + 24px);
+    scroll-padding-bottom:var(--tab-clear);
+  }
+  html.ios .mobile-nav{
+    left:16px; right:16px; bottom:var(--tab-bottom); width:auto; height:var(--tab-h); border-radius:28px; padding:5px;
+    background:var(--glass); border:1px solid var(--glass-edge);
+    backdrop-filter:blur(14px) saturate(1.6); -webkit-backdrop-filter:blur(14px) saturate(1.6);
+  }
+  html.ios .mobile-nav-item{font-size:13px; font-weight:650; border-radius:23px; color:var(--ios-text-2); max-width:none}
+  html.ios .mobile-nav-item.active{background:var(--ios-fill-2); color:var(--gold-ink)}
+  html.ios .main{padding-bottom:var(--tab-clear) !important}
+}
+@media (min-width:1000px) and (max-width:1280px){
+  html.ios .sidebar{width:220px}
+  html.ios .greet, html.ios .page-title{font-size:30px}
+  html.ios .ios-summary{grid-template-columns:minmax(0,1.3fr) minmax(220px,.8fr)}
+  html.ios .ios-big{font-size:36px}
+}
+html.ios .filter-row{display:none}
+html.ios .ios-learn{display:flex; flex-direction:column; gap:12px}
+html.ios .ios-continue, html.ios .ios-mcard, html.ios .ios-row{font:inherit; color:inherit; text-align:left}
+html.ios .ios-continue{display:flex; gap:14px; align-items:center; padding:12px; border-radius:22px; border:1px solid var(--ios-hair); background:var(--ios-surface); cursor:pointer}
+html.ios .ios-art, html.ios .ios-mcard svg{display:block}
+html.ios .ios-art{width:84px; height:84px; border-radius:16px; overflow:hidden; flex:none}
+html.ios .ios-art svg{width:84px; height:84px}
+html.ios .ios-kicker{display:block; font-size:12px; font-weight:650; color:var(--ios-text-2)}
+html.ios .ios-continue strong, html.ios .ios-mcard strong{display:block; margin-top:3px; font-size:16px}
+html.ios .ios-track{display:block; height:6px; margin-top:10px; border-radius:4px; background:var(--ios-fill-2); overflow:hidden}
+html.ios .ios-track b{display:block; height:100%; background:var(--gold)}
+html.ios .ios-library{display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch}
+html.ios .ios-mcard{position:relative; flex:0 0 78%; width:78%; height:280px; scroll-snap-align:start; border:1px solid var(--ios-hair); border-radius:22px; overflow:hidden; background:#1b1b1c; cursor:pointer}
+html.ios .ios-mcard svg{width:100%; height:170px}
+html.ios .ios-mcard .ios-kicker, html.ios .ios-mcard strong, html.ios .ios-mcard .ios-s{position:absolute; left:14px; right:14px}
+html.ios .ios-mcard .ios-kicker{top:14px}
+html.ios .ios-mcard strong{bottom:36px; font-size:17px}
+html.ios .ios-mcard .ios-s{bottom:14px}
+html.ios .ios-play{width:34px; height:34px; border-radius:17px; background:var(--ios-fill-2); flex:none}
+html.ios .ios-play.on{background:var(--gold)}
+html.ios #section-module-detail{padding-bottom:96px}
+html.ios #lessonContent{margin-bottom:8px}
+@media (max-width:700px){
+  html.ios #section-module-detail .module-side{margin-top:110px}
+}
+html.ios #section-module-detail .lesson-reader{position:relative; z-index:1}
+html.ios .ios-note{margin:16px 0 0; color:var(--ios-text-2); font-size:15px; line-height:1.5}
+html.ios #lessonControls{
+  position:fixed; left:16px; right:16px; bottom:calc(var(--tab-h, 56px) + var(--tab-bottom, 16px) + 12px); z-index:40;
+  display:flex; align-items:center; gap:10px;
+  padding:8px 8px 8px 16px; border-radius:32px; min-height:64px;
+  background:var(--glass); border:1px solid var(--glass-edge);
+  backdrop-filter:blur(14px) saturate(1.6);
+}
+html.ios body.checkin-open .mobile-nav{display:none !important}
+html.ios body.checkin-open #lessonControls{display:none}
+@media (min-width:701px){
+  html.ios #lessonControls{position:sticky; left:auto; right:auto; bottom:16px}
+  html.ios #section-module-detail{padding-bottom:24px}
+}
+html.ios .ios-next-copy{flex:1; min-width:0}
+html.ios .ios-next-copy span{display:block; font-size:12px; color:var(--ios-text-2)}
+html.ios .ios-next-copy strong{display:block; font-size:14px}
+html.ios #section-community .page-title em,
+html.ios #section-spreadsheets .page-title em,
+html.ios #section-refer .page-title em,
+html.ios #section-profile .page-title em,
+html.ios #section-settings .page-title em{font-style:normal}
+html.ios #section-community .discord-mark,
+html.ios #section-community .discord-stats,
+html.ios #section-community .discord-eyebrow,
+html.ios #section-refer .page-sub,
+html.ios #section-profile .page-sub,
+html.ios #section-spreadsheets .page-sub,
+html.ios #section-settings .setting-row:has(.coming-soon-btn){display:none}
+html.ios #section-community .discord-hero,
+html.ios #section-spreadsheets .sheet-card,
+html.ios #section-refer .refer-hero,
+html.ios #section-refer .card,
+html.ios #section-profile .profile-hero,
+html.ios #section-profile .stat-card,
+html.ios #section-settings .billing-banner,
+html.ios #section-settings .card{
+  background:var(--ios-surface); border:1px solid var(--ios-hair); border-radius:22px; box-shadow:none;
+}
+html.ios #section-community .discord-hero{padding:16px; margin-bottom:18px}
+html.ios #section-community .discord-title{font-family:inherit; font-style:normal; font-size:17px; font-weight:650; margin:0}
+html.ios #section-community .discord-title em{font-style:normal}
+html.ios #section-community .discord-body{font-size:13px; margin:6px 0 12px}
+html.ios #section-community .channels-list,
+html.ios #section-community .path-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+html.ios #section-community .channel,
+html.ios #section-community .path-card{background:var(--ios-surface); border:1px solid var(--ios-hair); border-radius:18px; padding:12px; min-height:96px}
+html.ios #section-spreadsheets .sheets-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+html.ios #section-spreadsheets .sheet-preview{display:none}
+html.ios #section-spreadsheets .sheet-card{min-height:132px; display:flex; flex-direction:column}
+html.ios #section-spreadsheets .sheet-body{padding:14px; display:flex; flex-direction:column; gap:8px; height:100%}
+html.ios #section-spreadsheets .sheet-desc{font-size:12.5px; color:var(--ios-text-2); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+html.ios #section-refer .refer-hero{padding:16px}
+html.ios #section-refer .refer-stats{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+html.ios #section-profile .stats-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+html.ios #section-profile .profile-hero{padding:16px}
+html.ios #section-settings .billing-banner,
+html.ios #section-settings .card{padding:16px}
+html.ios #section-settings .setting-row{min-height:52px; border-top:1px solid var(--ios-sep)}
+html.ios .checkin-step .snapshot-input{font-size:48px; font-weight:700; text-align:center; letter-spacing:-.03em; background:transparent}
+html.ios .ios-keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:12px 8px; max-width:320px; margin:12px auto}
+html.ios .ios-key{width:68px; height:68px; margin:0 auto; border:0; border-radius:34px; background:var(--surface-raised, #1e1e20); color:inherit; font:inherit; font-size:26px; cursor:pointer}
+@media (min-width:901px){
+  html.ios .ios-library{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); overflow:visible}
+  html.ios .ios-mcard{flex:none; width:auto}
+}
+html.ios .mobile-more-overlay.open{display:block; position:fixed; inset:0; z-index:220; background:rgba(0,0,0,.5)}
+html.ios .mobile-more-overlay.open .mobile-more-sheet{
+  display:block; position:absolute; left:8px; right:8px; bottom:8px; top:auto; transform:none;
+  width:auto; max-height:min(78vh,720px); overflow:auto; border-radius:40px;
+  background:#141415; color:#F5F1EA; border:1px solid var(--ios-sep); padding:8px 16px 20px;
+}
+html.ios[data-theme="light"] .mobile-more-overlay.open .mobile-more-sheet{background:#F7F5F0; color:#1C1B18}
+@media (prefers-reduced-motion:reduce){
+  html.ios *{animation:none !important; transition:none !important}
+}
+@media (prefers-reduced-transparency:reduce){
+  html.ios .sidebar, html.ios .topbar, html.ios .mobile-nav{backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--ios-surface)}
+}

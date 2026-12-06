@@ -41,6 +41,10 @@
     celebrateMonth = "";
     const options = { done: readDone(), checkins: payload && payload.checkins, now: new Date(), celebrate };
     if (root) root.innerHTML = view.homeHtml(payload, options);
+    const money = document.getElementById("moneyPlan");
+    const debt = document.getElementById("debtPlan");
+    if (money && view.moneyHtml) money.innerHTML = view.moneyHtml(payload);
+    if (debt && view.debtHtml) debt.innerHTML = view.debtHtml(payload, options);
     if (progress) progress.innerHTML = view.progressHtml(payload, options);
     enhance(root);
     enhance(progress);
@@ -619,6 +623,8 @@
       if (!snapshotResponse.ok) throw new Error(snapshot.error || "Your plan could not be loaded.");
       const banner = document.getElementById("snapshotBanner");
       if (banner && snapshot.snapshot) banner.hidden = true;
+      window.__surplusHasSnapshot = Boolean(snapshot.snapshot && snapshot.snapshot.plan && snapshot.snapshot.plan.household);
+      if (typeof window.renderHomeNextAction === "function") window.renderHomeNextAction();
       if (!checkinResponse.ok || !Array.isArray(checkin.checkins)) {
         render({
           ...snapshot,
@@ -717,6 +723,16 @@
       const current = Number(form.dataset.step || 0);
       if (index <= current || validateCheckinStep(form)) showCheckinStep(form, index, true);
     }
+    const key = event.target.closest("[data-key]");
+    if (key && form && !form.hidden) {
+      const input = form.querySelector(".checkin-step.is-current input");
+      if (input && !input.readOnly) {
+        const digit = key.dataset.key;
+        if (digit === "back") input.value = input.value.slice(0, -1);
+        else if (!(digit === "." && input.value.includes("."))) input.value = `${input.value}${digit}`;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
     const opener = event.target.closest("[data-checkin-open]");
     if (opener && form) {
       form.hidden = false;
@@ -764,6 +780,17 @@
     const id = button.dataset.markMove;
     done[id] = !done[id];
     writeDone(done);
+    if (button.classList.contains("ios-check")) {
+      button.classList.toggle("on", Boolean(done[id]));
+      button.setAttribute("aria-pressed", done[id] ? "true" : "false");
+      const head = button.closest(".ios-summary") && button.closest(".ios-summary").querySelector(".ios-head span");
+      if (head) {
+        const total = button.closest(".ios-list").querySelectorAll(".ios-check").length;
+        const count = button.closest(".ios-list").querySelectorAll(".ios-check.on").length;
+        head.textContent = `${count} of ${total}`;
+      }
+      return;
+    }
     const card = button.closest(".snapshot-move");
     if (card) card.classList.toggle("done", Boolean(done[id]));
     morphButton(button, "Saving...", done[id] ? "Done this week" : "Mark done");
