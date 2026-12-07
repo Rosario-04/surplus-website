@@ -509,24 +509,15 @@ ${JSON.stringify(schemaFor(mode), null, 2)}`;
       return rect.bottom + (parseFloat(style.marginBottom) || 0);
     }
 
-    function outerTop(node) {
-      const rect = node.getBoundingClientRect();
-      const style = getComputedStyle(node);
-      return rect.top - (parseFloat(style.marginTop) || 0);
-    }
-
     function placeSheet() {
       const head = sheet.querySelector("[data-ai-head]");
       const pageBar = document.querySelector(".topbar");
-      const tab = document.querySelector(".mobile-nav");
       const rootStyle = getComputedStyle(document.documentElement);
       const safeTop = parseFloat(rootStyle.getPropertyValue("--safe-top")) || 0;
       const safeBottom = parseFloat(rootStyle.getPropertyValue("--safe-bottom")) || 0;
       const belowPill = pageBar && pageBar.offsetHeight ? outerBottom(pageBar) : safeTop;
-      const tabVisible = tab && tab.offsetHeight > 0 && getComputedStyle(tab).display !== "none";
-      const aboveTab = tabVisible ? Math.max(0, window.innerHeight - outerTop(tab) + 8) : safeBottom;
       sheet.style.setProperty("--ai-safe-top", `${Math.round(Math.max(safeTop, belowPill))}px`);
-      sheet.style.setProperty("--ai-safe-bottom", `${Math.round(Math.max(safeBottom, aboveTab))}px`);
+      sheet.style.setProperty("--ai-safe-bottom", `${Math.round(safeBottom)}px`);
       if (head) sheet.style.setProperty("--ai-head-h", `${head.offsetHeight}px`);
     }
 
@@ -537,9 +528,9 @@ ${JSON.stringify(schemaFor(mode), null, 2)}`;
       paste.value = "";
       reviewList.innerHTML = "";
       show("steps");
+      document.body.classList.add("ai-fill-open");
       sheet.hidden = false;
       placeSheet();
-      document.body.classList.add("ai-fill-open");
       const title = mode === "snapshot" ? "Fill the snapshot with AI" : "Fill this check-in with AI";
       sheet.querySelector("#aiFillTitle").textContent = title;
       copyButton.textContent = "Copy the prompt";

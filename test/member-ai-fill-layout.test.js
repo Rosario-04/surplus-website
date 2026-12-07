@@ -106,13 +106,27 @@ test("the Fill with AI review starts below its header", { timeout: 120000 }, asy
       const body = document.querySelector("[data-ai-body]");
       body.scrollTop = body.scrollHeight;
       const button = document.querySelector("[data-ai-use]").getBoundingClientRect();
-      const tab = document.querySelector(".mobile-nav").getBoundingClientRect();
       const panel = document.querySelector(".ai-fill-panel").getBoundingClientRect();
-      return { buttonTop: button.top, buttonBottom: button.bottom, tabTop: tab.top, panelTop: panel.top, panelBottom: panel.bottom };
+      const tab = document.querySelector(".mobile-nav");
+      const safeBottom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-bottom")) || 0;
+      return {
+        buttonTop: button.top,
+        buttonBottom: button.bottom,
+        buttonHeight: button.height,
+        panelTop: panel.top,
+        panelBottom: panel.bottom,
+        viewport: window.innerHeight,
+        safeBottom,
+        tabDisplay: getComputedStyle(tab).display
+      };
     });
     assert.ok(use.panelTop >= box.barOuter - 1, `${width}x${height} sheet starts under the top pill (${use.panelTop} < ${box.barOuter}).`);
-    assert.ok(use.buttonBottom <= use.tabTop + 1, `${width}x${height} Use these numbers is behind the tab (${use.buttonBottom} > ${use.tabTop}).`);
-    assert.ok(use.buttonBottom <= use.panelBottom + 1, `${width}x${height} Use these numbers is outside the sheet (${use.buttonBottom} > ${use.panelBottom}).`);
+    assert.equal(use.tabDisplay, "none", `${width}x${height} tab bar stays visible while the sheet is open.`);
+    assert.ok(Math.abs(use.panelBottom - use.viewport) <= 1, `${width}x${height} sheet stops above the screen bottom (${use.panelBottom} vs ${use.viewport}).`);
+    assert.ok(use.buttonBottom <= use.viewport - use.safeBottom + 1, `${width}x${height} Use these numbers sits in the home indicator (${use.buttonBottom} > ${use.viewport - use.safeBottom}).`);
+    assert.ok(use.buttonTop >= use.panelTop - 1 && use.buttonBottom <= use.panelBottom + 1, `${width}x${height} Use these numbers is clipped by the sheet.`);
     await page.evaluate(() => document.querySelector("[data-ai-close]").click());
+    const restored = await page.evaluate(() => getComputedStyle(document.querySelector(".mobile-nav")).display);
+    assert.equal(restored, "flex", `${width}x${height} tab bar stays hidden after the sheet closes.`);
   }
 });
