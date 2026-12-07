@@ -111,7 +111,34 @@ test("the sample paste is labeled sample and flags a huge balance", () => {
 test("an unreadable paste fails closed", () => {
   assert.equal(ai.parseAiPaste("I could not find any numbers.").ok, false);
   assert.equal(ai.parseAiPaste("```json\nnot json\n```").ok, false);
-  assert.match(ai.parseAiPaste("").error, /could not be read/i);
+  const error = ai.parseAiPaste("").error;
+  assert.match(error, /could not be read/i);
+  assert.match(error, /what ChatGPT or Grok gave you/i);
+  assert.doesNotMatch(error, /json/i);
+});
+
+test("the review shows currency and percents, and still accepts $ , and %", () => {
+  const checkin = ai.reviewFill("checkin", { debtTotal: 2500000, savingsTotal: 1250.5, sideIncome: 0 });
+  const html = ai.reviewHtml(checkin);
+  assert.match(html, /\$2,500,000/);
+  assert.match(html, /\$1,250\.50/);
+  assert.match(html, /\$0/);
+  const again = ai.reviewFill("checkin", { debtTotal: "$2,500,000", savingsTotal: "$1,250.50" });
+  assert.equal(again.value.debtTotal, 2500000);
+  assert.equal(again.value.savingsTotal, 1250.5);
+  const snapshot = ai.reviewFill("snapshot", {
+    debts: [{ name: "Card", who: "me", balance: 4200, minimum: 110.5, interestRate: 24.99, card: true }]
+  });
+  const debtHtml = ai.reviewHtml(snapshot);
+  assert.match(debtHtml, /\$4,200/);
+  assert.match(debtHtml, /\$110\.50/);
+  assert.match(debtHtml, /24\.99%/);
+  const reread = ai.reviewFill("snapshot", {
+    debts: [{ interestRate: "24.99%", balance: "$4,200", minimum: "$110.50", who: "mine", name: "Card", card: "yes" }]
+  });
+  assert.equal(reread.value.debts[0].interestRate, 24.99);
+  assert.equal(reread.value.debts[0].balance, 4200);
+  assert.equal(reread.value.debts[0].minimum, 110.5);
 });
 
 test("the prompt and schema use the real check-in and snapshot fields", () => {
@@ -151,6 +178,10 @@ test("the helper does not store the paste and the buttons are on the check-in an
   assert.doesNotMatch(source, /localStorage|sessionStorage/);
   const page = fs.readFileSync(path.join(__dirname, "..", "public", "surplus-member.html"), "utf8");
   assert.match(page, /Surplus never sees your bank login/);
+  const sheet = page.slice(page.indexOf('id="aiFillSheet"'), page.indexOf("MONEY SNAPSHOT"));
+  assert.doesNotMatch(sheet, /json/i);
+  assert.match(sheet, /Paste what ChatGPT or Grok gave you/);
+  assert.match(sheet, /Paste the AI's answer/);
   assert.match(page, /id="aiFillSheet"/);
   assert.match(page, /data-ai-copy/);
   assert.match(page, /Open ChatGPT/);

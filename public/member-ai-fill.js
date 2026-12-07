@@ -122,7 +122,7 @@ ${JSON.stringify(schemaFor(mode), null, 2)}`;
 
   function parseAiPaste(text) {
     const raw = String(text == null ? "" : text).trim();
-    const error = "That answer could not be read. Paste the JSON block and try again.";
+    const error = "That answer could not be read. Paste what ChatGPT or Grok gave you and try again.";
     if (!raw) return { ok: false, error };
     const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
     const body = fence ? fence[1] : raw;
@@ -235,6 +235,30 @@ ${JSON.stringify(schemaFor(mode), null, 2)}`;
       return { status: "rejected", note: `Keep this to ${max} characters.`, input: text };
     }
     return { status: "filled", value: text };
+  }
+
+  function formatCurrency(number) {
+    const digits = Number.isInteger(number) ? 0 : 2;
+    return number.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function formatPercent(number) {
+    const text = number.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    return `${text}%`;
+  }
+
+  function displayAmount(item) {
+    if (item.status === "rejected" || item.input === "") return item.input;
+    const number = Number(item.input);
+    if (!Number.isFinite(number)) return item.input;
+    if (item.kind === "money") return formatCurrency(number);
+    if (item.kind === "apr") return formatPercent(number);
+    return item.input;
   }
 
   function row(spec, result) {
@@ -402,7 +426,7 @@ ${JSON.stringify(schemaFor(mode), null, 2)}`;
       } else if (item.kind === "text") {
         control = `<input data-ai-path="${escapeHtml(item.path)}" type="text" value="${escapeHtml(item.input)}" maxlength="280">`;
       } else if (item.kind === "money" || item.kind === "apr") {
-        control = `<input data-ai-path="${escapeHtml(item.path)}" inputmode="decimal" autocomplete="off" value="${escapeHtml(item.input)}">`;
+        control = `<input data-ai-path="${escapeHtml(item.path)}" inputmode="decimal" autocomplete="off" value="${escapeHtml(displayAmount(item))}">`;
       }
       return `<label class="ai-fill-row is-${escapeHtml(item.status)}"><span class="ai-fill-label">${escapeHtml(item.label)}</span>${item.unit ? `<span class="ai-fill-unit">${escapeHtml(item.unit)}</span>` : ""}${control}${note}</label>`;
     }).join("");
