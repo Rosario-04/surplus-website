@@ -94,7 +94,7 @@ test("the progress page charts debt and net worth and names milestones", () => {
   assert.match(html, /Net worth/);
   assert.match(html, /First side-job dollar/);
   assert.doesNotMatch(html, /Not yet/);
-  assert.match(html, /This month's check-in is not a yearly total|not the year/);
+  assert.match(html, /This month's check[\u2011-]in is not a yearly total|not the year/);
   assert.match(html, /v31-checkin-icon[\s\S]*<svg/);
   const home = homeHtml({ started: first, snapshot: latest, checkins: [] });
   const ringStart = home.indexOf('class="ios-ring"');
@@ -129,7 +129,7 @@ test("the debt page uses the latest check-in and the months between records", ()
   });
   assert.match(html, /You owe/);
   assert.match(html, /\$7,000/);
-  assert.match(html, /Latest check-in/);
+  assert.match(html, /Latest check[\u2011-]in/);
   assert.match(html, /Account balances below are from the plan/);
   assert.match(html, /Open Debt Payoff Planner/);
   assert.match(html, /Rough estimate/);

@@ -182,7 +182,7 @@
         const before = readout?.querySelector(".inspect-value")?.dataset.motionValue || readout?.querySelector(".inspect-value")?.textContent;
         if (readout) {
           readout.innerHTML = value == null
-            ? '<div class="inspect-head"><div><p class="inspect-when">' + escapeText(point.label) + '</p><p class="inspect-value">No check-in</p></div></div>'
+            ? '<div class="inspect-head"><div><p class="inspect-when">' + escapeText(point.label) + '</p><p class="inspect-value">No check‑in</p></div></div>'
             : view.historyHead(selected, previous, current);
           if (value != null) window.SurplusMotion?.number(readout.querySelector(".inspect-value"), view.formatMoney(value), before);
         }
@@ -207,7 +207,7 @@
           if (plain) plain.hidden = true;
           plot.querySelector("svg")?.removeAttribute("hidden");
           if (known.length < 2) { rule.hidden = true; tip.hidden = true; }
-          else placeMarker(rows.length, chosen, point.label, value == null ? "No check-in" : view.formatMoney(value), value != null && previous ? view.historyChange(value, previous.value, current) : null);
+          else placeMarker(rows.length, chosen, point.label, value == null ? "No check‑in" : view.formatMoney(value), value != null && previous ? view.historyChange(value, previous.value, current) : null);
         }
       }
 
@@ -216,7 +216,7 @@
         rule.hidden = false;
         rule.style.left = `${left}%`;
         tip.hidden = false;
-        tip.innerHTML = `<strong>${escapeText(month)}</strong><span>${escapeText(value)}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill || change.text : value === "No check-in" ? "Not recorded" : "No prior calendar month")}</em>`;
+        tip.innerHTML = `<strong>${escapeText(month)}</strong><span>${escapeText(value)}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill || change.text : value === "No check‑in" ? "Not recorded" : "No prior calendar month")}</em>`;
         const point = plot.querySelector("svg circle[r='5']") || plot.querySelector("svg circle");
         const plotBox = plot.getBoundingClientRect();
         const pointBox = point ? point.getBoundingClientRect() : null;
@@ -660,7 +660,7 @@
     const progress = document.getElementById("section-progress");
     const progressOpen = Boolean(progress && progress.classList.contains("active"));
     const panel = form?.closest(".plan-checkin");
-    // V3's check-in is inline. Only an actual fixed sheet may lock page scrolling.
+    // V3's check‑in is inline. Only an actual fixed sheet may lock page scrolling.
     const open = progressOpen && form && !form.hidden && panel && getComputedStyle(panel).position === "fixed" && window.matchMedia("(max-width: 720px)").matches;
     document.body.classList.toggle("checkin-open", Boolean(open));
   }
@@ -714,7 +714,7 @@
     if (!root || !view) return;
     ensureTips();
     if (!root.querySelector(".ios-summary")) root.innerHTML = skeleton("Loading your plan…");
-    if (progress && !progress.querySelector(".plan-progress")) progress.innerHTML = skeleton("Loading your check-ins…");
+    if (progress && !progress.querySelector(".plan-progress")) progress.innerHTML = skeleton("Loading your check‑ins…");
     try {
       const [snapshotResponse, checkinResponse] = await Promise.all([
         fetch("/api/member/snapshot", { headers: { Accept: "application/json" } }),
@@ -738,7 +738,7 @@
         render({
           ...snapshot,
           checkins: null,
-          checkinsError: checkin.error || "Your check-ins could not be loaded. Nothing was changed."
+          checkinsError: checkin.error || "Your check‑ins could not be loaded. Nothing was changed."
         });
         return;
       }
@@ -856,7 +856,7 @@
       const open = document.querySelector("[data-checkin-open]");
       if (open) {
         open.hidden = false;
-        open.textContent = document.querySelector(".checkin-complete") ? "Update this month" : "Continue check-in";
+        open.textContent = document.querySelector(".checkin-complete") ? "Update this month" : "Continue check‑in";
       }
       syncCheckinSheet();
     }

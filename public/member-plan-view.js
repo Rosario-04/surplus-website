@@ -472,8 +472,8 @@
     const streakPills = streak > 0 ? `<div class="ios-pills">${[0, 1, 2, 3, 4, 5, 6].map(index => `<i class="${index < streak ? "on" : ""}"></i>`).join("")}</div>` : "";
     const streakTile = streak > 0 ? `<article class="ios-tile ios-stat"><div class="ios-label">Check-in streak</div><div class="ios-big">${streak} month${streak === 1 ? "" : "s"}</div>${streakPills}</article>` : "";
     const checkin = Array.isArray(checkins) && checkinDue(checkins, options && options.now)
-      ? `<button class="ios-row ios-checkin" type="button" data-open-progress><span class="v31-checkin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4 3 3 5-5"/></svg></span><span class="ios-main"><span class="ios-t">Monthly check-in</span><span class="ios-s">${escapeHtml(dateLabel(monthKey(options?.now || new Date())).replace(" 1,", ""))} · about 2 minutes</span></span><span class="ios-pill">Start check-in →</span></button>`
-      : Array.isArray(checkins) ? `<button class="ios-row ios-checkin" type="button" data-open-progress><span class="v31-checkin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4 3 3 5-5"/></svg></span><span class="ios-main"><span class="ios-t">Check-in saved</span><span class="ios-s">${escapeHtml(dateLabel(monthKey(options?.now || new Date())).replace(" 1,", ""))} · review or update your check-in</span></span><span class="ios-pill">Review</span></button>` : "";
+      ? `<button class="ios-row ios-checkin" type="button" data-open-progress><span class="v31-checkin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4 3 3 5-5"/></svg></span><span class="ios-main"><span class="ios-t">Monthly check‑in</span><span class="ios-s">${escapeHtml(dateLabel(monthKey(options?.now || new Date())).replace(" 1,", ""))} · about 2 minutes</span></span><span class="ios-pill">Start check‑in →</span></button>`
+      : Array.isArray(checkins) ? `<button class="ios-row ios-checkin" type="button" data-open-progress><span class="v31-checkin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4 3 3 5-5"/></svg></span><span class="ios-main"><span class="ios-t">Check-in saved</span><span class="ios-s">${escapeHtml(dateLabel(monthKey(options?.now || new Date())).replace(" 1,", ""))} · review or update your check‑in</span></span><span class="ios-pill">Review</span></button>` : "";
     const support = short
       ? `${escapeHtml(formatMoney(coming))} coming in, and ${escapeHtml(formatMoney((Number(monthly.mustPay) || 0) + (Number(monthly.debtMinimums) || 0) + (Number(monthly.setAsides) || 0)))} going to bills, debt payments and set-asides.`
       : `${escapeHtml(formatMoney(coming))} coming in, after ${escapeHtml(formatMoney(monthly.mustPay))} in bills, ${escapeHtml(formatMoney(monthly.debtMinimums))} in debt payments and ${escapeHtml(formatMoney(monthly.setAsides))} set aside.`;
@@ -503,7 +503,7 @@
     const tiles = [["Tracked net worth","net",points.filter(p=>Number.isFinite(p.net)),"var(--c-net)"],["Debt","debt",debts,"var(--c-debt)"],["Savings","savings",savings,"var(--c-set)"]].map(([label,key,rows,color])=>{
       const last = rows.at(-1);
       const consecutive = rows.length > 1 && rows.every((p,i)=>!i || monthDistance(rows[i-1].sort,p.sort)===1);
-      return `<article class="ios-tile"><div class="ios-label">${label}</div><div class="ios-big">${last ? money(last[key]) : "Not recorded"}</div><div class="ios-sub">${last ? escapeHtml(last.label) : "Add a balance in your check-in"}</div>${consecutive ? trendDelta(rows.map(p=>p[key]),key==="debt")+sparkLine(rows.map(p=>p[key]),color,rows) : ""}</article>`;
+      return `<article class="ios-tile"><div class="ios-label">${label}</div><div class="ios-big">${last ? money(last[key]) : "Not recorded"}</div><div class="ios-sub">${last ? escapeHtml(last.label) : "Add a balance in your check‑in"}</div>${consecutive ? trendDelta(rows.map(p=>p[key]),key==="debt")+sparkLine(rows.map(p=>p[key]),color,rows) : ""}</article>`;
     }).join("");
     const trends = `<div class="ios-head"><h2>Financial position</h2><button type="button" class="ios-link" data-open-progress>View history</button></div><div class="ios-trends">${tiles}</div>`;
     const baseline = points[0], latestPoint = points.at(-1);
@@ -512,7 +512,7 @@
       return `${key === "debt" ? "Debt" : "Savings"} ${changeLabel(latestPoint[key]-baseline[key])}`;
     }).filter(Boolean);
     const since = `<p class="ios-since">Since you joined${baseline ? " · "+escapeHtml(baseline.label) : ""}. ${changes.length ? changes.join(". ")+". Compared with your first recorded month." : "Your next recorded month will provide a comparison."} Tracked net worth includes cash savings minus debt, not property or other assets.</p>`;
-    return `<div class="ios-summary"><div class="ios-primary">${hero}<div class="ios-head"><h2>Your next steps</h2><span>${suggestionsList.length} ${suggestionsList.length === 1 ? "action" : "actions"}</span></div><div class="ios-list">${contextual}</div>${suggestionBlock}</div><div class="ios-aside">${checkin}<div class="ios-stats"><article class="ios-tile ios-stat"><div class="ios-label"><i class="ios-dot side"></i>${sideCurrent ? `Last check-in · ${escapeHtml(dateLabel(sideCurrent.month).split(" ")[0])} side income` : "Snapshot side income"}</div><div class="ios-big">${escapeHtml(formatMoney(sideCurrent ? sideCurrent.sideIncome : monthly.sideIncome))}</div>${sideChange == null ? "" : `<div class="ios-sub">${sideChange===0 ? "No change" : changeLabel(sideChange)} vs previous month</div>`}</article>${streakTile}</div></div>${trends}${since}<p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p></div>`;
+    return `<div class="ios-summary"><div class="ios-primary">${hero}<div class="ios-head"><h2>Your next steps</h2><span>${suggestionsList.length} ${suggestionsList.length === 1 ? "action" : "actions"}</span></div><div class="ios-list">${contextual}</div>${suggestionBlock}</div><div class="ios-aside">${checkin}<div class="ios-stats"><article class="ios-tile ios-stat"><div class="ios-label"><i class="ios-dot side"></i>${sideCurrent ? `Last check‑in · ${escapeHtml(dateLabel(sideCurrent.month).split(" ")[0])} side income` : "Snapshot side income"}</div><div class="ios-big">${escapeHtml(formatMoney(sideCurrent ? sideCurrent.sideIncome : monthly.sideIncome))}</div>${sideChange == null ? "" : `<div class="ios-sub">${sideChange===0 ? "No change" : changeLabel(sideChange)} vs previous month</div>`}</article>${streakTile}</div></div>${trends}${since}<p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p></div>`;
   }
 
   function moneyHtml(payload) {
@@ -533,7 +533,7 @@
     const paychecks = (inputs.income || []).filter(item => item.kind !== "side");
     const side = (inputs.income || []).filter(item => item.kind === "side");
     const recentIncome = (payload.checkins || []).filter(row=>row.sideIncome != null || row.takeHome != null).sort((a,b)=>a.month.localeCompare(b.month)).at(-1);
-    const periodNote = `<p class="v31-period">Snapshot saved ${escapeHtml(dateLabel(snapshot.createdAt))}. ${recentIncome ? `Latest reported check-in · ${escapeHtml(dateLabel(recentIncome.month))}: ${recentIncome.sideIncome != null ? `side income ${money(recentIncome.sideIncome)}` : ""}${recentIncome.takeHome != null ? `, take-home ${money(recentIncome.takeHome)}` : ""}. Check-ins do not rewrite this snapshot plan.` : "Check-ins are shown separately in Progress."}</p>`;
+    const periodNote = `<p class="v31-period">Snapshot saved ${escapeHtml(dateLabel(snapshot.createdAt))}. ${recentIncome ? `Latest reported check‑in · ${escapeHtml(dateLabel(recentIncome.month))}: ${recentIncome.sideIncome != null ? `side income ${money(recentIncome.sideIncome)}` : ""}${recentIncome.takeHome != null ? `, take-home ${money(recentIncome.takeHome)}` : ""}. Check-ins do not rewrite this snapshot plan.` : "Check-ins are shown separately in Progress."}</p>`;
     const line = item => `<div class="ios-row"><div class="ios-main"><div class="ios-t">${escapeHtml(item.label || "Income")}</div><div class="ios-s">${escapeHtml(item.frequency || "")}</div></div><div class="ios-v">${escapeHtml(formatMoney(item.amount))}</div></div>`;
     return `<div class="ios-money"><section class="ios-tile"><div class="ios-label">Snapshot monthly income</div><div class="ios-big ios-gold">${escapeHtml(formatMoney(take))}</div><p class="ios-support">Paychecks ${escapeHtml(formatMoney(take - (Number(monthly.sideIncome) || 0)))} · snapshot side income ${escapeHtml(formatMoney(monthly.sideIncome))}</p><div class="v31-money-metrics"><div><span>Projected surplus</span><strong>${money(plan.household.slowMonthNumber)}</strong></div><div><span>Snapshot set-asides</span><strong>${money(monthly.setAsides)}</strong></div></div>${allocationDonut(parts)}${periodNote}</section><div class="ios-head"><h2>Paychecks</h2></div><div class="ios-list">${paychecks.map(line).join("") || `<div class="ios-row"><div class="ios-main"><div class="ios-t">Individual paycheck details are missing</div><p class="ios-s">The total above comes from your snapshot. No individual paycheck has been invented.</p><button class="ios-link" type="button" data-snapshot-start>Review income details</button></div></div>`}</div>${side.length ? `<div class="ios-head"><h2>Side income</h2></div><div class="ios-list">${side.map(line).join("")}</div>` : ""}<details class="ios-details"><summary>Paycheck split, the year, and each person</summary>${planSection(plan)}</details></div>`;
   }
@@ -598,12 +598,12 @@
 
     const note = estimate
       ? `<section class="ios-tile ios-estimate"><p class="ios-label">Rough estimate</p><p class="ios-big">${escapeHtml(estimate.label)}</p><p class="ios-foot">About ${escapeHtml(formatMoney(estimate.pace))} a month at your recent pace. Doesn't include interest.</p></section>`
-      : `<section class="ios-tile ios-estimate"><p class="ios-label">Rough estimate</p><p class="ios-foot">Not enough monthly check-ins yet to estimate a payoff. A rough date needs a few months where the balance went down. Doesn't include interest.</p></section>`;
+      : `<section class="ios-tile ios-estimate"><p class="ios-label">Rough estimate</p><p class="ios-foot">Not enough monthly check‑ins yet to estimate a payoff. A rough date needs a few months where the balance went down. Doesn't include interest.</p></section>`;
     const lastDebtCheckin = (checkins || []).filter(row=>row.debtTotal != null).sort((a,b)=>a.month.localeCompare(b.month)).at(-1);
-    const source = lastDebtCheckin && lastDebtCheckin.month.slice(0,7) === known.at(-1)?.sort ? "Latest check-in" : "Latest snapshot";
+    const source = lastDebtCheckin && lastDebtCheckin.month.slice(0,7) === known.at(-1)?.sort ? "Latest check‑in" : "Latest snapshot";
     const checked = `<div class="ios-sub">${source} · ${recorded != null ? escapeHtml(known.at(-1).label) : escapeHtml(dateLabel(snapshot.createdAt))}</div><dl class="v31-overview-metrics"><div><dt>Monthly minimums · snapshot</dt><dd>${money(plan.household?.monthly?.debtMinimums)}</dd></div><div><dt>Individual accounts listed</dt><dd>${debts.length}</dd></div></dl>`;
     const planNote = recorded != null && debts.length && Math.abs(recorded - planTotal) > 0.5
-      ? `<p class="ios-foot">Account balances below are from the plan. The total above is your latest check-in.</p>`
+      ? `<p class="ios-foot">Account balances below are from the plan. The total above is your latest check‑in.</p>`
       : "";
     const bars = known.length > 1 ? `<section class="ios-tile ios-debt-bars">${debtBars(known.map(point => point.debt), known)}</section>` : "";
     return `<div class="ios-debt"><section class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>You owe · total reported debt</div><div class="ios-big">${escapeHtml(formatMoney(total))}</div>${checked}${delta == null ? "" : `<div class="ios-sub ${delta < 0 ? "delta-good" : ""}">${delta === 0 ? "No change ·" : delta < 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`}</section>${planNote}${note}${bars}${groups || `<section class="v3-empty"><h2>Your total is recorded. Your accounts are not.</h2><p>Individual balances, rates and minimum payments let you compare repayment options. Adding the breakdown does not mean taking on new debt.</p><button type="button" class="btn btn-ghost" data-snapshot-start>Add debt breakdown</button></section>`}<div class="v3-empty v31-repayment"><h2>Make a repayment plan</h2><p>Compare snowball and avalanche with your balances, APRs, minimums and extra payment. Estimates depend on those inputs.</p><button class="btn btn-primary" type="button" data-go="debt-payoff">Open Debt Payoff Planner →</button></div></div>`;
@@ -895,7 +895,7 @@
       return `<circle data-history-index="${item.index}" cx="${cx}" cy="${cy}" r="3.2" fill="var(--history-color,var(--gold-ink))"></circle>`;
     }).join("");
     const pulse = `<circle class="chart-pulse" cx="${x(newest.index).toFixed(1)}" cy="${y(newest.value).toFixed(1)}" r="9" fill="none" stroke="var(--history-color,var(--gold-ink))" stroke-width="1"></circle>`;
-    const alone = known.length === 1 ? `<text x="${(width / 2).toFixed(1)}" y="${(height - 46).toFixed(1)}" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.7">Your trend starts after next check-in</text>` : "";
+    const alone = known.length === 1 ? `<text x="${(width / 2).toFixed(1)}" y="${(height - 46).toFixed(1)}" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.7">Your trend starts after next check‑in</text>` : "";
     return `<svg class="${projection ? "is-projection" : "is-recorded"}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${escapeHtml(label)} over time. ${escapeHtml(summary)}">
       <title>${escapeHtml(label)} over time</title>
       <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--history-color,var(--gold-ink))" stop-opacity="0.22"/><stop offset="1" stop-color="var(--history-color,var(--gold-ink))" stop-opacity="0"/></linearGradient></defs>
@@ -1080,7 +1080,7 @@
     const started = payload && (payload.started || payload.snapshot);
     const checkins = payload && payload.checkins;
     if (!Array.isArray(checkins)) {
-      const message = payload && payload.checkinsError || "Your check-ins could not be loaded. Nothing was changed.";
+      const message = payload && payload.checkinsError || "Your check‑ins could not be loaded. Nothing was changed.";
       return `<section class="my-plan-block"><p class="snapshot-error">${escapeHtml(message)}</p><button class="btn btn-primary" type="button" data-retry-checkins>Try again</button></section>`;
     }
     if (!snapshot || !snapshot.plan) {
@@ -1115,11 +1115,11 @@
       </section>
       <section class="ios-tile">
         <div class="ios-head"><h2>Check-ins</h2></div>
-        <div class="ios-list">${checkinRows.slice(0, 3).map(checkinLine).join("") || `<p class="ios-s">No check-ins yet.</p>`}</div>
+        <div class="ios-list">${checkinRows.slice(0, 3).map(checkinLine).join("") || `<p class="ios-s">No check‑ins yet.</p>`}</div>
         ${checkinRows.length > 3 ? `<details class="ios-more"><summary>Show all</summary><div class="ios-list">${checkinRows.slice(3).map(checkinLine).join("")}</div></details>` : ""}
       </section>
       <section class="my-plan-block plan-checkin">
-        <button class="ios-row ios-checkin" type="button" data-checkin-open><span class="v31-checkin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4 3 3 5-5"/></svg></span><span class="ios-main"><span class="ios-t">${saved ? "Update this month" : "Start check-in"}</span><span class="ios-s">${escapeHtml(savedLabel)} · about 2 minutes</span></span><span class="ios-pill">${saved ? "Update" : "Start"}</span></button>
+        <button class="ios-row ios-checkin" type="button" data-checkin-open><span class="v31-checkin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4 3 3 5-5"/></svg></span><span class="ios-main"><span class="ios-t">${saved ? "Update this month" : "Start check‑in"}</span><span class="ios-s">${escapeHtml(savedLabel)} · about 2 minutes</span></span><span class="ios-pill">${saved ? "Update" : "Start"}</span></button>
         ${saved ? `<p class="ios-s${celebrate ? " is-celebrate" : ""}">${escapeHtml(savedLabel)} is saved. You can update it any time.</p>` : ""}
         <form id="checkinForm" class="checkin-form checkin-flow" hidden>
           <input type="hidden" name="month" value="${escapeHtml(month)}">
@@ -1131,14 +1131,14 @@
           <div class="checkin-step" data-step="${fields.length}">
             <p class="checkin-kicker">Step ${fields.length + 1} of ${totalSteps}</p>
             <label class="checkin-wide">One win, if you want<textarea class="snapshot-input" name="win" maxlength="280" placeholder="Optional">${escapeHtml(previous && previous.win || "")}</textarea></label>
-            <label class="checkin-switch"><input type="checkbox" name="shareWin"${previous && previous.shareWin ? " checked" : ""}><span class="checkin-switch-ui" aria-hidden="true"></span><span>Save this win with the check-in</span></label>
+            <label class="checkin-switch"><input type="checkbox" name="shareWin"${previous && previous.shareWin ? " checked" : ""}><span class="checkin-switch-ui" aria-hidden="true"></span><span>Save this win with the check‑in</span></label>
             <p class="checkin-hint">Optional. A sentence is enough.</p>
           </div>
           <div class="checkin-step" data-step="${fields.length + 1}">
             <p class="checkin-kicker">Step ${totalSteps} of ${totalSteps}</p>
             <h3>Ready to save</h3>
             <dl class="checkin-review" data-checkin-review></dl>
-            <p class="checkin-hint">This month's check-in is not a yearly total. You can change it later.</p>
+            <p class="checkin-hint">This month's check‑in is not a yearly total. You can change it later.</p>
           </div>
           <p class="checkin-autosave" id="checkinAutosave" aria-live="polite"></p>
           <div class="ios-keypad" aria-hidden="false">
