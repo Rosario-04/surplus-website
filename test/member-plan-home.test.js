@@ -162,7 +162,8 @@ test("the member home retires the Ladder, streaks, and Goals from navigation", (
   assert.match(page, /mobile-app-header[\s\S]*id="accountAvatar"/);
   assert.match(page, /id="myPlanHome"/);
   assert.match(page, /id="section-progress"/);
-  assert.match(page, />Trends</);
+  assert.match(page, />Progress</);
+  assert.doesNotMatch(page, />Trends</);
   const admin = fs.readFileSync(path.join(__dirname, "..", "public", "surplus-admin.html"), "utf8");
   assert.match(admin, /Monday check-ins/);
   assert.match(admin, /id="checkinsThisMonth"/);

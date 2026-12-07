@@ -172,4 +172,37 @@
       } catch (error) { /* haptics are optional */ }
     };
   }
+
+  const scroller = document.querySelector(".main");
+  const topbar = document.querySelector(".topbar");
+  const tabbar = document.querySelector(".mobile-nav");
+  function measuredInset(name) {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+  }
+  function measureShell() {
+    const root = document.documentElement;
+    const safeTop = measuredInset("--safe-top");
+    const safeBottom = measuredInset("--safe-bottom");
+    if (topbar && topbar.offsetHeight) {
+      root.style.setProperty("--topbar-h", `${Math.max(44, Math.round(topbar.offsetHeight - safeTop))}px`);
+    }
+    if (tabbar && tabbar.offsetHeight) {
+      root.style.setProperty("--tabbar-h", `${Math.max(44, Math.round(tabbar.offsetHeight - safeBottom))}px`);
+    }
+    root.dataset.barsMeasured = "1";
+  }
+  if (topbar || tabbar) {
+    measureShell();
+    if (typeof ResizeObserver === "function") {
+      const observer = new ResizeObserver(measureShell);
+      if (topbar) observer.observe(topbar);
+      if (tabbar) observer.observe(tabbar);
+    }
+  }
+  if (scroller) {
+    const markScroll = () => document.documentElement.classList.toggle("is-scrolled", scroller.scrollTop > 0);
+    scroller.addEventListener("scroll", markScroll, { passive: true });
+    document.documentElement.dataset.scrollBound = "1";
+    markScroll();
+  }
 })();

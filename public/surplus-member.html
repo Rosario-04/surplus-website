@@ -3166,7 +3166,7 @@
         <div>
           <button class="ios-back" type="button" onclick="navigateTo('home')">‹ Summary</button>
           <div class="page-eyebrow">Month by month</div>
-          <h1 class="page-title">Trends</h1>
+          <h1 class="page-title">Progress</h1>
           <p class="page-sub">A check-in takes about 2 minutes. It uses this month's numbers, not a yearly total.</p>
         </div>
       </div>
@@ -6126,7 +6126,7 @@ function navigateTo(id){
   if (id === 'home') renderHomeNextAction();
   if (id === 'debt-payoff' || id === 'job-price' || id === 'sinking-funds') renderPracticalTools();
   window.scrollTo({top:0, behavior:'instant'});
-  document.querySelectorAll('.section').forEach(section => { section.scrollTop = 0; });
+  document.querySelector(".main")?.scrollTo({top:0, behavior:"instant"});
   analytics('dashboard_section_viewed',{section:id});
   closePalette();
   closeMobileMore();
