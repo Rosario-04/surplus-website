@@ -235,3 +235,47 @@ html.ios .mini-chart-tip{position:absolute;bottom:76px;right:14px;max-width:calc
 html.ios [data-mini-index]{transition:opacity 180ms,r 180ms,stroke-width 180ms}
 html.ios [data-mini-index].is-inspected{opacity:1;stroke:var(--ios-text);stroke-width:2}
 @media(prefers-reduced-motion:reduce){html.ios *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Phone clearance, readable tools, and 44px taps. */
+html.ios .page-title em{font-style:normal;color:inherit}
+html.ios .inspect-plot{overflow:hidden}
+html.ios .inspect-plain{margin:8px 4px 16px;color:var(--ios-text-2);font-size:15px;line-height:1.45}
+html.ios .ios-estimate{margin-top:16px}
+html.ios .ios-estimate .ios-big{font-size:28px;margin-top:8px}
+html.ios :is(.btn,.ios-link,.ios-key,.module-detail-back,.inspect-info){min-height:44px}
+html.ios .ios-link{display:inline-flex;align-items:center;padding:10px 4px}
+html.ios .inspect-info{width:44px;height:44px}
+html.ios .checkin-dots button{min-width:44px;min-height:44px}
+html.ios :is(#section-money-planner,#section-debt-payoff,#section-job-price,#section-sinking-funds,#section-foundation-plan,#section-offer-tracker,#section-ai-workbench,#section-service-operations,#section-property-readiness) :is(.card,.money-planner-intro,.money-planner-actions,.foundation-plan-card){
+  background:var(--ios-surface);border:1px solid var(--ios-hair);border-radius:22px;box-shadow:none
+}
+html.ios .money-planner-card h2{font-family:inherit;font-style:normal;font-weight:650}
+html.ios .page-sub a{color:var(--gold-ink);min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:700px){
+  html.ios{
+    --tab-h:60px;
+    --tab-bottom:max(12px, env(safe-area-inset-bottom, 0px));
+    --tab-clear:calc(var(--tab-h) + var(--tab-bottom) + 36px);
+    scroll-padding-bottom:var(--tab-clear);
+  }
+  html.ios .main{padding-bottom:var(--tab-clear) !important}
+  html.ios .mobile-more-sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px))}
+  html.ios .ios-summary{display:flex;flex-direction:column}
+  html.ios .ios-primary,html.ios .ios-aside{display:contents}
+  html.ios .ios-hero{order:1}
+  html.ios .ios-checkin{order:2}
+  html.ios .ios-tight{order:3}
+  html.ios :is(.ios-head,.ios-list,.ios-stats,.ios-trends,.ios-since,.snapshot-disclaimer){order:4}
+  html.ios .v3-donut{width:168px;height:168px}
+  html.ios .checkin-nav{
+    position:sticky;bottom:calc(var(--tab-h) + var(--tab-bottom) + 8px);z-index:35;
+    background:var(--ios-bg);padding:8px 0 4px
+  }
+  html.ios .checkin-nav-actions{display:flex;gap:8px}
+  html.ios .checkin-nav .btn{min-height:48px;flex:1}
+  html.ios .checkin-nav .snapshot-error{margin:0 0 8px}
+  html.ios .toast{bottom:calc(var(--tab-clear) + 12px) !important}
+  html.ios body.lesson-open .toast{bottom:calc(var(--tab-h) + var(--tab-bottom) + 128px) !important}
+  html.ios #lessonControls{bottom:calc(var(--tab-h) + var(--tab-bottom) + 12px)}
+  html.ios #section-module-detail{padding-bottom:calc(var(--tab-clear) + 120px)}
+}

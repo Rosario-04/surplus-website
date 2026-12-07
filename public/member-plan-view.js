@@ -326,13 +326,14 @@
     const r = (size - stroke) / 2;
     const c = 2 * Math.PI * r;
     const cx = size / 2;
+    const amount = escapeHtml(formatMoney(Math.abs(left)).replace("-", ""));
+    const fontSize = amount.length > 6 ? 12 : 14;
     if (short) {
-      return `<svg class="ios-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="Short this month"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--negative)" stroke-opacity=".18" stroke-width="${stroke}"></circle><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--negative)" stroke-width="3.5"></circle><text x="${cx}" y="${cx + 6}" text-anchor="middle" font-size="16" font-weight="650" fill="var(--negative)">${escapeHtml(formatMoney(left).replace("-", "−"))}</text></svg>`;
+      return `<svg class="ios-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="Short ${amount} this month"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--negative)" stroke-opacity=".18" stroke-width="${stroke}"></circle><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--negative)" stroke-width="3.5"></circle><text x="${cx}" y="${cx + 5}" text-anchor="middle" font-size="${fontSize}" font-weight="650" fill="var(--negative)">${amount}</text></svg>`;
     }
     const ratio = takeHome > 0 && left > 0 ? Math.min(1, left / takeHome) : 0;
     const arc = ratio * c;
-    const pct = takeHome > 0 && left > 0 ? Math.round((left / takeHome) * 100) : 0;
-    return `<svg class="ios-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="Money left ring"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--c-left)" stroke-opacity=".18" stroke-width="${stroke}"></circle><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--c-left)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${(c - arc).toFixed(1)}" transform="rotate(-90 ${cx} ${cx})"></circle><text x="${cx}" y="${cx + 6}" text-anchor="middle" font-size="16" font-weight="650" fill="var(--ios-text)">${pct}%</text></svg>`;
+    return `<svg class="ios-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="${amount} you can spend this month"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--c-left)" stroke-opacity=".18" stroke-width="${stroke}"></circle><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--c-left)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${(c - arc).toFixed(1)}" transform="rotate(-90 ${cx} ${cx})"></circle><text x="${cx}" y="${cx + 5}" text-anchor="middle" font-size="${fontSize}" font-weight="650" fill="var(--ios-text)">${amount}</text></svg>`;
   }
 
   function sparkLine(values, color, points) {
@@ -479,10 +480,10 @@
       : `${escapeHtml(formatMoney(coming))} coming in, after ${escapeHtml(formatMoney(monthly.mustPay))} in bills, ${escapeHtml(formatMoney(monthly.debtMinimums))} in debt payments and ${escapeHtml(formatMoney(monthly.setAsides))} set aside.`;
     const overviewMetrics = `<dl class="v31-overview-metrics">${[["Planned income",coming],["Bills & expenses",monthly.mustPay],["Debt payments",monthly.debtMinimums],["Set-asides",monthly.setAsides]].map(([label,value])=>`<div><dt>${label}</dt><dd>${money(value)}</dd></div>`).join("")}</dl>`;
     const hero = short
-      ? `<section class="ios-tile ios-hero is-short">${ringSvg(left, coming, true)}<div class="ios-hero-copy"><div class="ios-big ios-short">You're ${escapeHtml(formatMoney(Math.abs(left)))} short</div><div class="ios-hero-sub">Projected monthly shortfall</div></div>${overviewMetrics}<p class="v31-source">Snapshot forecast · not your bank balance</p></section>`
-      : `<section class="ios-tile ios-hero">${ringSvg(left, coming, false)}<div class="ios-hero-copy"><div class="ios-big ios-gold">${escapeHtml(formatMoney(left))}</div><div class="ios-hero-sub">Projected monthly surplus</div></div>${overviewMetrics}<p class="v31-source">Snapshot forecast · not your bank balance</p></section>`;
+      ? `<section class="ios-tile ios-hero is-short">${ringSvg(left, coming, true)}<div class="ios-hero-copy"><div class="ios-big ios-short">You're ${escapeHtml(formatMoney(Math.abs(left)))} short</div><div class="ios-hero-sub">this month</div></div>${overviewMetrics}<p class="v31-source">Snapshot forecast · not your bank balance</p></section>`
+      : `<section class="ios-tile ios-hero">${ringSvg(left, coming, false)}<div class="ios-hero-copy"><div class="ios-big ios-gold">${escapeHtml(formatMoney(left))}</div><div class="ios-hero-sub">you can spend this month</div></div>${overviewMetrics}<p class="v31-source">Snapshot forecast · not your bank balance</p></section>`;
     const suggestions = short ? tightSuggestions(plan) : [];
-    const suggestionBlock = short ? `<div class="ios-head"><h2>Here's what to try first</h2></div><div class="ios-list">${suggestions.map(item => `<div class="ios-row"><div class="ios-main"><div class="ios-t">${escapeHtml(item.title)}</div><div class="ios-s">${escapeHtml(item.detail)}</div></div></div>`).join("")}</div><p class="ios-foot">Short months happen. Nothing here is a penalty.</p>` : "";
+    const suggestionBlock = short ? `<div class="ios-tight"><div class="ios-head"><h2>Here's what to try first</h2></div><div class="ios-list">${suggestions.map(item => `<div class="ios-row"><div class="ios-main"><div class="ios-t">${escapeHtml(item.title)}</div><div class="ios-s">${escapeHtml(item.detail)}</div></div></div>`).join("")}</div><p class="ios-foot">Short months happen. Nothing here is a penalty.</p></div>` : "";
     const suggestionsList = [];
     if (!snapshot.answers?.debts?.length && debtTotal(plan)>0) suggestionsList.push(["Add your debt breakdown","debt"]);
 
@@ -512,7 +513,7 @@
       return `${key === "debt" ? "Debt" : "Savings"} ${changeLabel(latestPoint[key]-baseline[key])}`;
     }).filter(Boolean);
     const since = `<p class="ios-since">Since you joined${baseline ? " · "+escapeHtml(baseline.label) : ""}. ${changes.length ? changes.join(". ")+". Compared with your first recorded month." : "Your next recorded month will provide a comparison."} Tracked net worth includes cash savings minus debt, not property or other assets.</p>`;
-    return `<div class="ios-summary"><div class="ios-primary">${hero}<div class="ios-head"><h2>Your next steps</h2><span>${suggestionsList.length} ${suggestionsList.length === 1 ? "action" : "actions"}</span></div><div class="ios-list">${contextual}</div>${suggestionBlock}</div><div class="ios-aside">${checkin}<div class="ios-stats"><article class="ios-tile ios-stat"><div class="ios-label"><i class="ios-dot side"></i>Side income · ${sideCurrent ? escapeHtml(dateLabel(sideCurrent.month).split(" ")[0]) : "snapshot"}</div><div class="ios-big">${escapeHtml(formatMoney(sideCurrent ? sideCurrent.sideIncome : monthly.sideIncome))}</div>${sideChange == null ? "" : `<div class="ios-sub">${sideChange===0 ? "No change" : changeLabel(sideChange)} vs previous month</div>`}</article>${streakTile}</div></div>${trends}${since}<p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p></div>`;
+    return `<div class="ios-summary"><div class="ios-primary">${hero}<div class="ios-head"><h2>Your next steps</h2><span>${suggestionsList.length} ${suggestionsList.length === 1 ? "action" : "actions"}</span></div><div class="ios-list">${contextual}</div>${suggestionBlock}</div><div class="ios-aside">${checkin}<div class="ios-stats"><article class="ios-tile ios-stat"><div class="ios-label"><i class="ios-dot side"></i>${sideCurrent ? `Last check-in · ${escapeHtml(dateLabel(sideCurrent.month).split(" ")[0])} side income` : "Snapshot side income"}</div><div class="ios-big">${escapeHtml(formatMoney(sideCurrent ? sideCurrent.sideIncome : monthly.sideIncome))}</div>${sideChange == null ? "" : `<div class="ios-sub">${sideChange===0 ? "No change" : changeLabel(sideChange)} vs previous month</div>`}</article>${streakTile}</div></div>${trends}${since}<p class="snapshot-disclaimer">${escapeHtml(plan.disclaimer || "This is an educational plan, not financial, tax, or credit advice.")}</p></div>`;
   }
 
   function moneyHtml(payload) {
@@ -535,7 +536,7 @@
     const recentIncome = (payload.checkins || []).filter(row=>row.sideIncome != null || row.takeHome != null).sort((a,b)=>a.month.localeCompare(b.month)).at(-1);
     const periodNote = `<p class="v31-period">Snapshot saved ${escapeHtml(dateLabel(snapshot.createdAt))}. ${recentIncome ? `Latest reported check-in · ${escapeHtml(dateLabel(recentIncome.month))}: ${recentIncome.sideIncome != null ? `side income ${money(recentIncome.sideIncome)}` : ""}${recentIncome.takeHome != null ? `, take-home ${money(recentIncome.takeHome)}` : ""}. Check-ins do not rewrite this snapshot plan.` : "Check-ins are shown separately in Progress."}</p>`;
     const line = item => `<div class="ios-row"><div class="ios-main"><div class="ios-t">${escapeHtml(item.label || "Income")}</div><div class="ios-s">${escapeHtml(item.frequency || "")}</div></div><div class="ios-v">${escapeHtml(formatMoney(item.amount))}</div></div>`;
-    return `<div class="ios-money"><section class="ios-tile"><div class="ios-label">Snapshot monthly income</div><div class="ios-big ios-gold">${escapeHtml(formatMoney(take))}</div><p class="ios-support">Paychecks ${escapeHtml(formatMoney(take - (Number(monthly.sideIncome) || 0)))} · side income ${escapeHtml(formatMoney(monthly.sideIncome))}</p><div class="v31-money-metrics"><div><span>Projected surplus</span><strong>${money(plan.household.slowMonthNumber)}</strong></div><div><span>Snapshot set-asides</span><strong>${money(monthly.setAsides)}</strong></div></div>${allocationDonut(parts)}${periodNote}</section><div class="ios-head"><h2>Paychecks</h2></div><div class="ios-list">${paychecks.map(line).join("") || `<div class="ios-row"><div class="ios-main"><div class="ios-t">Individual paycheck details are missing</div><p class="ios-s">The total above comes from your snapshot. No individual paycheck has been invented.</p><button class="ios-link" type="button" data-snapshot-start>Review income details</button></div></div>`}</div>${side.length ? `<div class="ios-head"><h2>Side income</h2></div><div class="ios-list">${side.map(line).join("")}</div>` : ""}<details class="ios-details"><summary>Paycheck split, the year, and each person</summary>${planSection(plan)}</details></div>`;
+    return `<div class="ios-money"><section class="ios-tile"><div class="ios-label">Snapshot monthly income</div><div class="ios-big ios-gold">${escapeHtml(formatMoney(take))}</div><p class="ios-support">Paychecks ${escapeHtml(formatMoney(take - (Number(monthly.sideIncome) || 0)))} · snapshot side income ${escapeHtml(formatMoney(monthly.sideIncome))}</p><div class="v31-money-metrics"><div><span>Projected surplus</span><strong>${money(plan.household.slowMonthNumber)}</strong></div><div><span>Snapshot set-asides</span><strong>${money(monthly.setAsides)}</strong></div></div>${allocationDonut(parts)}${periodNote}</section><div class="ios-head"><h2>Paychecks</h2></div><div class="ios-list">${paychecks.map(line).join("") || `<div class="ios-row"><div class="ios-main"><div class="ios-t">Individual paycheck details are missing</div><p class="ios-s">The total above comes from your snapshot. No individual paycheck has been invented.</p><button class="ios-link" type="button" data-snapshot-start>Review income details</button></div></div>`}</div>${side.length ? `<div class="ios-head"><h2>Side income</h2></div><div class="ios-list">${side.map(line).join("")}</div>` : ""}<details class="ios-details"><summary>Paycheck split, the year, and each person</summary>${planSection(plan)}</details></div>`;
   }
 
   function allocationDonut(parts) {
@@ -587,7 +588,7 @@
     const recorded = known.length ? known[known.length - 1].debt : null;
     const total = recorded == null ? planTotal : recorded;
     const delta = known.length > 1 ? known[known.length - 1].debt - known[known.length - 2].debt : null;
-    const estimate = null;
+    const estimate = debtFreeEstimate(points, total);
     const owners = ["me", "partner", "shared"].map(who => {
       const rows = debts.filter(debt => (debt.who || "me") === who);
       const sum = rows.reduce((total, debt) => total + (Number(debt.balance) || 0), 0);
@@ -597,15 +598,15 @@
     const groups = owners.map(group => `<div class="ios-head"><h2>${ownerName[group.who]}</h2><span>${escapeHtml(formatMoney(group.sum))}</span></div><div class="v31-debt-accounts">${group.rows.map(debt => `<div class="ios-row v31-account"><div class="ios-main"><div class="ios-t">${escapeHtml(debt.name || "Debt")}</div><div class="ios-s">${debt.interestRate != null ? `${escapeHtml(String(debt.interestRate))}% APR` : "Rate not added"} · ${escapeHtml(formatMoney(debt.minimum))} / month</div></div><div class="ios-v">${escapeHtml(formatMoney(debt.balance))}</div></div>`).join("")}</div>`).join("");
 
     const note = estimate
-      ? `<p class="ios-foot">Debt-free · Rough estimate · ${escapeHtml(estimate.label)}</p><p class="ios-foot">Based on your recent pace of ${escapeHtml(formatMoney(estimate.pace))} a month. Doesn't include interest.</p>`
-      : `<p class="ios-foot">Debt-free · Rough estimate</p><p class="ios-foot">Not enough history yet. Doesn't include interest.</p>`;
+      ? `<section class="ios-tile ios-estimate"><p class="ios-label">Rough estimate</p><p class="ios-big">${escapeHtml(estimate.label)}</p><p class="ios-foot">About ${escapeHtml(formatMoney(estimate.pace))} a month at your recent pace. Doesn't include interest.</p></section>`
+      : `<section class="ios-tile ios-estimate"><p class="ios-label">Rough estimate</p><p class="ios-foot">Not enough monthly check-ins yet to estimate a payoff. A rough date needs a few months where the balance went down. Doesn't include interest.</p></section>`;
     const lastDebtCheckin = (checkins || []).filter(row=>row.debtTotal != null).sort((a,b)=>a.month.localeCompare(b.month)).at(-1);
     const source = lastDebtCheckin && lastDebtCheckin.month.slice(0,7) === known.at(-1)?.sort ? "Latest check-in" : "Latest snapshot";
     const checked = `<div class="ios-sub">${source} · ${recorded != null ? escapeHtml(known.at(-1).label) : escapeHtml(dateLabel(snapshot.createdAt))}</div><dl class="v31-overview-metrics"><div><dt>Monthly minimums · snapshot</dt><dd>${money(plan.household?.monthly?.debtMinimums)}</dd></div><div><dt>Individual accounts listed</dt><dd>${debts.length}</dd></div></dl>`;
     const planNote = recorded != null && debts.length && Math.abs(recorded - planTotal) > 0.5
       ? `<p class="ios-foot">Account balances below are from the plan. The total above is your latest check-in.</p>`
       : "";
-    return `<div class="ios-debt"><section class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>You owe · total reported debt</div><div class="ios-big">${escapeHtml(formatMoney(total))}</div>${checked}${delta == null ? "" : `<div class="ios-sub ${delta < 0 ? "delta-good" : ""}">${delta === 0 ? "No change ·" : delta < 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`}${known.length > 1 ? debtBars(known.map(point => point.debt),known) : ""}</section>${planNote}${groups || `<section class="v3-empty"><h2>Your total is recorded. Your accounts are not.</h2><p>Individual balances, rates and minimum payments let you compare repayment options. Adding the breakdown does not mean taking on new debt.</p><button type="button" class="btn btn-ghost" data-snapshot-start>Add debt breakdown</button></section>`}<div class="v3-empty v31-repayment"><h2>Make a repayment plan</h2><p>Compare snowball and avalanche with your balances, APRs, minimums and extra payment. Estimates depend on those inputs.</p><button class="btn btn-primary" type="button" data-go="debt-payoff">Open Debt Payoff Planner →</button></div></div>`;
+    return `<div class="ios-debt"><section class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>You owe · total reported debt</div><div class="ios-big">${escapeHtml(formatMoney(total))}</div>${checked}${delta == null ? "" : `<div class="ios-sub ${delta < 0 ? "delta-good" : ""}">${delta === 0 ? "No change ·" : delta < 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`}${known.length > 1 ? debtBars(known.map(point => point.debt),known) : ""}</section>${planNote}${note}${groups || `<section class="v3-empty"><h2>Your total is recorded. Your accounts are not.</h2><p>Individual balances, rates and minimum payments let you compare repayment options. Adding the breakdown does not mean taking on new debt.</p><button type="button" class="btn btn-ghost" data-snapshot-start>Add debt breakdown</button></section>`}<div class="v3-empty v31-repayment"><h2>Make a repayment plan</h2><p>Compare snowball and avalanche with your balances, APRs, minimums and extra payment. Estimates depend on those inputs.</p><button class="btn btn-primary" type="button" data-go="debt-payoff">Open Debt Payoff Planner →</button></div></div>`;
   }
 
   function monthKey(date) {
@@ -704,7 +705,15 @@
 
   function defaultHistoryMetric(points) {
     const metrics = historyMetrics(points);
-    return metrics.find(metric => (points || []).filter(point => metricValue(point, metric) != null).length > 1) || metrics[0] || null;
+    const recorded = metrics.filter(metric => metric.id !== "surplus" && metric.id !== "expenses");
+    const ranked = recorded.map(metric => ({
+      metric,
+      count: (points || []).filter(point => metricValue(point, metric) != null).length
+    })).sort((a, b) => b.count - a.count);
+    return (ranked.find(item => item.count > 1) || ranked.find(item => item.count > 0) || {}).metric
+      || metrics.find(metric => metric.id === "debt")
+      || metrics[0]
+      || null;
   }
 
   function historyChange(current, previous, metric) {
@@ -973,6 +982,7 @@
       <div class="inspect-readout">${historyReadout(points, metric)}</div>
       <div class="inspect-plot" tabindex="0" role="group" aria-label="${escapeHtml(metric.label)} chart. Move across the line to read a month.">
         ${historySvg(points, metric)}
+        <p class="inspect-plain" hidden></p>
         <div class="inspect-rule" hidden></div>
       </div>
       <button class="inspect-info" type="button" title="Gaps indicate months without recorded values." aria-label="Gaps indicate months without recorded values.">i</button>
@@ -1059,7 +1069,7 @@
         <div class="checkin-lead">
           <p class="plan-kicker">About 2 minutes</p>
           <h2>This month</h2>
-          <p class="snapshot-note">${escapeHtml(dateLabel(month))}. Amounts are for this month, not the year. The boxes start with your last numbers.</p>
+          <p class="snapshot-note">${escapeHtml(dateLabel(month).replace(/ \d+,/, ""))}. Amounts are for this month, not the year. The boxes start with your last numbers.</p>
         </div>
         ${saved ? `<div class="checkin-complete${celebrate ? " is-celebrate" : ""}"><div class="checkin-check" aria-hidden="true">✓</div><div><h3>${escapeHtml(savedLabel)} is saved.</h3><p>Debt, savings, and side income are on the chart. You can update this month any time.</p></div></div>` : ""}
         <button class="btn btn-ghost" type="button" data-checkin-open${saved ? "" : " hidden"}>Update this month</button>
@@ -1083,14 +1093,16 @@
             <p class="checkin-hint">This month's check-in is not a yearly total. You can change it later.</p>
           </div>
           <p class="checkin-autosave" id="checkinAutosave" aria-live="polite"></p>
-          <p class="snapshot-error" id="checkinError" hidden></p>
           <div class="ios-keypad" aria-hidden="false">
             ${["1","2","3","4","5","6","7","8","9",".","0","back"].map(key => `<button type="button" class="ios-key" data-key="${key}">${key === "back" ? "⌫" : key}</button>`).join("")}
           </div>
           <div class="checkin-nav">
-            <button class="btn btn-ghost" type="button" data-checkin-back hidden>Back</button>
-            <button class="btn btn-primary" type="button" data-checkin-next>Continue</button>
-            <button class="btn btn-primary btn-morph" type="submit">Save this month</button>
+            <p class="snapshot-error" id="checkinError" hidden></p>
+            <div class="checkin-nav-actions">
+              <button class="btn btn-ghost" type="button" data-checkin-back hidden>Back</button>
+              <button class="btn btn-primary" type="button" data-checkin-next>Continue</button>
+              <button class="btn btn-primary btn-morph" type="submit">Save this month</button>
+            </div>
           </div>
         </form>
       </section>

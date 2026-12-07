@@ -33,7 +33,7 @@ test("same-month edits replace setup observations without a growth claim",()=>{
   const html=homeHtml({started:start,snapshot:now});
   assert.doesNotMatch(html,/Debt Up|Savings Up/);
   assert.match(html,/next recorded month/);
-  assert.match(html,/Projected monthly surplus/);
+  assert.match(html,/you can spend this month/);
 });
 test("missing months are not drawn as paid down or filled observations",()=>{
   const points=progressPoints(null,null,[{month:"2026-01-01",debtTotal:1000},{month:"2026-03-01",debtTotal:800}]);

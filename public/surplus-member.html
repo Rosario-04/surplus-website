@@ -3326,7 +3326,7 @@
       </div>
 
       <div id="moneyPlannerWorkspace">
-        <div class="money-planner-intro">Use real monthly numbers. Zero-based does not mean spending every dollar: savings, debt payoff, investing, and reinvestment are assignments too.</div>
+        <div class="money-planner-intro">These boxes start from your snapshot when you have one. Savings and debt payments count as jobs for those dollars. Change anything that is no longer right.</div>
         <div class="money-planner-grid">
           <section class="card money-planner-card">
             <h2>Money Snapshot</h2>
@@ -6116,6 +6116,7 @@ function navigateTo(id){
   document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.section === navSection));
   updateMobileNavigation(id);
   document.querySelectorAll('.section').forEach(el => el.classList.toggle('active', el.id === `section-${id}`));
+  document.body.classList.toggle('lesson-open', id === 'module-detail');
   if (id === 'home') renderHomeNextAction();
   if (id === 'debt-payoff' || id === 'job-price' || id === 'sinking-funds') renderPracticalTools();
   window.scrollTo({top:0, behavior:'instant'});
@@ -6496,10 +6497,37 @@ function moneyObject(source, fields){
   return result;
 }
 
+function plannerFromSnapshot(snapshot){
+  const plan = householdSnapshot();
+  if (!plan) return snapshot;
+  const monthly = plan.plan.household.monthly || {};
+  const next = {...snapshot};
+  if (monthly.takeHome) next.takeHomeIncome = monthly.takeHome;
+  if (monthly.debtMinimums) next.debtMinimums = monthly.debtMinimums;
+  const bills = (plan.answers && plan.answers.bills) || [];
+  if (bills.length) {
+    bills.forEach(bill => {
+      const label = String(bill.label || '').toLowerCase();
+      const amount = Number(bill.monthly) || 0;
+      const key = /rent|hous/.test(label) ? 'housing'
+        : /util/.test(label) ? 'utilities'
+        : /gas|transport|vehicle|car/.test(label) ? 'transportation'
+        : /insur/.test(label) ? 'insurance'
+        : /groc/.test(label) ? 'groceries'
+        : 'otherEssentials';
+      next[key] = moneyValue(next[key]) + amount;
+    });
+  } else if (monthly.mustPay) {
+    next.otherEssentials = monthly.mustPay;
+  }
+  return next;
+}
 function getMoneyPlannerData(){
   const saved = MEMBER_PROGRESS?.tools?.moneyPlanner || {};
+  let snapshot = moneyObject(saved.snapshot, MONEY_SNAPSHOT_FIELDS);
+  if (!saved.updatedAt && MONEY_SNAPSHOT_FIELDS.every(field => !snapshot[field])) snapshot = plannerFromSnapshot(snapshot);
   return {
-    snapshot: moneyObject(saved.snapshot, MONEY_SNAPSHOT_FIELDS),
+    snapshot,
     monthlyPlan: moneyObject(saved.monthlyPlan, MONEY_PLAN_FIELDS),
     buffer: moneyObject(saved.buffer, MONEY_BUFFER_FIELDS),
     updatedAt: typeof saved.updatedAt === 'string' ? saved.updatedAt : null
@@ -7711,14 +7739,43 @@ function setPracticalStatus(id, message, state){
   node.textContent = message;
 }
 
+function householdSnapshot(){
+  const snapshot = window.__surplusSnapshot;
+  return snapshot && snapshot.plan && snapshot.plan.household ? snapshot : null;
+}
+function snapshotDebtRows(){
+  const snapshot = householdSnapshot();
+  const debts = (snapshot && (snapshot.answers?.debts || snapshot.plan.inputs?.debts)) || [];
+  return debts.filter(debt => Number(debt.balance) > 0).map(debt => ({
+    name: debt.name || '',
+    balance: debt.balance == null ? '' : String(debt.balance),
+    apr: debt.interestRate == null ? '' : String(debt.interestRate),
+    minimum: debt.minimum == null ? '' : String(debt.minimum)
+  }));
+}
+function snapshotFundRows(){
+  const snapshot = householdSnapshot();
+  const rows = (snapshot && snapshot.answers && snapshot.answers.setAsides) || [];
+  return rows.filter(row => row && row.label).map(row => ({
+    name: row.label,
+    target: '',
+    saved: '',
+    months: ''
+  }));
+}
 function defaultDebtDraft(){
-  return {strategy:'snowball', extraMonthly:'', debts:[{name:'', balance:'', apr:'', minimum:''}], updatedAt:null};
+  const rows = snapshotDebtRows();
+  return {strategy:'snowball', extraMonthly:'', debts: rows.length ? rows : [{name:'', balance:'', apr:'', minimum:''}], updatedAt:null};
 }
 function defaultJobDraft(){
   return {name:'', hourly:'', laborHours:'', travelHours:'', materials:'', overheadPct:'', updatedAt:null};
 }
 function defaultSinkingDraft(){
-  return {funds:[{name:'', target:'', saved:'', months:''}], updatedAt:null};
+  const rows = snapshotFundRows();
+  return {funds: rows.length ? rows : [{name:'', target:'', saved:'', months:''}], updatedAt:null};
+}
+function draftIsBlank(rows, fields){
+  return !rows.length || rows.every(row => fields.every(field => !String(row[field] || '').trim()));
 }
 
 function storedPracticalDraft(key, fallback){
@@ -7746,7 +7803,11 @@ function renderDebtPayoff(){
   locked.hidden = allowed;
   if (!allowed) return;
   if (!DEBT_DRAFT) DEBT_DRAFT = storedPracticalDraft('debtPayoff', defaultDebtDraft);
-  if (!Array.isArray(DEBT_DRAFT.debts) || !DEBT_DRAFT.debts.length) DEBT_DRAFT.debts = defaultDebtDraft().debts;
+  if (!Array.isArray(DEBT_DRAFT.debts) || !DEBT_DRAFT.debts.length || (!DEBT_DRAFT.updatedAt && draftIsBlank(DEBT_DRAFT.debts, ['name','balance','apr','minimum']))) {
+    const fresh = defaultDebtDraft();
+    if (!draftIsBlank(fresh.debts, ['name','balance'])) DEBT_DRAFT = fresh;
+    else if (!Array.isArray(DEBT_DRAFT.debts) || !DEBT_DRAFT.debts.length) DEBT_DRAFT.debts = fresh.debts;
+  }
   const api = practicalToolsApi();
   const rows = DEBT_DRAFT.debts.map((debt, index) => `
     <div class="practical-row">
@@ -7825,7 +7886,11 @@ function renderSinkingFunds(){
   locked.hidden = allowed;
   if (!allowed) return;
   if (!SINKING_DRAFT) SINKING_DRAFT = storedPracticalDraft('sinkingFunds', defaultSinkingDraft);
-  if (!Array.isArray(SINKING_DRAFT.funds) || !SINKING_DRAFT.funds.length) SINKING_DRAFT.funds = defaultSinkingDraft().funds;
+  if (!Array.isArray(SINKING_DRAFT.funds) || !SINKING_DRAFT.funds.length || (!SINKING_DRAFT.updatedAt && draftIsBlank(SINKING_DRAFT.funds, ['name','target','saved','months']))) {
+    const fresh = defaultSinkingDraft();
+    if (!draftIsBlank(fresh.funds, ['name'])) SINKING_DRAFT = fresh;
+    else if (!Array.isArray(SINKING_DRAFT.funds) || !SINKING_DRAFT.funds.length) SINKING_DRAFT.funds = fresh.funds;
+  }
   const api = practicalToolsApi();
   const plan = api ? api.planSinkingFunds(SINKING_DRAFT.funds) : {rows:[], totalMonthly:0};
   const rows = SINKING_DRAFT.funds.map((fund, index) => `
@@ -8644,41 +8709,12 @@ renderPropertyReadiness();
 renderPracticalTools();
 renderToolAccountabilityHandoffs();
 if (IS_PREVIEW_MODE) {
-  document.body.classList.add('preview-mode');
-  document.getElementById('signin')?.classList.add('hidden');
-  document.getElementById('wizard')?.classList.remove('open');
-  document.getElementById('statusText').textContent = 'Sample tour';
-  document.getElementById('settingsName').textContent = 'Sample tour';
-  document.getElementById('userName').textContent = 'Sample tour';
-  const greetingName = document.getElementById('greetingName');
-  if (greetingName) greetingName.textContent = 'builder.';
-  const profileName = document.getElementById('profileName');
-  if (profileName) profileName.textContent = 'Sample tour';
-  const previewBanner = document.getElementById('previewBanner');
-  if (previewBanner) {
-    previewBanner.innerHTML = '<strong>Sample tour</strong><span>Example data, not your account. Full lessons and saving are members only.</span><a href="/surplus.html#signup">Join the waitlist</a>';
+  const message = document.getElementById('signinMessage');
+  if (message) {
+    message.innerHTML = '<strong>Sign in to open the member app</strong> There is no sample account on this page. Use the email from your membership. Sample screens are on the homepage, under Inside the app.';
   }
-  renderModules();
-  renderFoundationPlan();
-  renderMoneyPlanner();
-  renderOfferTracker();
-  renderAiWorkbench();
-  renderServiceOperations();
-  renderPropertyReadiness();
-  renderPracticalTools();
-  const homeCta = document.querySelector('#section-home .page-head .btn-primary');
-  if (homeCta) {
-    homeCta.textContent = 'See the modules';
-    homeCta.onclick = () => navigateTo('modules');
-  }
-  const profileButtons = document.querySelectorAll('.profile-cta button, #section-settings button');
-  profileButtons.forEach((button) => {
-    button.disabled = true;
-    button.style.opacity = '.55';
-    button.style.cursor = 'not-allowed';
-  });
-} else {
-  if (window.SurplusSnapshot) {
+}
+if (window.SurplusSnapshot) {
     SurplusSnapshot.install({
       overlay: document.getElementById('wizard'),
       banner: document.getElementById('snapshotBanner'),
@@ -8692,7 +8728,6 @@ if (IS_PREVIEW_MODE) {
     });
   }
   initializeMemberAccess();
-}
 
 if (IS_PREVIEW_MODE) updateDiscordConnection({connected:false});
 
