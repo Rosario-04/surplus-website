@@ -114,9 +114,9 @@ html.ios .ios-details summary{cursor:pointer; color:var(--gold-ink); margin-bott
   /* Floating tab: 56px bar, 16px off the bottom, then the home-indicator inset.
      The document scrolls, so the same total is padding on the content column. */
   html.ios{
-    --tab-h:56px;
-    --tab-bottom:calc(16px + env(safe-area-inset-bottom, 0px));
-    --tab-clear:calc(var(--tab-h) + var(--tab-bottom) + 24px);
+    --tab-h:60px;
+    --tab-bottom:max(12px, env(safe-area-inset-bottom, 0px));
+    --tab-clear:calc(var(--tab-h) + var(--tab-bottom) + 36px);
     scroll-padding-bottom:var(--tab-clear);
   }
   html.ios .mobile-nav{
@@ -154,7 +154,7 @@ html.ios .ios-mcard strong{bottom:36px; font-size:17px}
 html.ios .ios-mcard .ios-s{bottom:14px}
 html.ios .ios-play{width:34px; height:34px; border-radius:17px; background:var(--ios-fill-2); flex:none}
 html.ios .ios-play.on{background:var(--gold)}
-html.ios #section-module-detail{padding-bottom:96px}
+html.ios #section-module-detail{padding-bottom:calc(var(--tab-clear, 0px) + 24px)}
 html.ios #lessonContent{margin-bottom:8px}
 @media (max-width:700px){
   html.ios #section-module-detail .module-side{margin-top:110px}

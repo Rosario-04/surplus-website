@@ -182,8 +182,22 @@
           dot.setAttribute("stroke", active ? "var(--ios-surface)" : "none");
           dot.setAttribute("stroke-width", "2");
         });
-        if (value == null || rows.length > 1) placeMarker(rows.length, chosen, point.label, value == null ? "No check-in" : view.formatMoney(value), value != null && previous ? view.historyChange(value, previous.value, current) : null);
-        else { rule.hidden = true; tip.hidden = true; }
+        const forecast = current.id === "surplus" || current.id === "expenses";
+        const plain = plot.querySelector(".inspect-plain");
+        if (forecast && known.length < 2) {
+          if (plain) {
+            plain.hidden = false;
+            plain.textContent = "This button is a snapshot forecast, not a record of past months. Debt and Savings show the amounts you checked in.";
+          }
+          plot.querySelector("svg")?.setAttribute("hidden", "");
+          rule.hidden = true;
+          tip.hidden = true;
+        } else {
+          if (plain) plain.hidden = true;
+          plot.querySelector("svg")?.removeAttribute("hidden");
+          if (known.length < 2) { rule.hidden = true; tip.hidden = true; }
+          else placeMarker(rows.length, chosen, point.label, value == null ? "No check-in" : view.formatMoney(value), value != null && previous ? view.historyChange(value, previous.value, current) : null);
+        }
       }
 
       function placeMarker(count, index, month, value, change) {
@@ -206,10 +220,13 @@
           topPx = 8;
           leftPx = 12;
         } else {
-          if (topPx < 4) topPx = Math.min(plotBox.height - tipHeight - 8, pointY + 22);
+          if (topPx < 8) topPx = Math.min(plotBox.height - tipHeight - 8, pointY + 22);
           if (leftPx < 8) leftPx = pointX + 20;
           if (leftPx + tipWidth > plotBox.width - 8) leftPx = Math.max(8, pointX - tipWidth - 12);
         }
+        const svg = plot.querySelector("svg");
+        const svgTop = svg ? Math.max(0, svg.getBoundingClientRect().top - plotBox.top) : 0;
+        topPx = Math.max(svgTop + 4, Math.min(topPx, plotBox.height - tipHeight - 4));
         tip.style.top = `${Math.round(topPx)}px`;
         tip.style.bottom = "auto";
         tip.style.left = `${Math.round(leftPx)}px`;
@@ -572,11 +589,33 @@
       dot.setAttribute("aria-current", stepIndex === next ? "step" : "false");
     });
     if (last) fillReview(form);
+    const fresh = steps[next].querySelector("input.snapshot-input");
+    if (fresh) fresh.dataset.keypadFresh = "1";
     if (focusField) {
       const field = steps[next].querySelector("input, textarea");
       if (field) field.focus();
     }
     syncCheckinSheet();
+  }
+
+  function keypadDigits(value) {
+    return String(value || "").replace(/[^0-9.]/g, "");
+  }
+
+  function applyKeypadKey(input, digit) {
+    const fresh = input.dataset.keypadFresh === "1";
+    if (digit === "back") {
+      const current = fresh ? keypadDigits(input.value) : input.value;
+      input.value = current.slice(0, -1);
+      delete input.dataset.keypadFresh;
+      return;
+    }
+    if (fresh) {
+      input.value = digit === "." ? "0." : digit;
+      delete input.dataset.keypadFresh;
+      return;
+    }
+    if (!(digit === "." && input.value.includes("."))) input.value = `${input.value}${digit}`;
   }
 
   function validateCheckinStep(form) {
@@ -594,6 +633,7 @@
       if (error) {
         error.hidden = false;
         error.textContent = parsed.error;
+        error.scrollIntoView({ block: "nearest" });
       }
       field.focus();
       return false;
@@ -683,6 +723,9 @@
       const banner = document.getElementById("snapshotBanner");
       if (banner && snapshot.snapshot) banner.hidden = true;
       window.__surplusHasSnapshot = Boolean(snapshot.snapshot && snapshot.snapshot.plan && snapshot.snapshot.plan.household);
+      window.__surplusSnapshot = snapshot.snapshot || null;
+      if (typeof window.renderMoneyPlanner === "function") window.renderMoneyPlanner();
+      if (typeof window.renderPracticalTools === "function") window.renderPracticalTools();
       if (typeof window.renderHomeNextAction === "function") window.renderHomeNextAction();
       if (!checkinResponse.ok || !Array.isArray(checkin.checkins)) {
         render({
@@ -791,9 +834,7 @@
     if (key && form && !form.hidden) {
       const input = form.querySelector(".checkin-step.is-current input");
       if (input && !input.readOnly) {
-        const digit = key.dataset.key;
-        if (digit === "back") input.value = input.value.slice(0, -1);
-        else if (!(digit === "." && input.value.includes("."))) input.value = `${input.value}${digit}`;
+        applyKeypadKey(input, key.dataset.key);
         input.dispatchEvent(new Event("input", { bubbles: true }));
       }
     }

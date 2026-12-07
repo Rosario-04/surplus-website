@@ -44,7 +44,7 @@ const latest = snapshot({
 test("the home plan uses tables, cards, and this week's moves", () => {
   const html = homeHtml({ started: first, snapshot: latest });
   const money = moneyHtml({ started: first, snapshot: latest });
-  assert.match(html, /Projected monthly surplus|short/);
+  assert.match(html, /you can spend this month|short/);
   assert.match(html, /Your next steps/);
   assert.match(html, /Since you joined/);
   assert.match(html, /educational plan, not financial, tax, or credit advice/);
@@ -125,7 +125,9 @@ test("the debt page uses the latest check-in and the months between records", ()
   assert.match(html, /Latest check-in/);
   assert.match(html, /Account balances below are from the plan/);
   assert.match(html, /Open Debt Payoff Planner/);
-  assert.doesNotMatch(html, /Sep 2028/);
+  assert.match(html, /Rough estimate/);
+  assert.match(html, /Sep 2028/);
+  assert.match(html, /Doesn't include interest/);
   assert.doesNotMatch(html, /\$1,000 a month/);
 });
 
