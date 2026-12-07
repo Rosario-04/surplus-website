@@ -661,7 +661,10 @@
 
       const continueLabel = step === "result" ? "Use this plan" : "Continue";
       const showDetail = step === "result";
-      body.innerHTML = `<div class="wizard-step-label">${escapeHtml(copy.kicker)} · ${extraStep ? "Optional" : `${Math.min(stepIndex + 1, steps.length)} of ${steps.length}`}</div>
+      const aiFill = step === "household" && !extraStep && stepIndex === 0
+        ? `<button class="btn btn-primary ai-fill-press" type="button" data-ai-fill="snapshot">Fill with AI</button>`
+        : "";
+      body.innerHTML = `${aiFill}<div class="wizard-step-label">${escapeHtml(copy.kicker)} · ${extraStep ? "Optional" : `${Math.min(stepIndex + 1, steps.length)} of ${steps.length}`}</div>
         <h2 class="wizard-q" id="snapshotTitle" tabindex="-1">${escapeHtml(copy.title)}</h2>
         <p class="wizard-help">${escapeHtml(copy.help)}</p>
         ${fields}
@@ -839,9 +842,62 @@
       if (hooks.toast) hooks.toast("Your snapshot is saved.");
     }
 
+    function applyAiDraft(next) {
+      const incoming = next && typeof next === "object" ? next : {};
+      if (incoming.householdType === "just_me" || incoming.householdType === "with_partner") {
+        draft.householdType = incoming.householdType;
+        if (draft.householdType !== "with_partner") draft.moneySplit = "";
+      }
+      if (draft.householdType === "with_partner" && (incoming.moneySplit === "share_everything" || incoming.moneySplit === "separate")) {
+        draft.moneySplit = incoming.moneySplit;
+      }
+      if (Array.isArray(incoming.income) && incoming.income.length) {
+        draft.income = incoming.income.map(stream => ({
+          label: String(stream.label || ""),
+          who: stream.who === "partner" ? "partner" : "me",
+          amount: stream.amount == null ? "" : String(stream.amount),
+          frequency: FREQUENCIES.some(item => item.id === stream.frequency) ? stream.frequency : "weekly",
+          changesALot: stream.changesALot === true,
+          card: false
+        }));
+      }
+      if (incoming.billsMonthly != null) draft.billsMonthly = String(incoming.billsMonthly);
+      if (incoming.debtTotal != null) draft.debtTotal = String(incoming.debtTotal);
+      if (Array.isArray(incoming.debts) && incoming.debts.length) {
+        draft.debts = incoming.debts.map(debt => ({
+          name: String(debt.name || ""),
+          who: debt.who === "partner" || debt.who === "shared" ? debt.who : "me",
+          balance: debt.balance == null ? "" : String(debt.balance),
+          minimum: debt.minimum == null ? "" : String(debt.minimum),
+          interestRate: debt.interestRate == null ? "" : String(debt.interestRate),
+          unknownRate: debt.interestRate == null,
+          card: debt.card === true
+        }));
+      }
+      if (incoming.setAsidesMonthly != null) draft.setAsidesMonthly = String(incoming.setAsidesMonthly);
+      if (incoming.matchOffered === "yes" || incoming.matchOffered === "no" || incoming.matchOffered === "not_sure") {
+        draft.matchOffered = incoming.matchOffered;
+      }
+      if (incoming.matchFull === "yes" || incoming.matchFull === "no" || incoming.matchFull === "not_sure") {
+        draft.matchFull = incoming.matchFull;
+      }
+      touched = true;
+      opened = true;
+      stepIndex = 0;
+      extraStep = null;
+      if (overlay) {
+        overlay.classList.add("open");
+        overlay.setAttribute("aria-hidden", "false");
+        document.body.classList.add("snapshot-open");
+      }
+      render();
+      setSaveStatus("");
+    }
+
     function onClick(event) {
       const target = event.target.closest("button");
       if (!target || !body || !body.contains(target)) return;
+      if (target.dataset.aiFill) return;
       if (target.dataset.choice && target.closest(".wizard-options")) {
         const step = currentStep();
         if (step === "household") {
@@ -984,7 +1040,7 @@
     });
     const hydration = hydrate();
 
-    return { open, close, onMemberReady, syncBanner };
+    return { open, close, onMemberReady, syncBanner, applyAiDraft };
   }
 
   let active = null;
@@ -1004,6 +1060,7 @@
     },
     open() { if (active) active.open(); },
     onMemberReady() { if (active) active.onMemberReady(); },
-    syncBanner() { if (active) active.syncBanner(); }
+    syncBanner() { if (active) active.syncBanner(); },
+    applyAiDraft(next) { if (active) active.applyAiDraft(next); }
   };
 });

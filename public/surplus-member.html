@@ -4416,6 +4416,53 @@ Reusable template</div>
   </main>
 </div>
 
+<div class="ai-fill-sheet" id="aiFillSheet" hidden>
+  <button class="ai-fill-backdrop" type="button" data-ai-close aria-label="Close"></button>
+  <div class="ai-fill-panel" role="dialog" aria-modal="true" aria-labelledby="aiFillTitle">
+    <button class="ai-fill-close ai-fill-press" type="button" data-ai-close>Close</button>
+    <h2 id="aiFillTitle">Fill this check-in with AI</h2>
+    <p class="ai-fill-privacy">Surplus never sees your bank login. Do not paste account numbers.</p>
+    <div data-ai-view="steps">
+      <ol class="ai-fill-steps">
+        <li>
+          <strong>Copy the prompt.</strong>
+          <span>Then open ChatGPT or Grok and paste it there.</span>
+          <button class="btn btn-primary ai-fill-press" type="button" data-ai-copy>Copy the prompt</button>
+          <span class="ai-fill-links">
+            <button class="btn btn-ghost ai-fill-press" type="button" data-ai-open="chatgpt">Open ChatGPT</button>
+            <button class="btn btn-ghost ai-fill-press" type="button" data-ai-open="grok">Open Grok</button>
+          </span>
+          <details class="ai-fill-details">
+            <summary>See the prompt</summary>
+            <pre data-ai-prompt></pre>
+          </details>
+        </li>
+        <li>
+          <strong>Share your bank app, statements, or screenshots with it.</strong>
+          <span>It should use only numbers it can see.</span>
+        </li>
+        <li>
+          <strong>Paste its answer here.</strong>
+          <textarea class="ai-fill-paste" data-ai-paste rows="6" placeholder="Paste the JSON answer" autocomplete="off"></textarea>
+          <button class="btn btn-primary ai-fill-press" type="button" data-ai-read>Review these numbers</button>
+        </li>
+      </ol>
+    </div>
+    <div data-ai-view="review" hidden>
+      <p class="ai-fill-lead">Check every number. Nothing is saved until you finish the check-in or the snapshot yourself.</p>
+      <div class="ai-fill-list" data-ai-list></div>
+      <div class="ai-fill-actions">
+        <button class="btn btn-ghost ai-fill-press" type="button" data-ai-back>Back</button>
+        <button class="btn btn-primary ai-fill-press" type="button" data-ai-use>Use these numbers</button>
+      </div>
+    </div>
+    <div data-ai-view="error" hidden>
+      <p class="ai-fill-error" data-ai-error>That answer could not be read. Paste the JSON block and try again.</p>
+      <button class="btn btn-primary ai-fill-press" type="button" data-ai-retry>Try again</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ MONEY SNAPSHOT ============ -->
 <div class="wizard-overlay" id="wizard" aria-hidden="true">
   <div class="wizard-card" role="dialog" aria-modal="true" aria-labelledby="snapshotTitle">
@@ -4512,6 +4559,7 @@ Reusable template</div>
 <script src="/member-motion.js"></script>
 <script src="/member-plan-home.js"></script>
 <script src="/member-v3.js"></script>
+<script src="/member-ai-fill.js"></script>
 <script>
 /* ==========================================================
    Surplus Member Dashboard — frontend prototype

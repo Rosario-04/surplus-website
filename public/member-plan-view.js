@@ -1047,7 +1047,7 @@
       return `<section class="my-plan-block"><p class="snapshot-error">${escapeHtml(message)}</p><button class="btn btn-primary" type="button" data-retry-checkins>Try again</button></section>`;
     }
     if (!snapshot || !snapshot.plan) {
-      return `<section class="my-plan-block my-plan-empty plan-welcome"><p class="plan-kicker">Welcome</p><h2>Check in after your snapshot.</h2><p>The first snapshot is month zero. Take it, then this page can show debt and net worth over time.</p><button class="btn btn-primary" type="button" data-snapshot-start>Start the snapshot</button></section>`;
+      return `<section class="my-plan-block my-plan-empty plan-welcome"><p class="plan-kicker">Welcome</p><h2>Check in after your snapshot.</h2><p>The first snapshot is month zero. Take it, then this page can show debt and net worth over time.</p><div class="plan-welcome-actions"><button class="btn btn-primary" type="button" data-snapshot-start>Start the snapshot</button><button class="btn btn-primary ai-fill-press" type="button" data-ai-fill="snapshot">Fill with AI</button></div></section>`;
     }
     const now = options && options.now || new Date();
     const month = monthKey(now);
@@ -1070,6 +1070,7 @@
           <p class="plan-kicker">About 2 minutes</p>
           <h2>This month</h2>
           <p class="snapshot-note">${escapeHtml(dateLabel(month).replace(/ \d+,/, ""))}. Amounts are for this month, not the year. The boxes start with your last numbers.</p>
+          <button class="btn btn-primary ai-fill-press" type="button" data-ai-fill="checkin">Fill with AI</button>
         </div>
         ${saved ? `<div class="checkin-complete${celebrate ? " is-celebrate" : ""}"><div class="checkin-check" aria-hidden="true">✓</div><div><h3>${escapeHtml(savedLabel)} is saved.</h3><p>Debt, savings, and side income are on the chart. You can update this month any time.</p></div></div>` : ""}
         <button class="btn btn-ghost" type="button" data-checkin-open${saved ? "" : " hidden"}>Update this month</button>

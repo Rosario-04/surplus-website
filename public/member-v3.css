@@ -279,3 +279,68 @@ html.ios .page-sub a{color:var(--gold-ink);min-height:44px;display:inline-flex;a
   html.ios #lessonControls{bottom:calc(var(--tab-h) + var(--tab-bottom) + 12px)}
   html.ios #section-module-detail{padding-bottom:calc(var(--tab-clear) + 120px)}
 }
+
+.ai-fill-press{
+  min-height:44px;
+  min-width:44px;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.ai-fill-press:active{transform:scale(.97)}
+.checkin-lead .ai-fill-press,
+.plan-welcome-actions .ai-fill-press,
+#snapshotBody > .ai-fill-press{width:100%; margin:12px 0 0}
+.plan-welcome-actions{display:flex; flex-wrap:wrap; gap:8px}
+.plan-welcome-actions .ai-fill-press{width:auto; margin:0}
+.ai-fill-sheet{position:fixed; inset:0; z-index:230}
+.ai-fill-sheet[hidden]{display:none !important}
+.ai-fill-backdrop{position:absolute; inset:0; border:0; padding:0; background:rgba(0,0,0,.5); cursor:pointer}
+.ai-fill-panel{
+  position:absolute; left:0; right:0; bottom:0;
+  max-height:min(88dvh, 860px); overflow:auto;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background:var(--ios-surface, #1c1c1e); color:var(--ios-text, var(--ink));
+  border:1px solid var(--ios-hair, var(--line));
+  border-radius:18px 18px 0 0;
+  box-shadow:0 -18px 40px rgba(0,0,0,.35);
+}
+.ai-fill-panel h2{margin:0 0 8px; font-size:22px; letter-spacing:-.02em}
+.ai-fill-privacy,.ai-fill-lead,.ai-fill-steps span{color:var(--ios-text-2, var(--ink-dim)); font-size:14px; line-height:1.45}
+.ai-fill-privacy{margin:0 0 16px}
+.ai-fill-close{
+  min-height:44px; margin:0 0 8px; padding:0 12px;
+  border:0; background:transparent; color:inherit; font:inherit; font-weight:560; cursor:pointer;
+}
+.ai-fill-steps{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:18px}
+.ai-fill-steps li{display:flex; flex-direction:column; align-items:flex-start; gap:8px}
+.ai-fill-steps strong{font-size:16px}
+.ai-fill-links{display:flex; flex-wrap:wrap; gap:8px}
+.ai-fill-links .btn,.ai-fill-steps .btn,.ai-fill-actions .btn{min-height:44px}
+.ai-fill-paste,.ai-fill-row input,.ai-fill-row select{
+  width:100%; min-height:44px; box-sizing:border-box;
+  border:1px solid var(--ios-hair, var(--line)); border-radius:10px;
+  background:transparent; color:inherit; font:inherit; font-size:16px; padding:10px 12px;
+}
+.ai-fill-paste{min-height:120px; resize:vertical}
+.ai-fill-details{width:100%}
+.ai-fill-details pre{
+  white-space:pre-wrap; overflow:auto; max-height:180px;
+  font-size:12px; line-height:1.4; margin:8px 0 0;
+}
+.ai-fill-list{display:flex; flex-direction:column; gap:10px; margin:12px 0}
+.ai-fill-row{
+  display:flex; flex-direction:column; gap:4px;
+  padding:10px 12px; border-radius:12px; border:1px solid var(--ios-hair, var(--line));
+}
+.ai-fill-label{font-weight:650; font-size:15px}
+.ai-fill-unit,.ai-fill-note{font-size:13px; line-height:1.4; color:var(--ios-text-2, var(--ink-dim))}
+.ai-fill-row.is-suspicious{border-color:var(--gold, #c9ab73); background:color-mix(in srgb, var(--gold, #c9ab73) 14%, transparent)}
+.ai-fill-row.is-rejected{border-color:#d07070}
+.ai-fill-row.is-rejected .ai-fill-note{color:#d07070}
+.ai-fill-actions{display:flex; gap:8px}
+.ai-fill-actions .btn{flex:1}
+.ai-fill-error{font-size:16px; line-height:1.45; margin:0 0 12px}
+html.ios[data-theme="light"] .ai-fill-panel{background:#fff; color:#202126}
+@media (prefers-reduced-motion: reduce){
+  .ai-fill-press:active{transform:none}
+}
