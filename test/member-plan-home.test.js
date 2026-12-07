@@ -92,7 +92,8 @@ test("the progress page charts debt and net worth and names milestones", () => {
   assert.match(html, /Side income this month/);
   assert.match(html, /Debt and net worth/);
   assert.match(html, /Net worth/);
-  assert.match(html, /First \$1,000 cushion/);
+  assert.match(html, /First side-job dollar/);
+  assert.doesNotMatch(html, /Not yet/);
   assert.match(html, /This month's check-in is not a yearly total|not the year/);
   assert.doesNotMatch(html, /per year|yearly amount/i);
   const reached = milestones(first, latest, [{ month: "2026-11-01", debtTotal: 2500, savingsTotal: 1200, sideIncome: 50 }]);

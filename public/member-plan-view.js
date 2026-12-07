@@ -1042,6 +1042,13 @@
     </div>`;
   }
 
+  function milestoneLine(items) {
+    const reached = (items || []).filter(item => item.done);
+    if (!reached.length) return "";
+    const latest = reached[reached.length - 1];
+    return `<section class="ios-tile"><p class="ios-label">Milestone</p><p class="ios-t">${escapeHtml(latest.title)}</p><p class="ios-s">${escapeHtml(latest.detail)}</p></section>`;
+  }
+
   function movingForward(points) {
     function pair(rows, key) {
       const known = (rows || []).filter(row => Number.isFinite(row[key]));
@@ -1145,10 +1152,7 @@
           </div>
         </form>
       </section>
-      <details class="ios-tile ios-more">
-        <summary>Milestones</summary>
-        <div class="snapshot-cards snapshot-cards-3">${reached.map(item => `<article class="snapshot-card milestone${item.done ? " good" : ""}"><span class="milestone-mark" aria-hidden="true"></span><span>${item.done ? "Reached" : "Not yet"}</span><strong>${escapeHtml(item.title)}</strong><p class="snapshot-note">${escapeHtml(item.detail)}</p></article>`).join("")}</div>
-      </details>
+      ${milestoneLine(reached)}
     </div>
     <p class="snapshot-disclaimer">This is an educational plan, not financial, tax, or credit advice.</p>`;
   }
