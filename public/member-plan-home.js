@@ -37,6 +37,8 @@
     const progress = document.getElementById("progressTracker");
     const view = window.SurplusPlanView;
     if (!view) return;
+    const numberSelector = ".ios-big,.v31-overview-metrics dd,.v31-money-metrics strong";
+    const priorNumbers = new Map([root,progress,document.getElementById("moneyPlan"),document.getElementById("debtPlan")].filter(Boolean).map(area => [area, [...area.querySelectorAll(numberSelector)].map(node => node.dataset.motionValue || node.textContent)]));
     const celebrate = celebrateMonth;
     celebrateMonth = "";
     const options = { done: readDone(), checkins: payload && payload.checkins, now: new Date(), celebrate };
@@ -44,10 +46,17 @@
     const money = document.getElementById("moneyPlan");
     const debt = document.getElementById("debtPlan");
     if (money && view.moneyHtml) money.innerHTML = view.moneyHtml(payload);
+    const forecastPeriod = document.getElementById("v31ForecastPeriod");
+    if (forecastPeriod && payload?.snapshot?.createdAt) forecastPeriod.textContent = "Snapshot · "+view.snapshotPoint(payload.snapshot).at.slice(0,10);
     if (debt && view.debtHtml) debt.innerHTML = view.debtHtml(payload, options);
     if (progress) progress.innerHTML = view.progressHtml(payload, options);
-    enhance(root);
-    enhance(progress);
+    for (const area of [root,money,debt,progress]) {
+      enhance(area);
+      area?.querySelectorAll(numberSelector).forEach((node,index) => {
+        const value = node.textContent;
+        if (/^-?\$[\d,.]+$/.test(value)) window.SurplusMotion?.number(node,value,priorNumbers.get(area)?.[index]);
+      });
+    }
   }
 
   function bindDonut(root) {
@@ -99,18 +108,27 @@
         return (view.historyMetrics(model.points || []).find(item => item.id === state.metric)) || view.defaultHistoryMetric(model.points || []);
       }
 
+      function updateAxes() {
+        const axes = plot?.querySelector(".inspect-axes");
+        if (axes) axes.innerHTML = view.historyAxes(visiblePoints(), metric(), plot.clientWidth || Math.max(180, Math.min(640, innerWidth - 92)));
+      }
+      host.addEventListener("surplus-chart-resize", updateAxes);
+
       function knownPoints() {
         const current = metric();
         return visiblePoints().map((point, index) => ({ point, index, value: view.metricValue(point, current) })).filter(item => item.value != null);
       }
 
+      let selectedKey = "";
       function paint(selectedIndex) {
         const current = metric();
         const rows = visiblePoints();
         if (!current || !plot) return;
+        host.style.setProperty("--history-color",({debt:"var(--c-debt)",savings:"var(--c-set)",net:"var(--c-net)",surplus:"var(--c-left)",income:"var(--gold-ink)",expenses:"var(--c-bills)",side:"var(--c-side)"})[current.id] || "var(--gold-ink)");
         const svg = plot.querySelector("svg");
         const next = view.historySvg(rows, current, selectedIndex);
-        if (svg) svg.outerHTML = next;
+        if (window.SurplusMotion) window.SurplusMotion.replacePlot(plot, next);
+        else if (svg) svg.outerHTML = next;
         else plot.insertAdjacentHTML("afterbegin", next);
         let axes = plot.querySelector(".inspect-axes");
         if (!axes) {
@@ -119,33 +137,61 @@
           axes.setAttribute("aria-hidden", "true");
           plot.appendChild(axes);
         }
-        axes.innerHTML = view.historyAxes(rows, current);
-        const known = knownPoints();
-        const selected = known.find(item => item.index === selectedIndex) || known[known.length - 1];
-        const previous = selected ? known.filter(item => item.index < selected.index).pop() || null : null;
-        if (readout && selected) readout.innerHTML = view.historyHead(selected, previous, current);
-        if (!tip && plot) {
+        updateAxes();
+        if (!tip) {
           tip = document.createElement("div");
           tip.className = "inspect-tip";
           plot.appendChild(tip);
         }
-        if (rule && selected && rows.length > 1) placeMarker(rows.length, selected.index, selected.point.label, view.formatMoney(selected.value), previous ? view.historyChange(selected.value, previous.value, current) : null);
-        else if (rule) {
-          rule.hidden = rows.length < 2;
-          tip.hidden = true;
-        }
+        plot.setAttribute("aria-label", current.label + " by recorded month. Use left and right arrows to inspect.");
         host.querySelectorAll("[data-inspect-metric]").forEach(button => {
-          button.setAttribute("aria-pressed", button.dataset.inspectMetric === current.id ? "true" : "false");
+          button.setAttribute("aria-pressed", String(button.dataset.inspectMetric === current.id));
         });
+        selectedKey = "";
+        selectRecord(selectedIndex);
+        window.SurplusMotion?.charts(host);
         slideNav();
       }
 
+      function selectRecord(index) {
+        const rows = visiblePoints(), current = metric(), known = knownPoints();
+        const chosen = index == null ? known[known.length - 1]?.index : index;
+        const point = rows[chosen];
+        if (!point || !current) {
+          if (readout) readout.textContent = "No recorded values in this period.";
+          rule.hidden = true; tip.hidden = true;
+          return;
+        }
+        if (selectedKey === state.metric + ":" + state.range + ":" + chosen && !rule.hidden) return;
+        selectedKey = state.metric + ":" + state.range + ":" + chosen;
+        const value = view.metricValue(point, current);
+        const selected = { point, index: chosen, value };
+        const prior = known.filter(item => item.index < chosen).pop();
+        const previous = prior && view.monthDistance(prior.point.sort, point.sort) === 1 ? prior : null;
+        const before = readout?.querySelector(".inspect-value")?.dataset.motionValue || readout?.querySelector(".inspect-value")?.textContent;
+        if (readout) {
+          readout.innerHTML = value == null
+            ? '<div class="inspect-head"><div><p class="inspect-when">' + escapeText(point.label) + '</p><p class="inspect-value">No check-in</p></div></div>'
+            : view.historyHead(selected, previous, current);
+          if (value != null) window.SurplusMotion?.number(readout.querySelector(".inspect-value"), view.formatMoney(value), before);
+        }
+        plot.querySelectorAll("svg:not(.chart-outgoing) [data-history-index]").forEach(dot => {
+          const active = Number(dot.dataset.historyIndex) === chosen && value != null;
+          dot.setAttribute("r", active ? "5" : "3.2");
+          dot.setAttribute("fill", active ? "var(--ios-text)" : "var(--history-color,var(--gold-ink))");
+          dot.setAttribute("stroke", active ? "var(--ios-surface)" : "none");
+          dot.setAttribute("stroke-width", "2");
+        });
+        if (value == null || rows.length > 1) placeMarker(rows.length, chosen, point.label, value == null ? "No check-in" : view.formatMoney(value), value != null && previous ? view.historyChange(value, previous.value, current) : null);
+        else { rule.hidden = true; tip.hidden = true; }
+      }
+
       function placeMarker(count, index, month, value, change) {
-        const left = view.historyXFraction(index, count) * 100;
+        const left = view.historyXFraction(index, count, visiblePoints()) * 100;
         rule.hidden = false;
         rule.style.left = `${left}%`;
         tip.hidden = false;
-        tip.innerHTML = `<strong>${escapeText(month)}</strong><span>${escapeText(value)}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill : "No check-in")}</em>`;
+        tip.innerHTML = `<strong>${escapeText(month)}</strong><span>${escapeText(value)}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill || change.text : value === "No check-in" ? "Not recorded" : "No prior calendar month")}</em>`;
         const point = plot.querySelector("svg circle[r='5']") || plot.querySelector("svg circle");
         const plotBox = plot.getBoundingClientRect();
         const pointBox = point ? point.getBoundingClientRect() : null;
@@ -180,31 +226,26 @@
         let index = 0;
         let best = Infinity;
         rows.forEach((point, pointIndex) => {
-          const distance = Math.abs(view.historyXFraction(pointIndex, rows.length) - fraction);
+          const distance = Math.abs(view.historyXFraction(pointIndex, rows.length, rows) - fraction);
           if (distance < best) {
             best = distance;
             index = pointIndex;
           }
         });
-        const current = metric();
-        if (view.metricValue(rows[index], current) == null) {
-          paint(-1);
-          if (readout) readout.innerHTML = `<div class="inspect-head"><div><p class="inspect-when">${escapeText(rows[index].label)}</p><p class="inspect-value">No check-in</p></div></div>`;
-          placeMarker(rows.length, index, rows[index].label, "No check-in", null);
-          return;
-        }
-        paint(index);
+        selectRecord(index);
       }
 
       host.addEventListener("click", event => {
         const metricButton = event.target.closest("[data-inspect-metric]");
         const rangeButton = event.target.closest("[data-inspect-range]");
         if (metricButton) {
+          if (state.metric === metricButton.dataset.inspectMetric) return;
           state.metric = metricButton.dataset.inspectMetric;
           host.querySelectorAll("[data-inspect-metric]").forEach(button => button.setAttribute("aria-pressed", button === metricButton ? "true" : "false"));
           paint();
         }
         if (rangeButton) {
+          if (state.range === rangeButton.dataset.inspectRange) return;
           state.range = rangeButton.dataset.inspectRange;
           host.querySelectorAll("[data-inspect-range]").forEach(button => button.setAttribute("aria-pressed", button === rangeButton ? "true" : "false"));
           paint();
@@ -213,7 +254,7 @@
 
       let drag = null;
       plot.addEventListener("pointerdown", event => {
-        if (event.pointerType === "mouse" && event.button !== 0) return;
+        if (event.target.closest("button") || (event.pointerType === "mouse" && event.button !== 0)) return;
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal: event.pointerType === "mouse" };
         if (event.pointerType === "mouse") selectAt(event.clientX);
       });
@@ -237,22 +278,31 @@
         selectAt(event.clientX);
       }, { passive: false });
       function endDrag(event) {
-        if (drag && event.pointerId === drag.id) drag = null;
+        if (drag && event.pointerId === drag.id) {
+          if (event.type === "pointerup" && Math.abs(event.clientY - drag.y) < 10) selectAt(event.clientX);
+          drag = null;
+        }
       }
       plot.addEventListener("pointerup", endDrag);
       plot.addEventListener("pointercancel", endDrag);
       plot.addEventListener("keydown", event => {
+        if (event.key === "Escape") { rule.hidden = true; tip.hidden = true; return; }
         const known = knownPoints();
         if (!known.length) return;
         const currentLeft = parseFloat(rule && rule.style.left || "100");
         const rows = visiblePoints();
-        const currentIndex = rows.length <= 1 ? 0 : Math.round((currentLeft / 100) * (rows.length - 1));
+        const currentIndex = rows.reduce((best,p,i)=>Math.abs(view.historyXFraction(i,rows.length,rows)-currentLeft/100)<Math.abs(view.historyXFraction(best,rows.length,rows)-currentLeft/100)?i:best,0);
         const place = known.findIndex(item => item.index >= currentIndex);
-        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) {
           event.preventDefault();
           const step = event.key === "ArrowRight" ? 1 : -1;
-          const next = known[Math.max(0, Math.min(known.length - 1, (place < 0 ? known.length - 1 : place) + step))];
-          if (next) paint(next.index);
+          const next = event.key === "Home" ? known[0] : event.key === "End" ? known[known.length - 1] : known[Math.max(0, Math.min(known.length - 1, (place < 0 ? known.length - 1 : place) + step))];
+          if (next) {
+            selectRecord(next.index);
+            let status = host.querySelector(".inspect-status");
+            if (!status) { status = document.createElement("span"); status.className = "motion-sr inspect-status"; status.setAttribute("role", "status"); host.append(status); }
+            status.textContent = next.point.label + ", " + metric().label + ": " + view.formatMoney(next.value);
+          }
         }
       });
       paint();
@@ -265,73 +315,70 @@
 
   function enhance(root) {
     if (!root) return;
-    reveal(root);
-    countUp(root);
+    // Values stay exact; coordinated page entrances supply motion without counting from zero.
     bindInspect(root);
     bindDonut(root);
-    stageEntrance(root);
+    bindMiniCharts(root);
+    window.SurplusMotion?.charts(root);
+    // Page entrances are coordinated by the navigation lifecycle.
     slideNav();
     const form = root.querySelector("#checkinForm");
     if (form) prepareCheckin(form);
     syncCheckinSheet();
   }
 
-  function reveal(root) {
-    const nodes = root.querySelectorAll(".plan-reveal");
-    if (!nodes.length || reducedMotion || typeof IntersectionObserver !== "function") return;
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-in");
-        observer.unobserve(entry.target);
+  function bindMiniCharts(root) {
+    root.querySelectorAll("[data-mini-records]").forEach(svg => {
+      if (svg.dataset.miniReady) return;
+      svg.dataset.miniReady = "true";
+      const records = JSON.parse(svg.dataset.miniRecords);
+      const box = svg.parentElement;
+      box.classList.add("mini-chart-host");
+      const tip = document.createElement("div");
+      tip.className = "mini-chart-tip";
+      tip.hidden = true;
+      box.append(tip);
+      let selected = records.length - 1, drag = null;
+      function select(index, keyboard = false) {
+        selected = Math.max(0, Math.min(records.length - 1, index));
+        const row = records[selected];
+        tip.hidden = false;
+        tip.textContent = row.label + " · " + window.SurplusPlanView.formatMoney(row.value);
+        if (keyboard) tip.setAttribute("role", "status");
+        svg.querySelectorAll("[data-mini-index]").forEach(node => {
+          node.classList.toggle("is-inspected", Number(node.dataset.miniIndex) === selected);
+        });
+      }
+      function at(x, y) {
+        if (svg.classList.contains("snapshot-person-svg")) {
+          const nearest = [...svg.querySelectorAll("[data-mini-index]")].map(node => {
+            const rect = node.getBoundingClientRect();
+            return { index: Number(node.dataset.miniIndex), distance: Math.abs(y - rect.y - rect.height / 2) };
+          }).sort((a,b) => a.distance - b.distance)[0];
+          if (nearest) select(nearest.index);
+          return;
+        }
+        const bounds = svg.getBoundingClientRect();
+        const fraction = Math.max(0, Math.min(1, (x - bounds.left) / bounds.width));
+        select(svg.classList.contains("ios-bars") ? Math.min(records.length - 1, Math.floor(fraction * records.length)) : Math.round(fraction * (records.length - 1)));
+      }
+      svg.addEventListener("pointerdown", event => { if (event.button > 0) return; drag = { x: event.clientX, y: event.clientY, id: event.pointerId }; });
+      svg.addEventListener("pointermove", event => {
+        if (event.pointerType === "mouse") { at(event.clientX, event.clientY); return; }
+        if (!drag || drag.id !== event.pointerId) return;
+        const dx = Math.abs(event.clientX - drag.x), dy = Math.abs(event.clientY - drag.y);
+        if (dy > dx && dy > 10) { drag = null; return; }
+        if (dx > 10) { if (event.cancelable) event.preventDefault(); at(event.clientX, event.clientY); }
+      }, { passive: false });
+      svg.addEventListener("pointerup", event => { if (drag && Math.abs(event.clientY - drag.y) < 10) at(event.clientX, event.clientY); drag = null; });
+      svg.addEventListener("pointercancel", () => { drag = null; });
+      svg.addEventListener("pointerleave", () => { tip.hidden = true; });
+      svg.addEventListener("keydown", event => {
+        if (event.key === "Escape") { tip.hidden = true; return; }
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        select(event.key === "Home" ? 0 : event.key === "End" ? records.length - 1 : selected + (event.key === "ArrowRight" ? 1 : -1), true);
       });
-    }, { threshold: 0.01 });
-    nodes.forEach(node => {
-      node.classList.add("is-armed");
-      observer.observe(node);
-    });
-  }
-
-  function figureKey(node) {
-    const label = node.parentElement && node.parentElement.querySelector("span");
-    return `surplus-figure:${memberKey()}:${label ? label.textContent : "value"}`;
-  }
-
-  function countUp(root) {
-    root.querySelectorAll("[data-count]").forEach(node => {
-      const target = Number(node.dataset.count);
-      const view = window.SurplusPlanView;
-      if (!view || !Number.isFinite(target)) return;
-      const key = figureKey(node);
-      const previous = Number(sessionStorage.getItem(key));
-      const from = Number.isFinite(previous) ? previous : 0;
-      sessionStorage.setItem(key, String(target));
-      if (reducedMotion || from === target) {
-        node.textContent = view.formatMoney(target);
-        return;
-      }
-      const started = performance.now();
-      function frame(now) {
-        const progress = Math.min(1, (now - started) / 450);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        node.textContent = view.formatMoney(from + (target - from) * eased);
-        if (progress < 1) requestAnimationFrame(frame);
-        else node.textContent = view.formatMoney(target);
-      }
-      requestAnimationFrame(frame);
-    });
-  }
-
-  function stageEntrance(root) {
-    if (reducedMotion) return;
-    const nav = document.querySelector(".sidebar");
-    if (nav && !nav.dataset.risen) {
-      nav.dataset.risen = "1";
-      nav.classList.add("rise-in");
-    }
-    root.querySelectorAll(".my-plan-block, .plan-next").forEach((node, index) => {
-      node.style.animationDelay = `${80 + index * 55}ms`;
-      node.classList.add("rise-in");
     });
   }
 
@@ -354,12 +401,16 @@
   function slideNav() {
     const sidebar = document.querySelector(".sidebar");
     placePill(sidebar, sidebar && sidebar.querySelector(".nav-item.active"), "nav-slide");
+    const mobile = document.querySelector(".mobile-nav");
+    if (mobile?.getClientRects().length) placePill(mobile, mobile.querySelector(".mobile-nav-item.active"), "mobile-slide");
     document.querySelectorAll(".inspect-switch, .inspect-ranges").forEach(bar => {
       placePill(bar, bar.querySelector("[aria-pressed='true']"), "tab-slide");
     });
   }
 
+  let sheetFocus;
   function openSheet(title, body) {
+    sheetFocus = document.activeElement;
     let sheet = document.getElementById("planSheet");
     if (!sheet) {
       sheet = document.createElement("div");
@@ -367,15 +418,21 @@
       sheet.className = "plan-sheet";
       sheet.innerHTML = `<div class="plan-sheet-backdrop" data-sheet-close></div><aside class="plan-sheet-panel" role="dialog" aria-modal="true"><button class="plan-sheet-close" type="button" data-sheet-close>Close</button><h2></h2><p></p></aside>`;
       document.body.appendChild(sheet);
+      sheet.addEventListener("keydown", event => {
+        if (event.key === "Escape") { event.preventDefault(); closeSheet(); }
+        if (event.key === "Tab") { event.preventDefault(); sheet.querySelector("button").focus(); }
+      });
     }
     sheet.querySelector("h2").textContent = title;
     sheet.querySelector("p").textContent = body;
     sheet.hidden = false;
+    sheet.querySelector("button").focus({ preventScroll: true });
   }
 
   function closeSheet() {
     const sheet = document.getElementById("planSheet");
     if (sheet) sheet.hidden = true;
+    if (sheetFocus?.isConnected) sheetFocus.focus({ preventScroll: true });
   }
 
   function morphButton(button, saving, done) {
@@ -413,7 +470,7 @@
   }
 
   function memberKey() {
-    const email = window.CURRENT_MEMBER && window.CURRENT_MEMBER.email;
+    const email = typeof CURRENT_MEMBER !== "undefined" ? CURRENT_MEMBER?.email : null;
     const text = String(email || "").trim().toLowerCase();
     return text ? encodeURIComponent(text) : "";
   }
@@ -456,10 +513,10 @@
       win: form.elements.win.value,
       shareWin: form.elements.shareWin.checked
     };
-    sessionStorage.setItem(key, JSON.stringify(draft));
+    try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch { return; }
     const note = document.getElementById("checkinAutosave");
     if (note) {
-      note.textContent = "Saved on this phone";
+      note.textContent = "Draft saved in this tab";
       note.classList.add("is-saved");
     }
   }
@@ -555,7 +612,9 @@
     const form = document.getElementById("checkinForm");
     const progress = document.getElementById("section-progress");
     const progressOpen = Boolean(progress && progress.classList.contains("active"));
-    const open = progressOpen && form && !form.hidden && window.matchMedia("(max-width: 720px)").matches;
+    const panel = form?.closest(".plan-checkin");
+    // V3's check-in is inline. Only an actual fixed sheet may lock page scrolling.
+    const open = progressOpen && form && !form.hidden && panel && getComputedStyle(panel).position === "fixed" && window.matchMedia("(max-width: 720px)").matches;
     document.body.classList.toggle("checkin-open", Boolean(open));
   }
 
@@ -607,8 +666,8 @@
     const view = window.SurplusPlanView;
     if (!root || !view) return;
     ensureTips();
-    root.innerHTML = skeleton("Loading your plan…");
-    if (progress) progress.innerHTML = skeleton("Loading your check-ins…");
+    if (!root.querySelector(".ios-summary")) root.innerHTML = skeleton("Loading your plan…");
+    if (progress && !progress.querySelector(".plan-progress")) progress.innerHTML = skeleton("Loading your check-ins…");
     try {
       const [snapshotResponse, checkinResponse] = await Promise.all([
         fetch("/api/member/snapshot", { headers: { Accept: "application/json" } }),
@@ -645,6 +704,7 @@
     event.preventDefault();
     const error = document.getElementById("checkinError");
     const view = window.SurplusPlanView;
+    if (form.dataset.saving) return;
     const amounts = [];
     for (const name of ["debtTotal", "savingsTotal", "sideIncome", "takeHome"]) {
       const parsed = view.readMonthlyAmount(form.elements[name].value);
@@ -669,10 +729,11 @@
       }
       return;
     }
+    form.dataset.saving = "true";
     const button = form.querySelector("[type=submit]");
     if (button) {
       button.disabled = true;
-      morphButton(button, "Saving...", "Saved");
+      button.textContent = "Saving…";
     }
     try {
       const response = await fetch("/api/member/checkins", {
@@ -696,7 +757,8 @@
       document.body.classList.remove("checkin-open");
       await load();
     } catch (saveError) {
-      if (button) button.disabled = false;
+      delete form.dataset.saving;
+      if (button) {button.disabled = false;button.textContent = "Save this month";}
       if (error) {
         error.hidden = false;
         error.textContent = saveError.message || "This month could not be saved.";
@@ -705,6 +767,8 @@
   });
 
   document.addEventListener("click", event => {
+    const destination = event.target.closest("[data-go]");
+    if (destination) window.openMemberTool(destination.dataset.go);
     const form = document.getElementById("checkinForm");
     if (event.target.closest("[data-retry-checkins]")) load();
     if (event.target.closest("[data-open-progress]") && typeof window.navigateTo === "function") {
@@ -803,12 +867,17 @@
       openSheet(move.querySelector("strong")?.textContent || "This week", move.querySelector("p")?.textContent || "");
     }
     const readout = event.target.closest(".inspect-readout");
-    if (readout) openSheet(readout.querySelector(".inspect-when")?.textContent || "This month", readout.innerText);
+    if (readout) {
+      const text = [...readout.querySelectorAll(".inspect-when,.inspect-value,.inspect-prior,.inspect-pill")].map(node => node.dataset.motionValue || node.textContent).join("\n");
+      openSheet(readout.querySelector(".inspect-when")?.textContent || "This month", text);
+    }
   });
 
   window.addEventListener("surplus-snapshot-saved", load);
-  window.addEventListener("resize", syncCheckinSheet);
+  window.addEventListener("resize", () => {
+    syncCheckinSheet(); slideNav();
+    document.querySelectorAll("[data-inspect]").forEach(host => host.dispatchEvent(new Event("surplus-chart-resize")));
+  });
   window.SurplusPlanHome = { reload: load, syncCheckin: syncCheckinSheet, clearDrafts, slideNav };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
-  else load();
+  // Authenticated member initialization performs the first load.
 })();
