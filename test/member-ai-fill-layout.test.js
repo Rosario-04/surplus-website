@@ -94,11 +94,25 @@ test("the Fill with AI review starts below its header", { timeout: 120000 }, asy
       body.scrollTop = 0;
       const head = document.querySelector("[data-ai-head]").getBoundingClientRect();
       const row = document.querySelector(".ai-fill-label").getBoundingClientRect();
-      const bar = document.querySelector(".topbar").getBoundingClientRect();
-      return { rowTop: row.top, headBottom: head.bottom, barBottom: bar.bottom, text: document.querySelector(".ai-fill-label").textContent };
+      const bar = document.querySelector(".topbar");
+      const barBox = bar.getBoundingClientRect();
+      const barStyle = getComputedStyle(bar);
+      const barOuter = barBox.bottom + (parseFloat(barStyle.marginBottom) || 0);
+      return { rowTop: row.top, headBottom: head.bottom, barBottom: barBox.bottom, barOuter, text: document.querySelector(".ai-fill-label").textContent };
     });
     assert.ok(box.rowTop >= box.headBottom - 1, `${width}x${height} review "${box.text}" is under the sheet header (${box.rowTop} < ${box.headBottom}).`);
-    assert.ok(box.rowTop >= box.barBottom - 1, `${width}x${height} review is under the page top bar (${box.rowTop} < ${box.barBottom}).`);
+    assert.ok(box.rowTop >= box.barOuter - 1, `${width}x${height} review is under the page top bar (${box.rowTop} < ${box.barOuter}).`);
+    const use = await page.evaluate(() => {
+      const body = document.querySelector("[data-ai-body]");
+      body.scrollTop = body.scrollHeight;
+      const button = document.querySelector("[data-ai-use]").getBoundingClientRect();
+      const tab = document.querySelector(".mobile-nav").getBoundingClientRect();
+      const panel = document.querySelector(".ai-fill-panel").getBoundingClientRect();
+      return { buttonTop: button.top, buttonBottom: button.bottom, tabTop: tab.top, panelTop: panel.top, panelBottom: panel.bottom };
+    });
+    assert.ok(use.panelTop >= box.barOuter - 1, `${width}x${height} sheet starts under the top pill (${use.panelTop} < ${box.barOuter}).`);
+    assert.ok(use.buttonBottom <= use.tabTop + 1, `${width}x${height} Use these numbers is behind the tab (${use.buttonBottom} > ${use.tabTop}).`);
+    assert.ok(use.buttonBottom <= use.panelBottom + 1, `${width}x${height} Use these numbers is outside the sheet (${use.buttonBottom} > ${use.panelBottom}).`);
     await page.evaluate(() => document.querySelector("[data-ai-close]").click());
   }
 });

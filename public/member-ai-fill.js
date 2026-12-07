@@ -503,12 +503,30 @@ ${JSON.stringify(schemaFor(mode), null, 2)}`;
       });
     }
 
+    function outerBottom(node) {
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return rect.bottom + (parseFloat(style.marginBottom) || 0);
+    }
+
+    function outerTop(node) {
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return rect.top - (parseFloat(style.marginTop) || 0);
+    }
+
     function placeSheet() {
       const head = sheet.querySelector("[data-ai-head]");
       const pageBar = document.querySelector(".topbar");
-      const safeTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-top")) || 0;
-      const barBottom = pageBar ? pageBar.getBoundingClientRect().bottom : 0;
-      sheet.style.setProperty("--ai-safe-top", `${Math.max(safeTop, Math.round(barBottom))}px`);
+      const tab = document.querySelector(".mobile-nav");
+      const rootStyle = getComputedStyle(document.documentElement);
+      const safeTop = parseFloat(rootStyle.getPropertyValue("--safe-top")) || 0;
+      const safeBottom = parseFloat(rootStyle.getPropertyValue("--safe-bottom")) || 0;
+      const belowPill = pageBar && pageBar.offsetHeight ? outerBottom(pageBar) : safeTop;
+      const tabVisible = tab && tab.offsetHeight > 0 && getComputedStyle(tab).display !== "none";
+      const aboveTab = tabVisible ? Math.max(0, window.innerHeight - outerTop(tab) + 8) : safeBottom;
+      sheet.style.setProperty("--ai-safe-top", `${Math.round(Math.max(safeTop, belowPill))}px`);
+      sheet.style.setProperty("--ai-safe-bottom", `${Math.round(Math.max(safeBottom, aboveTab))}px`);
       if (head) sheet.style.setProperty("--ai-head-h", `${head.offsetHeight}px`);
     }
 
@@ -628,9 +646,11 @@ ${JSON.stringify(schemaFor(mode), null, 2)}`;
     if (typeof ResizeObserver === "function") {
       const head = sheet.querySelector("[data-ai-head]");
       const pageBar = document.querySelector(".topbar");
+      const tab = document.querySelector(".mobile-nav");
       const observer = new ResizeObserver(() => { if (!sheet.hidden) placeSheet(); });
       if (head) observer.observe(head);
       if (pageBar) observer.observe(pageBar);
+      if (tab) observer.observe(tab);
     }
   }
 
