@@ -327,13 +327,12 @@
     const c = 2 * Math.PI * r;
     const cx = size / 2;
     const amount = escapeHtml(formatMoney(Math.abs(left)).replace("-", ""));
-    const fontSize = amount.length > 6 ? 12 : 14;
     if (short) {
-      return `<svg class="ios-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="Short ${amount} this month"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--negative)" stroke-opacity=".18" stroke-width="${stroke}"></circle><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--negative)" stroke-width="3.5"></circle><text x="${cx}" y="${cx + 5}" text-anchor="middle" font-size="${fontSize}" font-weight="650" fill="var(--negative)">${amount}</text></svg>`;
+      return `<svg class="ios-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="Short ${amount} this month"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--negative)" stroke-opacity=".18" stroke-width="${stroke}"></circle><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--negative)" stroke-width="3.5"></circle></svg>`;
     }
     const ratio = takeHome > 0 && left > 0 ? Math.min(1, left / takeHome) : 0;
     const arc = ratio * c;
-    return `<svg class="ios-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="${amount} you can spend this month"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--c-left)" stroke-opacity=".18" stroke-width="${stroke}"></circle><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--c-left)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${(c - arc).toFixed(1)}" transform="rotate(-90 ${cx} ${cx})"></circle><text x="${cx}" y="${cx + 5}" text-anchor="middle" font-size="${fontSize}" font-weight="650" fill="var(--ios-text)">${amount}</text></svg>`;
+    return `<svg class="ios-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="${amount} you can spend this month"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--c-left)" stroke-opacity=".18" stroke-width="${stroke}"></circle><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--c-left)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${(c - arc).toFixed(1)}" transform="rotate(-90 ${cx} ${cx})"></circle></svg>`;
   }
 
   function sparkLine(values, color, points) {
@@ -606,7 +605,8 @@
     const planNote = recorded != null && debts.length && Math.abs(recorded - planTotal) > 0.5
       ? `<p class="ios-foot">Account balances below are from the plan. The total above is your latest check-in.</p>`
       : "";
-    return `<div class="ios-debt"><section class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>You owe · total reported debt</div><div class="ios-big">${escapeHtml(formatMoney(total))}</div>${checked}${delta == null ? "" : `<div class="ios-sub ${delta < 0 ? "delta-good" : ""}">${delta === 0 ? "No change ·" : delta < 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`}${known.length > 1 ? debtBars(known.map(point => point.debt),known) : ""}</section>${planNote}${note}${groups || `<section class="v3-empty"><h2>Your total is recorded. Your accounts are not.</h2><p>Individual balances, rates and minimum payments let you compare repayment options. Adding the breakdown does not mean taking on new debt.</p><button type="button" class="btn btn-ghost" data-snapshot-start>Add debt breakdown</button></section>`}<div class="v3-empty v31-repayment"><h2>Make a repayment plan</h2><p>Compare snowball and avalanche with your balances, APRs, minimums and extra payment. Estimates depend on those inputs.</p><button class="btn btn-primary" type="button" data-go="debt-payoff">Open Debt Payoff Planner →</button></div></div>`;
+    const bars = known.length > 1 ? `<section class="ios-tile ios-debt-bars">${debtBars(known.map(point => point.debt), known)}</section>` : "";
+    return `<div class="ios-debt"><section class="ios-tile"><div class="ios-label"><i class="ios-dot debt"></i>You owe · total reported debt</div><div class="ios-big">${escapeHtml(formatMoney(total))}</div>${checked}${delta == null ? "" : `<div class="ios-sub ${delta < 0 ? "delta-good" : ""}">${delta === 0 ? "No change ·" : delta < 0 ? "▼" : "▲"} ${escapeHtml(formatMoney(Math.abs(delta)))} vs last record</div>`}</section>${planNote}${note}${bars}${groups || `<section class="v3-empty"><h2>Your total is recorded. Your accounts are not.</h2><p>Individual balances, rates and minimum payments let you compare repayment options. Adding the breakdown does not mean taking on new debt.</p><button type="button" class="btn btn-ghost" data-snapshot-start>Add debt breakdown</button></section>`}<div class="v3-empty v31-repayment"><h2>Make a repayment plan</h2><p>Compare snowball and avalanche with your balances, APRs, minimums and extra payment. Estimates depend on those inputs.</p><button class="btn btn-primary" type="button" data-go="debt-payoff">Open Debt Payoff Planner →</button></div></div>`;
   }
 
   function monthKey(date) {
@@ -882,7 +882,9 @@
       const area = `${line} L${x(segment[segment.length - 1].index).toFixed(1)},${baselineY.toFixed(1)} L${x(segment[0].index).toFixed(1)},${baselineY.toFixed(1)} Z`;
       return `<path class="history-area" d="${area}" fill="url(#${gid})"></path><path class="chart-line-solid" pathLength="1" d="${line}" fill="none" stroke="var(--history-color,var(--gold-ink))" stroke-width="2.5" ${projection ? 'stroke-dasharray=".025 .018"' : ""} stroke-linecap="round" stroke-linejoin="round"></path>`;
     }).join("");
-    const selected = selectedIndex === -1 ? null : (known.find(item => item.index === selectedIndex) || known[known.length - 1]);
+    const selected = Number.isInteger(selectedIndex) && selectedIndex >= 0
+      ? (known.find(item => item.index === selectedIndex) || null)
+      : null;
     const newest = known[known.length - 1];
     const dots = known.map(item => {
       const cx = x(item.index).toFixed(1);
@@ -1117,7 +1119,7 @@
         ${checkinRows.length > 3 ? `<details class="ios-more"><summary>Show all</summary><div class="ios-list">${checkinRows.slice(3).map(checkinLine).join("")}</div></details>` : ""}
       </section>
       <section class="my-plan-block plan-checkin">
-        <button class="ios-row ios-checkin" type="button" data-checkin-open><span class="v31-checkin-icon" aria-hidden="true"></span><span class="ios-main"><span class="ios-t">${saved ? "Update this month" : "Start check-in"}</span><span class="ios-s">${escapeHtml(savedLabel)} · about 2 minutes</span></span><span class="ios-pill">${saved ? "Update" : "Start"}</span></button>
+        <button class="ios-row ios-checkin" type="button" data-checkin-open><span class="v31-checkin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4 3 3 5-5"/></svg></span><span class="ios-main"><span class="ios-t">${saved ? "Update this month" : "Start check-in"}</span><span class="ios-s">${escapeHtml(savedLabel)} · about 2 minutes</span></span><span class="ios-pill">${saved ? "Update" : "Start"}</span></button>
         ${saved ? `<p class="ios-s${celebrate ? " is-celebrate" : ""}">${escapeHtml(savedLabel)} is saved. You can update it any time.</p>` : ""}
         <form id="checkinForm" class="checkin-form checkin-flow" hidden>
           <input type="hidden" name="month" value="${escapeHtml(month)}">

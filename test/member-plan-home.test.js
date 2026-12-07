@@ -95,6 +95,12 @@ test("the progress page charts debt and net worth and names milestones", () => {
   assert.match(html, /First side-job dollar/);
   assert.doesNotMatch(html, /Not yet/);
   assert.match(html, /This month's check-in is not a yearly total|not the year/);
+  assert.match(html, /v31-checkin-icon[\s\S]*<svg/);
+  const home = homeHtml({ started: first, snapshot: latest, checkins: [] });
+  const ringStart = home.indexOf('class="ios-ring"');
+  const ring = ringStart >= 0 ? home.slice(ringStart, home.indexOf("</svg>", ringStart)) : "";
+  assert.ok(ring);
+  assert.doesNotMatch(ring, /<text/);
   assert.doesNotMatch(html, /per year|yearly amount/i);
   const reached = milestones(first, latest, [{ month: "2026-11-01", debtTotal: 2500, savingsTotal: 1200, sideIncome: 50 }]);
   const points = progressPoints(first, latest, [

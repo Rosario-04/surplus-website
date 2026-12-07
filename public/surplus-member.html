@@ -6126,6 +6126,7 @@ function navigateTo(id){
   if (id === 'home') renderHomeNextAction();
   if (id === 'debt-payoff' || id === 'job-price' || id === 'sinking-funds') renderPracticalTools();
   window.scrollTo({top:0, behavior:'instant'});
+  document.querySelectorAll('.section').forEach(section => { section.scrollTop = 0; });
   analytics('dashboard_section_viewed',{section:id});
   closePalette();
   closeMobileMore();
