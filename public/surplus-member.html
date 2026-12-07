@@ -4419,9 +4419,12 @@ Reusable template</div>
 <div class="ai-fill-sheet" id="aiFillSheet" hidden>
   <button class="ai-fill-backdrop" type="button" data-ai-close aria-label="Close"></button>
   <div class="ai-fill-panel" role="dialog" aria-modal="true" aria-labelledby="aiFillTitle">
-    <button class="ai-fill-close ai-fill-press" type="button" data-ai-close>Close</button>
-    <h2 id="aiFillTitle">Fill this check-in with AI</h2>
-    <p class="ai-fill-privacy">Surplus never sees your bank login. Do not paste account numbers.</p>
+    <div class="ai-fill-head" data-ai-head>
+      <button class="ai-fill-close ai-fill-press" type="button" data-ai-close>Close</button>
+      <h2 id="aiFillTitle">Fill this check-in with AI</h2>
+      <p class="ai-fill-privacy">Surplus never sees your bank login. Do not paste account numbers.</p>
+    </div>
+    <div class="ai-fill-body" data-ai-body>
     <div data-ai-view="steps">
       <ol class="ai-fill-steps">
         <li>
@@ -4459,6 +4462,7 @@ Reusable template</div>
     <div data-ai-view="error" hidden>
       <p class="ai-fill-error" data-ai-error>That answer could not be read. Paste what ChatGPT or Grok gave you and try again.</p>
       <button class="btn btn-primary ai-fill-press" type="button" data-ai-retry>Try again</button>
+    </div>
     </div>
   </div>
 </div>

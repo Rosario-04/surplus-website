@@ -292,17 +292,30 @@ html.ios .page-sub a{color:var(--gold-ink);min-height:44px;display:inline-flex;a
 #snapshotBody > .ai-fill-press{width:100%; margin:12px 0 0}
 .plan-welcome-actions{display:flex; flex-wrap:wrap; gap:8px}
 .plan-welcome-actions .ai-fill-press{width:auto; margin:0}
-.ai-fill-sheet{position:fixed; inset:0; z-index:230}
+.ai-fill-sheet{
+  --ai-head-h:132px;
+  --ai-safe-top:env(safe-area-inset-top, 0px);
+  --ai-safe-bottom:env(safe-area-inset-bottom, 0px);
+  position:fixed; inset:0; z-index:230
+}
 .ai-fill-sheet[hidden]{display:none !important}
 .ai-fill-backdrop{position:absolute; inset:0; border:0; padding:0; background:rgba(0,0,0,.5); cursor:pointer}
 .ai-fill-panel{
-  position:absolute; left:0; right:0; bottom:0;
-  max-height:min(88dvh, 860px); overflow:auto;
-  padding:16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  position:absolute; left:0; right:0;
+  top:var(--ai-safe-top); bottom:0;
+  display:flex; flex-direction:column; overflow:hidden;
+  padding:0;
   background:var(--ios-surface, #1c1c1e); color:var(--ios-text, var(--ink));
   border:1px solid var(--ios-hair, var(--line));
   border-radius:18px 18px 0 0;
   box-shadow:0 -18px 40px rgba(0,0,0,.35);
+}
+.ai-fill-head{flex:none; padding:12px 16px 8px}
+.ai-fill-body{
+  flex:1 1 auto; min-height:0; overflow:auto;
+  padding:12px 16px calc(var(--ai-safe-bottom) + 16px);
+  scroll-padding-top:12px;
+  scroll-padding-bottom:calc(var(--ai-safe-bottom) + 16px);
 }
 .ai-fill-panel h2{margin:0 0 8px; font-size:22px; letter-spacing:-.02em}
 .ai-fill-privacy,.ai-fill-lead,.ai-fill-steps span{color:var(--ios-text-2, var(--ink-dim)); font-size:14px; line-height:1.45}

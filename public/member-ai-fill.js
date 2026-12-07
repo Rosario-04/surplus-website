@@ -503,6 +503,15 @@ ${JSON.stringify(schemaFor(mode), null, 2)}`;
       });
     }
 
+    function placeSheet() {
+      const head = sheet.querySelector("[data-ai-head]");
+      const pageBar = document.querySelector(".topbar");
+      const safeTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-top")) || 0;
+      const barBottom = pageBar ? pageBar.getBoundingClientRect().bottom : 0;
+      sheet.style.setProperty("--ai-safe-top", `${Math.max(safeTop, Math.round(barBottom))}px`);
+      if (head) sheet.style.setProperty("--ai-head-h", `${head.offsetHeight}px`);
+    }
+
     function open(nextMode) {
       mode = nextMode === "snapshot" ? "snapshot" : "checkin";
       prompt = buildPrompt(mode);
@@ -511,6 +520,7 @@ ${JSON.stringify(schemaFor(mode), null, 2)}`;
       reviewList.innerHTML = "";
       show("steps");
       sheet.hidden = false;
+      placeSheet();
       document.body.classList.add("ai-fill-open");
       const title = mode === "snapshot" ? "Fill the snapshot with AI" : "Fill this check-in with AI";
       sheet.querySelector("#aiFillTitle").textContent = title;
@@ -615,6 +625,13 @@ ${JSON.stringify(schemaFor(mode), null, 2)}`;
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && !sheet.hidden) close();
     });
+    if (typeof ResizeObserver === "function") {
+      const head = sheet.querySelector("[data-ai-head]");
+      const pageBar = document.querySelector(".topbar");
+      const observer = new ResizeObserver(() => { if (!sheet.hidden) placeSheet(); });
+      if (head) observer.observe(head);
+      if (pageBar) observer.observe(pageBar);
+    }
   }
 
   if (typeof document !== "undefined") {
