@@ -372,27 +372,32 @@ html.ios{
   html.ios,html.ios body{height:100%;max-height:100dvh;overflow:hidden}
   html.ios .app{display:flex !important;height:100dvh !important;max-height:100dvh;min-height:0;overflow:hidden}
   html.ios .main{
-    flex:1 1 auto !important;height:auto !important;min-height:0 !important;max-height:100%;
+    position:absolute !important;left:0;right:0;
+    top:calc(var(--topbar-h) + var(--safe-top)) !important;
+    bottom:calc(var(--tabbar-h) + var(--safe-bottom)) !important;
+    height:auto !important;min-height:0 !important;max-height:none;
     overflow:auto !important;
-    padding:calc(var(--topbar-h) + var(--safe-top)) 16px calc(var(--tabbar-h) + var(--safe-bottom) + 16px) !important;
-    scroll-padding-top:calc(var(--topbar-h) + var(--safe-top));
-    scroll-padding-bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 16px);
+    padding:8px 16px 16px !important;
+    scroll-padding-top:8px;
+    scroll-padding-bottom:16px;
     -webkit-overflow-scrolling:touch;
   }
   html.ios .section,html.ios .section.active{overflow:visible;min-height:0;flex:none}
   html.ios .topbar{
-    position:fixed !important;top:0 !important;left:0 !important;right:0 !important;z-index:80;
-    margin:0 !important;min-height:56px;border-radius:0;
-    padding:var(--safe-top) 16px 10px !important;
-    background:transparent !important;border-bottom:1px solid transparent;
+    position:fixed !important;top:var(--safe-top) !important;left:12px !important;right:12px !important;z-index:80;
+    width:auto;margin:0 !important;min-height:56px;border-radius:28px;
+    padding:10px 16px !important;
+    background:transparent !important;
+    border:1px solid rgba(255,255,255,.16);
     box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
   }
   html.ios .mobile-nav{
-    left:0 !important;right:0 !important;bottom:0 !important;width:auto !important;max-width:none;
-    border-radius:0;margin:0;
-    padding:8px 8px var(--safe-bottom) !important;
+    left:10px !important;right:10px !important;width:auto !important;max-width:none;
+    bottom:calc(var(--safe-bottom) + 10px) !important;
+    min-height:60px;border-radius:30px !important;margin:0;
+    padding:6px !important;
     background:rgba(13,13,15,.88) !important;
-    border-top:1px solid rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.16);
     backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px) saturate(1.6);
   }
   html.ios.is-scrolled .topbar,html.ios.is-scrolled .mobile-nav{
@@ -408,6 +413,112 @@ html.ios{
     border-color:rgba(0,0,0,.12);
   }
   html.ios .checkin-nav,html.ios #lessonControls{position:static;left:auto;right:auto;bottom:auto;margin-top:16px}
+  html.ios[data-theme="light"] .topbar{border-color:rgba(0,0,0,.12)}
+}
+@media(max-width:700px) and (max-height:920px){
+  html.ios .page-head{margin-bottom:8px}
+  html.ios .greet{font-size:24px;line-height:1.1;margin-bottom:0}
+  html.ios .greet-sub{margin-top:4px;font-size:13px}
+  html.ios .ios-hero{padding:10px 12px;gap:6px}
+  html.ios .ios-hero svg{width:56px;height:56px}
+  html.ios .ios-hero .ios-big{font-size:28px}
+  html.ios .ios-hero-sub{font-size:13px;margin-top:2px}
+  html.ios .v31-overview-metrics{padding-top:8px;gap:6px 8px}
+  html.ios .v31-overview-metrics dt{margin-bottom:2px}
+  html.ios .v31-overview-metrics dd{font-size:15px}
+  html.ios .ios-checkin{padding:10px 12px;margin-top:8px;min-height:0;gap:8px;grid-template-columns:36px minmax(0,1fr) auto;align-items:center}
+  html.ios .ios-checkin .ios-main{grid-column:2;grid-row:1}
+  html.ios .ios-checkin .ios-pill{grid-column:3;grid-row:1;margin:0;min-height:44px}
+  html.ios .page-title{font-size:28px}
+  html.ios .page-sub{margin-top:4px;font-size:13px}
+  html.ios .calm-hero{padding:12px}
+  html.ios .calm-hero h2{font-size:22px;margin:2px 0}
+  html.ios .calm-progress{gap:10px}
+  html.ios .ios-debt>.ios-tile{padding:14px}
+  html.ios .ios-debt>.ios-tile .ios-big{font-size:32px;margin:6px 0}
+  html.ios .ios-estimate{padding:12px;margin-top:8px}
+  html.ios .inspect-readout{min-height:0}
+  html.ios .inspect-value{font-size:28px}
+  html.ios .inspect-plot,html.ios .inspect-plot>svg{min-height:0;height:120px}
+  html.ios #section-progress .page-head{margin-bottom:4px}
+  html.ios #section-progress .page-sub{margin-top:2px}
+  html.ios .calm-chart .inspect{display:flex;flex-flow:row wrap;align-items:center;column-gap:8px}
+  html.ios .calm-chart .inspect-switch,html.ios .calm-chart .inspect-ranges{display:inline-flex;flex-wrap:nowrap;width:auto;max-width:100%;margin:0}
+  html.ios .calm-chart .inspect-switch button,html.ios .calm-chart .inspect-ranges button{padding:0 10px}
+  html.ios .calm-chart .inspect-readout,html.ios .calm-chart .inspect-plot{flex:1 0 100%}
+  html.ios .inspect-prior{margin-top:28px}
+  html.ios .ios-mcard{height:186px}
+  html.ios .ios-mcard svg{height:100px}
+  html.ios .v3-tool{min-height:0;padding:12px 14px}
+  html.ios .v3-tool-grid{gap:8px}
+  html.ios .v3-tool strong{font-size:16px;margin-bottom:4px;line-height:1.25}
+  html.ios .v3-tool span span{font-size:13px;line-height:1.35}
+  html.ios #section-home .page-head{margin-bottom:2px}
+  html.ios #section-home .ios-hero{padding:6px 10px 4px}
+  html.ios #section-home .ios-hero svg{width:44px;height:44px}
+  html.ios #section-home .v31-overview-metrics{padding-top:2px;gap:2px 8px}
+  html.ios #section-spreadsheets .v3-tool-grid{margin-top:24px}
+}
+@media(max-width:700px) and (min-height:921px) and (max-height:960px){
+  html.ios #section-home .ios-hero{padding-bottom:8px}
+  html.ios #section-home .v31-overview-metrics{padding-top:4px}
+  html.ios #section-home .ios-checkin{margin-top:8px;padding:12px 14px}
+  html.ios .ios-mcard{height:248px}
+  html.ios .ios-mcard svg{height:136px}
+  html.ios .ios-library{margin-top:24px}
+  html.ios #section-money .v3-category{padding-top:8px;padding-bottom:8px}
+  html.ios #section-money .v3-category + .v3-category{margin-top:8px}
+}
+@media(max-width:700px) and (max-height:720px){
+  html.ios #section-home .page-head{margin-bottom:0}
+  html.ios #section-home .ios-hero{margin-bottom:0}
+  html.ios #section-home .page-eyebrow{margin-bottom:2px}
+  html.ios #section-home .greet{font-size:20px}
+  html.ios #section-home .greet-sub{font-size:12px;margin:2px 0 0}
+  html.ios .ios-hero{padding:6px 8px;gap:2px}
+  html.ios .ios-hero svg{width:44px;height:44px}
+  html.ios .ios-hero .ios-big{font-size:24px}
+  html.ios .v31-overview-metrics{padding-top:0;gap:2px 8px}
+  html.ios .v31-overview-metrics dd{font-size:14px}
+  html.ios .v31-source{font-size:11px;line-height:1.3}
+  html.ios .ios-checkin{padding:8px 10px;margin-top:0;grid-template-columns:36px minmax(0,1fr) auto;align-items:center}
+  html.ios .ios-checkin .ios-main{grid-column:2;grid-row:1}
+  html.ios .ios-checkin .ios-pill{grid-column:3;grid-row:1;margin:0;min-height:44px}
+  html.ios .ios-debt>.ios-tile{padding:10px}
+  html.ios .ios-debt>.ios-tile .ios-big{font-size:28px;margin:4px 0}
+  html.ios .ios-estimate{padding:10px;margin-top:6px}
+  html.ios #section-progress .page-head{margin-bottom:0}
+  html.ios #section-progress .page-eyebrow{margin-bottom:0}
+  html.ios #section-progress .page-title{font-size:20px;margin:0}
+  html.ios #section-progress .page-sub{margin:0;font-size:12px;line-height:1.2}
+  html.ios #section-progress .ios-back{min-height:0;padding:0 0 2px;line-height:1.2}
+  html.ios .calm-progress{gap:6px}
+  html.ios .calm-hero{padding:4px 10px}
+  html.ios .calm-hero h2{font-size:16px;line-height:1.15;margin:0}
+  html.ios .calm-hero p{margin:0;font-size:12px;line-height:1.2}
+  html.ios .calm-chart{padding:6px 12px 8px}
+  html.ios .calm-chart-title{margin:0;font-size:15px;line-height:1.2}
+  html.ios .calm-chart .snapshot-note{font-size:12px;line-height:1.2;margin:0}
+  html.ios .calm-chart .inspect{display:flex;flex-flow:row wrap;align-items:center;column-gap:8px;margin:4px 0 0}
+  html.ios .calm-chart .inspect-switch,html.ios .calm-chart .inspect-ranges{display:inline-flex;flex-wrap:nowrap;width:auto;max-width:100%;margin:0}
+  html.ios .calm-chart .inspect-switch button,html.ios .calm-chart .inspect-ranges button{padding:0 8px}
+  html.ios .calm-chart .inspect-readout,html.ios .calm-chart .inspect-plot{flex:1 0 100%}
+  html.ios .calm-chart .inspect-info{position:static;flex:0 0 44px}
+  html.ios .inspect-prior{margin-top:28px}
+  html.ios .ios-library{margin-top:28px}
+  html.ios .ios-mcard{height:220px}
+  html.ios .v3-tool{min-height:0;padding:8px 10px;gap:8px}
+  html.ios .v3-tool-grid{gap:6px}
+  html.ios .v3-tool strong{font-size:14px;margin-bottom:2px;line-height:1.2}
+  html.ios .v3-tool span span{font-size:12px;line-height:1.25}
+  html.ios .page-title{font-size:26px}
+  html.ios .module-detail-back{min-height:0;padding:2px 0 4px}
+  html.ios .module-detail-title{font-size:22px;line-height:1.15;margin:0}
+  html.ios .module-detail-head{margin-bottom:4px}
+  html.ios .lesson-availability{margin:4px 0;padding:8px 10px}
+  html.ios .lesson-list{gap:6px;margin-bottom:12px}
+  html.ios .lesson-item{padding:8px 10px}
+  html.ios .lesson-item-summary{line-height:1.25}
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
   html.ios.is-scrolled .topbar,html.ios.is-scrolled .mobile-nav{background:#0d0d0f !important}

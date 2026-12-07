@@ -152,6 +152,39 @@ test("member pages clear the measured top bar and tab bar", { timeout: 180000 },
     }, { timeout: 8000 });
   }
 
+  async function cuts(strict) {
+    return page.evaluate(strictMode => {
+      const scroller = document.querySelector(".main").getBoundingClientRect();
+      const pills = [".topbar", ".mobile-nav"].map(selector => document.querySelector(selector).getBoundingClientRect());
+      const section = document.querySelector(".section.active");
+      const hits = [];
+      section.querySelectorAll("button, [data-inspect-metric], [data-inspect-range], .ios-estimate p, .inspect-switch, h1, h2, h3, p, li, label, a").forEach(node => {
+        const closed = node.closest("details:not([open])");
+        if (closed && !node.closest("summary")) return;
+        if (node.closest(".topbar, .mobile-nav, .plan-sheet, .wizard-overlay, [hidden]")) return;
+        const style = getComputedStyle(node);
+        if (style.display === "none" || style.visibility === "hidden" || style.position === "fixed") return;
+        const rect = node.getBoundingClientRect();
+        if (rect.width < 4 || rect.height < 4) return;
+        const visibleTop = Math.max(rect.top, scroller.top);
+        const visibleBottom = Math.min(rect.bottom, scroller.bottom);
+        if (visibleBottom - visibleTop < 2) return;
+        const primary = node.matches(".ios-checkin, .ios-estimate, .ios-estimate p, .inspect-switch, .inspect-ranges, .inspect-switch button, [data-inspect-metric], [data-inspect-range], .v3-category, .v3-tool, .ios-mcard, .ios-row, .ios-continue, h1, h2");
+        const bisected = rect.top < scroller.top - 1 || rect.bottom > scroller.bottom + 1;
+        if (strictMode && primary && bisected && !node.closest(".lesson-reader, #lessonControls, .module-side")) {
+          hits.push(`clipped by ${Math.round(Math.max(scroller.top - rect.top, rect.bottom - scroller.bottom))}px ${node.innerText.trim().slice(0, 42)}`);
+          return;
+        }
+        pills.forEach(pill => {
+          const overlapY = Math.min(visibleBottom, pill.bottom) - Math.max(visibleTop, pill.top);
+          const overlapX = Math.min(rect.right, pill.right) - Math.max(rect.left, pill.left);
+          if (overlapY > 2 && overlapX > 2) hits.push(`under pill by ${Math.round(overlapY)}px ${node.innerText.trim().slice(0, 42)}`);
+        });
+      });
+      return hits.slice(0, 6);
+    }, strict);
+  }
+
   async function edges() {
     return page.evaluate(() => {
       const scroller = document.querySelector(".main");
@@ -217,9 +250,14 @@ test("member pages clear the measured top bar and tab bar", { timeout: 180000 },
     for (const [name, open] of pages) {
       await open();
       await page.waitForFunction(() => document.querySelector(".section.active")?.innerText?.trim().length > 20, { timeout: 8000 });
+      if (name === "Summary") await page.waitForSelector(".ios-checkin", { timeout: 8000 });
+      if (name === "Debt") await page.waitForSelector(".ios-estimate", { timeout: 8000 });
+      if (name === "Progress") await page.waitForSelector("[data-inspect-metric]", { timeout: 8000 });
       await page.evaluate(() => document.querySelector(".main").scrollTop = 0);
       const top = await edges();
       assert.ok(top.firstTop >= top.barBottom - 1, `${name} at ${width}x${height} starts under the top bar (${top.firstTop} < ${top.barBottom}).`);
+      const cutAtTop = await cuts(true);
+      assert.deepEqual(cutAtTop, [], `${name} at ${width}x${height} is cut at the top of the page: ${JSON.stringify(cutAtTop)}`);
       await page.evaluate(() => {
         const scroller = document.querySelector(".main");
         const section = document.querySelector(".section.active");
@@ -233,6 +271,8 @@ test("member pages clear the measured top bar and tab bar", { timeout: 180000 },
       });
       const bottom = await edges();
       assert.ok(bottom.lastBottom <= bottom.tabTop + 1, `${name} at ${width}x${height} ends under the tab bar (${bottom.lastBottom} > ${bottom.tabTop}) scroll ${bottom.scrollTop}/${bottom.scrollHeight}/${bottom.clientHeight} offset ${bottom.lastOffset} main ${bottom.mainTop}-${bottom.mainBottom}: ${bottom.lastText}.`);
+      const cutAtBottom = await cuts(false);
+      assert.deepEqual(cutAtBottom, [], `${name} at ${width}x${height} is cut at the bottom of the page: ${JSON.stringify(cutAtBottom)}`);
       await page.evaluate(() => new Promise(resolve => {
         document.querySelector(".main").scrollTop = 80;
         requestAnimationFrame(() => requestAnimationFrame(resolve));

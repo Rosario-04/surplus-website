@@ -176,18 +176,18 @@
   const scroller = document.querySelector(".main");
   const topbar = document.querySelector(".topbar");
   const tabbar = document.querySelector(".mobile-nav");
-  function measuredInset(name) {
-    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
-  }
   function measureShell() {
     const root = document.documentElement;
-    const safeTop = measuredInset("--safe-top");
-    const safeBottom = measuredInset("--safe-bottom");
     if (topbar && topbar.offsetHeight) {
-      root.style.setProperty("--topbar-h", `${Math.max(44, Math.round(topbar.offsetHeight - safeTop))}px`);
+      const style = getComputedStyle(topbar);
+      const margin = (parseFloat(style.marginTop) || 0) + (parseFloat(style.marginBottom) || 0);
+      root.style.setProperty("--topbar-h", `${Math.round(topbar.offsetHeight + margin + 8)}px`);
     }
     if (tabbar && tabbar.offsetHeight) {
-      root.style.setProperty("--tabbar-h", `${Math.max(44, Math.round(tabbar.offsetHeight - safeBottom))}px`);
+      const style = getComputedStyle(tabbar);
+      const margin = (parseFloat(style.marginTop) || 0) + (parseFloat(style.marginBottom) || 0);
+      const floatGap = 10;
+      root.style.setProperty("--tabbar-h", `${Math.round(tabbar.offsetHeight + margin + floatGap)}px`);
     }
     root.dataset.barsMeasured = "1";
   }
