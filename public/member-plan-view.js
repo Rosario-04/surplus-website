@@ -340,7 +340,7 @@
     const nums = (values || []).filter(value => Number.isFinite(value));
     if (nums.length < 2) return "";
     const width = 320;
-    const height = 72;
+    const height = 200;
     const min = Math.min(...nums);
     const max = Math.max(...nums);
     const span = max - min || 1;
@@ -355,7 +355,7 @@
     const nums = (values || []).filter(value => Number.isFinite(value) && value >= 0);
     if (nums.length < 2) return "";
     const width = 320;
-    const height = 96;
+    const height = 210;
     const max = Math.max(...nums, 1);
     const gap = 8;
     const bar = (width - gap * (nums.length - 1)) / nums.length;
@@ -689,8 +689,9 @@
     if (rows.length < 2) return [];
     const span = monthDistance(rows[0].sort, rows[rows.length - 1].sort);
     const ranges = [];
-    if (span > 12) ranges.push({ id: "12", label: "1Y" });
-    if (span > 6) ranges.push({ id: "6", label: "6M" });
+    if (span >= 3) ranges.push({ id: "3", label: "3M" });
+    if (span >= 6) ranges.push({ id: "6", label: "6M" });
+    if (span >= 12) ranges.push({ id: "12", label: "1Y" });
     if (ranges.length) ranges.push({ id: "all", label: "All" });
     return ranges;
   }
@@ -725,16 +726,11 @@
     const up = delta > 0;
     const tone = metric.good === "neutral" ? "flat" : metric.good === "down" ? (up ? "bad" : "good") : (up ? "good" : "bad");
     const sign = up ? "+" : "−";
-    let percent = "";
-    if (previous > 0 && current >= 0) {
-      const value = Math.abs(delta / Math.abs(previous) * 100);
-      percent = `${sign}${value >= 10 ? Math.round(value) : value.toFixed(1)}%`;
-    }
     const amount = `${sign}${formatMoney(Math.abs(delta))}`;
     return {
-      text: `${up ? "Up" : "Down"} ${formatMoney(Math.abs(delta))} from the previous record${percent ? ` · ${percent}` : ""}`,
+      text: `${up ? "Up" : "Down"} ${formatMoney(Math.abs(delta))} from the previous record`,
       tone,
-      pill: percent ? `${amount} / ${percent}` : amount
+      pill: amount
     };
   }
 
@@ -829,7 +825,7 @@
 
   function historyGeometry(points, metric) {
     const width = 640;
-    const height = 232;
+    const height = 280;
     const padX = 8;
     const padRight = 46;
     const padTop = 16;
@@ -863,7 +859,10 @@
     if (!known.length) {
       return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(label)}. No records yet."><title>${escapeHtml(label)}</title></svg>`;
     }
-    const guides = frame.ticks.map(value => {
+    const guideTicks = frame.ticks.length > 3
+      ? [frame.ticks[0], frame.ticks[Math.floor((frame.ticks.length - 1) / 2)], frame.ticks[frame.ticks.length - 1]]
+      : frame.ticks;
+    const guides = guideTicks.map(value => {
       const yy = y(value);
       return `<line x1="${padX}" y1="${yy.toFixed(1)}" x2="${plotRight}" y2="${yy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.06" stroke-dasharray="3 5"></line>`;
     }).join("");
@@ -953,9 +952,13 @@
   }
 
   function inspectChart(points) {
-    const metrics = historyMetrics(points);
+    const metrics = historyMetrics(points).filter(item => ["net", "debt", "savings"].includes(item.id));
     if (!metrics.length) return "";
-    const metric = defaultHistoryMetric(points);
+    const count = metric => (points || []).filter(point => metricValue(point, metric) != null).length;
+    const metric = metrics.find(item => item.id === "net" && count(item) > 1)
+      || metrics.find(item => item.id === "debt" && count(item) > 1)
+      || metrics.find(item => count(item) > 1)
+      || metrics[0];
     const ranges = historyRanges(points);
     const model = {
       points: (points || []).map(point => ({
@@ -974,7 +977,8 @@
       })),
       metric: metric.id
     };
-    const switches = metrics.map(item => `<button type="button" data-inspect-metric="${item.id}" aria-pressed="${item.id === metric.id ? "true" : "false"}">${escapeHtml(item.label)}</button>`).join("");
+    const shortName = { net: "Net worth", debt: "Debt", savings: "Savings" };
+    const switches = metrics.map(item => `<button type="button" data-inspect-metric="${item.id}" aria-pressed="${item.id === metric.id ? "true" : "false"}">${escapeHtml(shortName[item.id] || item.label)}</button>`).join("");
     const rangeButtons = ranges.map(item => `<button type="button" data-inspect-range="${item.id}" aria-pressed="${item.id === "all" ? "true" : "false"}">${escapeHtml(item.label)}</button>`).join("");
     return `<div class="inspect" data-inspect>
       <div class="inspect-switch" role="group" aria-label="Chart metric">${switches}</div>
@@ -1038,6 +1042,30 @@
     </div>`;
   }
 
+  function movingForward(points) {
+    function pair(rows, key) {
+      const known = (rows || []).filter(row => Number.isFinite(row[key]));
+      if (known.length < 2) return null;
+      const previous = known[known.length - 2];
+      const latest = known[known.length - 1];
+      if (monthDistance(previous.sort, latest.sort) !== 1) return null;
+      return { previous, latest, delta: latest[key] - previous[key], month: String(previous.label || "").split(" ")[0] };
+    }
+    const net = pair(points, "net");
+    if (net) {
+      if (net.delta > 0) return { kicker: "Am I moving forward?", title: `Yes. Net worth is up ${formatMoney(net.delta)}`, detail: `since ${net.month}` };
+      if (net.delta < 0) return { kicker: "Am I moving forward?", title: `Net worth is down ${formatMoney(Math.abs(net.delta))}`, detail: `since ${net.month}` };
+      return { kicker: "Am I moving forward?", title: "Net worth is the same", detail: `since ${net.month}` };
+    }
+    const debt = pair(points, "debt");
+    if (debt) {
+      if (debt.delta < 0) return { kicker: "Am I moving forward?", title: `Yes. Debt is down ${formatMoney(Math.abs(debt.delta))}`, detail: `since ${debt.month}` };
+      if (debt.delta > 0) return { kicker: "Am I moving forward?", title: `Debt is up ${formatMoney(debt.delta)}`, detail: `since ${debt.month}` };
+      return { kicker: "Am I moving forward?", title: "Debt is the same", detail: `since ${debt.month}` };
+    }
+    return { kicker: "Am I moving forward?", title: "Not enough months yet", detail: "Check in next month to see the change." };
+  }
+
   function progressHtml(payload, options) {
     const snapshot = payload && payload.snapshot;
     const started = payload && (payload.started || payload.snapshot);
@@ -1055,25 +1083,36 @@
     const point = applyCheckins(snapshotPoint(snapshot), checkins);
     const points = progressPoints(started, snapshot, checkins);
     const reached = milestones(started, snapshot, checkins);
-    const observed = value => Number.isFinite(value) ? money(value) : "Not recorded";
-    const rows = points.map(pointRow => `<tr><th scope="row">${escapeHtml(pointRow.label)}</th><td class="num">${observed(pointRow.debt)}</td><td class="num">${observed(pointRow.savings)}</td><td class="num">${observed(pointRow.net)}</td></tr>`).join("");
     const fields = checkinFields(previous, point);
     const totalSteps = fields.length + 2;
     const saved = !checkinDue(checkins, now);
     const celebrate = Boolean(options && options.celebrate && String(options.celebrate).slice(0, 7) === month.slice(0, 7));
     const savedLabel = (dateLabel(month) || "This month").replace(" 1,", "");
+    const forward = movingForward(points);
+    const checkinRows = points.filter(row => row.debt != null || row.savings != null).slice().reverse();
+    const checkinLine = row => `<button class="ios-row" type="button"><span class="ios-main"><span class="ios-t">${escapeHtml(String(row.label || "").replace(/ \d+,/, ""))}</span><span class="ios-s">${escapeHtml([row.debt != null ? `Debt ${formatMoney(row.debt)}` : "", row.savings != null ? `Savings ${formatMoney(row.savings)}` : ""].filter(Boolean).join(" · "))}</span></span><span aria-hidden="true">›</span></button>`;
     const dots = [...fields.map(field => field.label), "One win, if you want", "Review"].map((label, index) => `<button type="button" data-checkin-dot="${index}" aria-label="${escapeHtml(label)}"></button>`).join("");
     const steps = fields.map((field, index) => checkinStep(index, totalSteps, field)).join("");
-    return `<div class="plan-progress">
+    return `<div class="plan-progress calm-progress">
+      <section class="ios-tile calm-hero">
+        <p class="plan-kicker">${escapeHtml(forward.kicker)}</p>
+        <h2>${escapeHtml(forward.title)}</h2>
+        <p class="ios-hero-sub">${escapeHtml(forward.detail)}</p>
+      </section>
+      <section class="ios-tile calm-chart">
+        <h2 class="calm-chart-title">Debt and net worth</h2>
+        <p class="snapshot-note">Tracked net worth is cash savings minus debt. Property and other assets are not included.</p>
+        <div class="snapshot-chart inspect-host">${inspectChart(points)}</div>
+      </section>
+      <section class="ios-tile">
+        <div class="ios-head"><h2>Check-ins</h2></div>
+        <div class="ios-list">${checkinRows.slice(0, 3).map(checkinLine).join("") || `<p class="ios-s">No check-ins yet.</p>`}</div>
+        ${checkinRows.length > 3 ? `<details class="ios-more"><summary>Show all</summary><div class="ios-list">${checkinRows.slice(3).map(checkinLine).join("")}</div></details>` : ""}
+      </section>
       <section class="my-plan-block plan-checkin">
-        <div class="checkin-lead">
-          <p class="plan-kicker">About 2 minutes</p>
-          <h2>This month</h2>
-          <p class="snapshot-note">${escapeHtml(dateLabel(month).replace(/ \d+,/, ""))}. Amounts are for this month, not the year. The boxes start with your last numbers.</p>
-        </div>
-        ${saved ? `<div class="checkin-complete${celebrate ? " is-celebrate" : ""}"><div class="checkin-check" aria-hidden="true">✓</div><div><h3>${escapeHtml(savedLabel)} is saved.</h3><p>Debt, savings, and side income are on the chart. You can update this month any time.</p></div></div>` : ""}
-        <button class="btn btn-ghost" type="button" data-checkin-open${saved ? "" : " hidden"}>Update this month</button>
-        <form id="checkinForm" class="checkin-form checkin-flow"${saved ? " hidden" : ""}>
+        <button class="ios-row ios-checkin" type="button" data-checkin-open><span class="v31-checkin-icon" aria-hidden="true"></span><span class="ios-main"><span class="ios-t">${saved ? "Update this month" : "Start check-in"}</span><span class="ios-s">${escapeHtml(savedLabel)} · about 2 minutes</span></span><span class="ios-pill">${saved ? "Update" : "Start"}</span></button>
+        ${saved ? `<p class="ios-s${celebrate ? " is-celebrate" : ""}">${escapeHtml(savedLabel)} is saved. You can update it any time.</p>` : ""}
+        <form id="checkinForm" class="checkin-form checkin-flow" hidden>
           <input type="hidden" name="month" value="${escapeHtml(month)}">
           <div class="checkin-flow-bar">
             <div class="checkin-dots" role="group" aria-label="Check-in progress">${dots}</div>
@@ -1106,18 +1145,10 @@
           </div>
         </form>
       </section>
-      <div class="plan-progress-side">
-        <section class="my-plan-block plan-reveal">
-          <h2>Debt and net worth</h2>
-          <p class="snapshot-note">Tracked net worth is cash savings minus debt. Property and other assets are not included. Gaps are months without a recorded value. A skipped month is not a penalty.</p>
-          <div class="snapshot-chart inspect-host">${inspectChart(points)}</div>
-          ${sheet("The numbers", `<table class="snapshot-table"><caption>Debt, savings, and net worth by month</caption><thead><tr><th>Month</th><th class="num">Debt</th><th class="num">Savings</th><th class="num">Net worth</th></tr></thead><tbody>${rows}</tbody></table>`)}
-        </section>
-        <section class="my-plan-block plan-reveal">
-          <h2>Milestones</h2>
-          <div class="snapshot-cards snapshot-cards-3">${reached.map(item => `<article class="snapshot-card milestone${item.done ? " good" : ""}"><span class="milestone-mark" aria-hidden="true"></span><span>${item.done ? "Reached" : "Not yet"}</span><strong>${escapeHtml(item.title)}</strong><p class="snapshot-note">${escapeHtml(item.detail)}</p></article>`).join("")}</div>
-        </section>
-      </div>
+      <details class="ios-tile ios-more">
+        <summary>Milestones</summary>
+        <div class="snapshot-cards snapshot-cards-3">${reached.map(item => `<article class="snapshot-card milestone${item.done ? " good" : ""}"><span class="milestone-mark" aria-hidden="true"></span><span>${item.done ? "Reached" : "Not yet"}</span><strong>${escapeHtml(item.title)}</strong><p class="snapshot-note">${escapeHtml(item.detail)}</p></article>`).join("")}</div>
+      </details>
     </div>
     <p class="snapshot-disclaimer">This is an educational plan, not financial, tax, or credit advice.</p>`;
   }

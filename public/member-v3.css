@@ -279,3 +279,57 @@ html.ios .page-sub a{color:var(--gold-ink);min-height:44px;display:inline-flex;a
   html.ios #lessonControls{bottom:calc(var(--tab-h) + var(--tab-bottom) + 12px)}
   html.ios #section-module-detail{padding-bottom:calc(var(--tab-clear) + 120px)}
 }
+
+/* Larger charts, physical press, and Safari's floating bars. */
+html.ios{
+  -webkit-overflow-scrolling:touch;
+  --safe-top:env(safe-area-inset-top, 0px);
+  --safe-bottom:env(safe-area-inset-bottom, 0px);
+  --safe-left:env(safe-area-inset-left, 0px);
+  --safe-right:env(safe-area-inset-right, 0px);
+  --tab-h:60px;
+  --tab-bottom:calc(10px + var(--safe-bottom));
+  --tab-clear:calc(var(--tab-h) + var(--tab-bottom) + 20px);
+}
+html,html.ios body{background:var(--ios-bg,#0d0d0f)}
+html.ios .ios-spark,html.ios .ios-bars{width:100%;height:auto}
+html.ios .inspect-plot{width:100%;min-height:240px}
+html.ios .inspect-plot>svg{width:100%;height:240px;display:block}
+html.ios .inspect-value{font-size:34px}
+html.ios .inspect-xlabel,html.ios .inspect-ylabel{font-size:13px}
+html.ios .inspect-switch,html.ios .inspect-ranges{display:flex;gap:0;padding:4px;border-radius:16px;background:var(--ios-fill-2);width:fit-content;max-width:100%}
+html.ios .inspect-switch button,html.ios .inspect-ranges button{min-height:44px;border:0;border-radius:12px;background:transparent;padding:0 14px}
+html.ios .inspect-switch button[aria-pressed="true"],html.ios .inspect-ranges button[aria-pressed="true"]{background:var(--ios-surface);color:var(--ios-text)}
+html.ios .ios-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--gold-ink)}
+html.ios .calm-hero h2{font-size:28px;letter-spacing:-.03em;margin:6px 0}
+html.ios .calm-chart-title{font-size:15px;font-weight:650;margin:0 0 6px}
+html.ios .calm-progress{display:flex;flex-direction:column;gap:18px}
+html.ios :is(button,.btn,.nav-item,.mobile-nav-item,.ios-row,.v3-category,.inspect-switch button,.inspect-ranges button,summary){
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent
+}
+html.ios :is(button,.btn,.nav-item,.mobile-nav-item,.ios-row,.v3-category,.inspect-switch button,.inspect-ranges button,summary):active,
+html.ios :is(button,.btn,.nav-item,.mobile-nav-item,.ios-row,.v3-category,.inspect-switch button,.inspect-ranges button,summary).is-pressed{
+  transform:scale(.97);background-color:color-mix(in srgb, var(--ios-text) 8%, transparent)
+}
+@media(min-width:900px){
+  html.ios .inspect-plot,html.ios .inspect-plot>svg{min-height:320px;height:320px}
+  html.ios .ios-hero svg{width:168px;height:168px}
+}
+@media(max-width:700px){
+  html.ios{scroll-padding-top:calc(72px + var(--safe-top));scroll-padding-bottom:var(--tab-clear)}
+  html.ios .main{padding:calc(14px + var(--safe-top)) calc(16px + var(--safe-right)) var(--tab-clear) calc(16px + var(--safe-left)) !important}
+  html.ios .topbar{top:calc(8px + var(--safe-top));background:color-mix(in srgb, var(--ios-bg) 72%, transparent);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8)}
+  html.ios .mobile-nav{
+    bottom:var(--tab-bottom);
+    background:color-mix(in srgb, var(--ios-surface) 78%, transparent);
+    backdrop-filter:blur(22px) saturate(1.8);
+    -webkit-backdrop-filter:blur(22px) saturate(1.8);
+  }
+  html.ios .ios-hero svg{width:120px;height:120px}
+  html.ios .ios-checkin{position:sticky;bottom:calc(var(--tab-h) + var(--tab-bottom) + 8px);z-index:4;background:var(--ios-surface)}
+  html.ios .v3-donut{width:210px;height:210px}
+}
+@media(prefers-reduced-motion:reduce){
+  html.ios :is(button,.btn,.nav-item,.mobile-nav-item,.ios-row,.v3-category,.inspect-switch button,.inspect-ranges button,summary):active,
+  html.ios :is(button,.btn,.nav-item,.mobile-nav-item,.ios-row,.v3-category,.inspect-switch button,.inspect-ranges button,summary).is-pressed{transform:none !important}
+}

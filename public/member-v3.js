@@ -7,17 +7,22 @@
   function stop() { running.forEach(animation => animation.cancel()); running = []; }
   function enter(section) {
     stop();
-    if (!section || preference.matches) return;
-    running.push(section.animate([{opacity:.8,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:250,easing}));
-    section.querySelectorAll(".ios-tile,.v3-tool,.ios-continue,.discord-hero,.v31-account").forEach((node,index) => {
-      if (index > 7) return;
-      running.push(node.animate([{opacity:.65,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:250,delay:index*40,easing,fill:"backwards"}));
-    });
-    window.SurplusMotion?.charts(section);
-    section.querySelectorAll(".ios-track b").forEach(node => {
-      if (node.dataset.motionReady) return;
-      node.dataset.motionReady = "true";
-      window.SurplusMotion?.animate(node,[{transform:"scaleX(0)"},{transform:"none"}],{duration:650});
+    if (!section) return;
+    if (!preference.matches) {
+      running.push(section.animate([{opacity:.86,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:420,easing}));
+      section.querySelectorAll(".ios-tile,.v3-tool,.ios-continue,.discord-hero,.v31-account,.calm-hero").forEach((node,index) => {
+        if (index > 7) return;
+        running.push(node.animate([{opacity:.55,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:420,delay:index*40,easing,fill:"backwards"}));
+      });
+      section.querySelectorAll(".ios-track b").forEach(node => {
+        delete node.dataset.motionReady;
+        window.SurplusMotion?.animate(node,[{transform:"scaleX(0)"},{transform:"none"}],{duration:520});
+      });
+    }
+    window.SurplusMotion?.replay(section);
+    section.querySelectorAll(".ios-big,.inspect-value,.v31-overview-metrics dd,.v31-money-metrics strong").forEach(node => {
+      const value = (node.dataset.motionValue || node.querySelector?.(".motion-sr")?.textContent || node.textContent || "").trim();
+      if (/^-?\$[\d,.]+$/.test(value)) window.SurplusMotion?.number(node, value, "$0", { replay: true });
     });
   }
   function personalize() {
@@ -121,4 +126,50 @@
     lessonAnimation?.cancel();
     lessonAnimation=window.SurplusMotion?.animate(lesson,[{opacity:.7,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:250});
   }).observe(lesson,{childList:true});
+
+  const pressable = "button, .btn, .nav-item, .mobile-nav-item, .ios-row, .v3-category, .inspect-switch button, .inspect-ranges button, summary";
+  function pressTarget(event) { return event.target.closest?.(pressable); }
+  document.addEventListener("pointerdown", event => { const node = pressTarget(event); if (node) node.classList.add("is-pressed"); });
+  function releasePress() { document.querySelectorAll(".is-pressed").forEach(node => node.classList.remove("is-pressed")); }
+  document.addEventListener("pointerup", releasePress);
+  document.addEventListener("pointercancel", releasePress);
+
+  const haptic = createHaptics();
+  document.addEventListener("surplus-section-changed", () => haptic());
+  document.addEventListener("click", event => {
+    const node = event.target.closest?.("[data-key], [data-checkin-next], [data-checkin-open], [data-open-progress], [data-inspect-metric], [data-inspect-range], .ios-check, [data-mark-move], input[name='shareWin']");
+    const complete = event.target.closest?.("#lessonControls button");
+    if (node || (complete && /complete/i.test(complete.textContent || ""))) haptic();
+  });
+
+  function createHaptics() {
+    let checkbox = null;
+    let label = null;
+    function switchReady() {
+      return Boolean(Object.getOwnPropertyDescriptor(window.HTMLInputElement?.prototype || {}, "switch"));
+    }
+    const touch = navigator.maxTouchPoints > 0;
+    const canVibrate = typeof navigator.vibrate === "function";
+    const canSwitch = !canVibrate && touch && switchReady();
+    return function tick() {
+      try {
+        if (canVibrate) { navigator.vibrate(10); return; }
+        if (!canSwitch) return;
+        if (!checkbox) {
+          checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.switch = true;
+          checkbox.setAttribute("switch", "");
+          checkbox.tabIndex = -1;
+          checkbox.setAttribute("aria-hidden", "true");
+          label = document.createElement("label");
+          label.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+          label.append(checkbox);
+          document.body.append(label);
+        }
+        checkbox.checked = !checkbox.checked;
+        label.click();
+      } catch (error) { /* haptics are optional */ }
+    };
+  }
 })();
