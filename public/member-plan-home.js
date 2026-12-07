@@ -148,9 +148,20 @@
           button.setAttribute("aria-pressed", String(button.dataset.inspectMetric === current.id));
         });
         selectedKey = "";
-        selectRecord(selectedIndex);
+        hideScrubber();
         window.SurplusMotion?.charts(host);
         slideNav();
+      }
+
+      function hideScrubber() {
+        if (rule) rule.hidden = true;
+        if (tip) tip.hidden = true;
+        selectedKey = "";
+        plot.querySelectorAll("svg:not(.chart-outgoing) [data-history-index]").forEach(dot => {
+          dot.setAttribute("r", "3.2");
+          dot.setAttribute("fill", "var(--history-color,var(--gold-ink))");
+          dot.setAttribute("stroke", "none");
+        });
       }
 
       function selectRecord(index) {
@@ -171,7 +182,7 @@
         const before = readout?.querySelector(".inspect-value")?.dataset.motionValue || readout?.querySelector(".inspect-value")?.textContent;
         if (readout) {
           readout.innerHTML = value == null
-            ? '<div class="inspect-head"><div><p class="inspect-when">' + escapeText(point.label) + '</p><p class="inspect-value">No check-in</p></div></div>'
+            ? '<div class="inspect-head"><div><p class="inspect-when">' + escapeText(point.label) + '</p><p class="inspect-value">No check‑in</p></div></div>'
             : view.historyHead(selected, previous, current);
           if (value != null) window.SurplusMotion?.number(readout.querySelector(".inspect-value"), view.formatMoney(value), before);
         }
@@ -196,7 +207,7 @@
           if (plain) plain.hidden = true;
           plot.querySelector("svg")?.removeAttribute("hidden");
           if (known.length < 2) { rule.hidden = true; tip.hidden = true; }
-          else placeMarker(rows.length, chosen, point.label, value == null ? "No check-in" : view.formatMoney(value), value != null && previous ? view.historyChange(value, previous.value, current) : null);
+          else placeMarker(rows.length, chosen, point.label, value == null ? "No check‑in" : view.formatMoney(value), value != null && previous ? view.historyChange(value, previous.value, current) : null);
         }
       }
 
@@ -205,33 +216,27 @@
         rule.hidden = false;
         rule.style.left = `${left}%`;
         tip.hidden = false;
-        tip.innerHTML = `<strong>${escapeText(month)}</strong><span>${escapeText(value)}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill || change.text : value === "No check-in" ? "Not recorded" : "No prior calendar month")}</em>`;
+        tip.innerHTML = `<strong>${escapeText(month)}</strong><span>${escapeText(value)}</span><em class="${change ? change.tone : "flat"}">${escapeText(change ? change.pill || change.text : value === "No check‑in" ? "Not recorded" : "No prior calendar month")}</em>`;
         const point = plot.querySelector("svg circle[r='5']") || plot.querySelector("svg circle");
         const plotBox = plot.getBoundingClientRect();
         const pointBox = point ? point.getBoundingClientRect() : null;
         const pointY = pointBox ? pointBox.top - plotBox.top : plotBox.height / 2;
         const pointX = pointBox ? pointBox.left - plotBox.left : plotBox.width * left / 100;
-        const tipWidth = 148;
+        const margin = 8;
+        const tipWidth = Math.min(148, Math.max(96, plotBox.width - margin * 2));
         const tipHeight = 78;
-        const highRight = pointY < plotBox.height * 0.38 && pointX > plotBox.width * 0.55;
-        let topPx = pointY - tipHeight - 18;
-        let leftPx = pointX - tipWidth - 12;
-        if (highRight) {
-          topPx = 8;
-          leftPx = 12;
-        } else {
-          if (topPx < 8) topPx = Math.min(plotBox.height - tipHeight - 8, pointY + 22);
-          if (leftPx < 8) leftPx = pointX + 20;
-          if (leftPx + tipWidth > plotBox.width - 8) leftPx = Math.max(8, pointX - tipWidth - 12);
-        }
-        const svg = plot.querySelector("svg");
-        const svgTop = svg ? Math.max(0, svg.getBoundingClientRect().top - plotBox.top) : 0;
-        topPx = Math.max(svgTop + 4, Math.min(topPx, plotBox.height - tipHeight - 4));
+        let topPx = pointY - tipHeight - 12;
+        let leftPx = pointX + 16;
+        if (leftPx + tipWidth > plotBox.width - margin) leftPx = pointX - tipWidth - 12;
+        leftPx = Math.max(margin, Math.min(leftPx, plotBox.width - tipWidth - margin));
+        if (topPx < margin) topPx = pointY + 16;
+        topPx = Math.max(margin, Math.min(topPx, Math.max(margin, plotBox.height - tipHeight - margin)));
         tip.style.top = `${Math.round(topPx)}px`;
         tip.style.bottom = "auto";
         tip.style.left = `${Math.round(leftPx)}px`;
         tip.style.right = "auto";
-        tip.style.width = `${tipWidth}px`;
+        tip.style.width = `${Math.round(tipWidth)}px`;
+        tip.style.maxWidth = `calc(100% - ${margin * 2}px)`;
         tip.style.transform = "none";
       }
 
@@ -273,7 +278,7 @@
       plot.addEventListener("pointerdown", event => {
         if (event.target.closest("button") || (event.pointerType === "mouse" && event.button !== 0)) return;
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal: event.pointerType === "mouse" };
-        if (event.pointerType === "mouse") selectAt(event.clientX);
+        selectAt(event.clientX);
       });
       plot.addEventListener("pointermove", event => {
         if (event.pointerType === "mouse" && !drag) {
@@ -295,13 +300,15 @@
         selectAt(event.clientX);
       }, { passive: false });
       function endDrag(event) {
-        if (drag && event.pointerId === drag.id) {
-          if (event.type === "pointerup" && Math.abs(event.clientY - drag.y) < 10) selectAt(event.clientX);
-          drag = null;
-        }
+        if (drag && event.pointerId === drag.id) drag = null;
+        if (event.pointerType !== "mouse") hideScrubber();
       }
       plot.addEventListener("pointerup", endDrag);
-      plot.addEventListener("pointercancel", endDrag);
+      plot.addEventListener("pointercancel", event => {
+        endDrag(event);
+        hideScrubber();
+      });
+      plot.addEventListener("pointerleave", hideScrubber);
       plot.addEventListener("keydown", event => {
         if (event.key === "Escape") { rule.hidden = true; tip.hidden = true; return; }
         const known = knownPoints();
@@ -653,7 +660,7 @@
     const progress = document.getElementById("section-progress");
     const progressOpen = Boolean(progress && progress.classList.contains("active"));
     const panel = form?.closest(".plan-checkin");
-    // V3's check-in is inline. Only an actual fixed sheet may lock page scrolling.
+    // V3's check‑in is inline. Only an actual fixed sheet may lock page scrolling.
     const open = progressOpen && form && !form.hidden && panel && getComputedStyle(panel).position === "fixed" && window.matchMedia("(max-width: 720px)").matches;
     document.body.classList.toggle("checkin-open", Boolean(open));
   }
@@ -707,7 +714,7 @@
     if (!root || !view) return;
     ensureTips();
     if (!root.querySelector(".ios-summary")) root.innerHTML = skeleton("Loading your plan…");
-    if (progress && !progress.querySelector(".plan-progress")) progress.innerHTML = skeleton("Loading your check-ins…");
+    if (progress && !progress.querySelector(".plan-progress")) progress.innerHTML = skeleton("Loading your check‑ins…");
     try {
       const [snapshotResponse, checkinResponse] = await Promise.all([
         fetch("/api/member/snapshot", { headers: { Accept: "application/json" } }),
@@ -731,7 +738,7 @@
         render({
           ...snapshot,
           checkins: null,
-          checkinsError: checkin.error || "Your check-ins could not be loaded. Nothing was changed."
+          checkinsError: checkin.error || "Your check‑ins could not be loaded. Nothing was changed."
         });
         return;
       }
@@ -849,7 +856,7 @@
       const open = document.querySelector("[data-checkin-open]");
       if (open) {
         open.hidden = false;
-        open.textContent = document.querySelector(".checkin-complete") ? "Update this month" : "Continue check-in";
+        open.textContent = document.querySelector(".checkin-complete") ? "Update this month" : "Continue check‑in";
       }
       syncCheckinSheet();
     }

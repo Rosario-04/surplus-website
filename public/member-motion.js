@@ -18,12 +18,13 @@
   }
 
   // The real formatted value is available immediately; only decorative glyphs roll.
-  function number(node, formatted, previous) {
+  function number(node, formatted, previous, options = {}) {
     if (!node) return;
     const value = String(formatted);
+    const replay = Boolean(options && options.replay);
     const state = numbers.get(node);
-    const before = state?.value ?? previous ?? node.textContent;
-    if (state?.value === value) return;
+    const before = replay ? "$0" : (state?.value ?? previous ?? node.textContent);
+    if (!replay && state?.value === value) return;
     state?.animations.forEach(item => item.cancel());
     const active = [];
     node.replaceChildren();
@@ -72,25 +73,34 @@
     }
     svg.querySelectorAll(".chart-line-solid,.ios-spark path[stroke],.chart-line").forEach(path => {
       if (svg.classList.contains("is-projection")) {
-        animate(path, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], { duration: 720 });
+        animate(path, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], { duration: 520 });
         return;
       }
       const length = path.getAttribute("pathLength") || path.getTotalLength();
-      animate(path, [{ strokeDasharray: `${length} ${length}`, strokeDashoffset: length }, { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 }], { duration: 720 });
+      animate(path, [{ strokeDasharray: `${length} ${length}`, strokeDashoffset: length }, { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 }], { duration: 520 });
     });
     svg.querySelectorAll(".history-area,.ios-spark path:not([stroke])").forEach(path => {
-      animate(path, [{ opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: getComputedStyle(path).opacity, clipPath: "inset(0)" }], { duration: 800 });
+      animate(path, [{ opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: getComputedStyle(path).opacity, clipPath: "inset(0)" }], { duration: 560 });
     });
     svg.querySelectorAll("rect.chart-bar-h,rect[data-mini-index],rect.chart-bar").forEach((bar, index) => {
       bar.style.transformBox = "fill-box";
       bar.style.transformOrigin = bar.classList.contains("chart-bar-h") ? "left center" : "center bottom";
-      animate(bar, [{ transform: bar.classList.contains("chart-bar-h") ? "scaleX(0)" : "scaleY(0)" }, { transform: "none" }], { duration: 600, delay: Math.min(index * 35, 160) });
+      animate(bar, [{ transform: bar.classList.contains("chart-bar-h") ? "scaleX(0)" : "scaleY(0)" }, { transform: "none" }], { duration: 480, delay: Math.min(index * 30, 120) });
     });
     svg.querySelectorAll("circle[stroke-dasharray]").forEach((part, index) => {
       const circumference = part.hasAttribute("pathLength") ? 100 : 2 * Math.PI * Number(part.getAttribute("r"));
-      animate(part, [{ strokeDasharray: `0 ${circumference}` }, { strokeDasharray: part.getAttribute("stroke-dasharray") }], { duration: 750, delay: index * 35 });
+      animate(part, [{ strokeDasharray: `0 ${circumference}` }, { strokeDasharray: part.getAttribute("stroke-dasharray") }], { duration: 520, delay: index * 30 });
     });
-    svg.querySelectorAll("[data-history-index]").forEach(dot => animate(dot, [{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: 150 }));
+    svg.querySelectorAll("[data-history-index]").forEach(dot => animate(dot, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 120 }));
+  }
+
+  function replay(root) {
+    root?.querySelectorAll(".inspect-plot > svg,.v3-donut,.ios-ring,.ios-spark,.ios-bars,.snapshot-chart svg,.milestone.good").forEach(svg => {
+      seen.delete(svg);
+      waiting.delete(svg);
+      observer?.unobserve(svg);
+    });
+    charts(root);
   }
 
   const observer = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
@@ -148,5 +158,5 @@
   preference.addEventListener("change", () => {
     if (preference.matches) animations.forEach(animation => animation.cancel());
   });
-  window.SurplusMotion = { animate, number, charts, replacePlot, get reduced() { return preference.matches; } };
+  window.SurplusMotion = { animate, number, charts, replacePlot, replay, get reduced() { return preference.matches; } };
 })();
