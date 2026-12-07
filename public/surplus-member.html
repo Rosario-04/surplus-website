@@ -126,6 +126,7 @@
     .plan-sheet-panel{transform:none}
   }
 
+      <button class="mobile-more-item" type="button" onclick="openMobileMoreSection('modules')"><span class="mobile-more-item-copy"><span class="mobile-more-item-title">Learn</span><span class="mobile-more-item-meta">Continue your six-module course</span></span><span aria-hidden="true">›</span></button>
   /* ---------- SIGN-IN OVERLAY ---------- */
   .signin{
     position:fixed; inset:0; z-index:200;
@@ -2872,6 +2873,7 @@
   .ico{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0}
 </style>
 <link rel="stylesheet" href="/redesign.css">
+<link rel="stylesheet" href="/member-v3.css">
 </head>
 <body>
 
@@ -2938,6 +2940,7 @@
       <div class="sidebar-name">Surplus<small>BY ROSARIO</small></div>
     </div>
 
+    <a class="nav-item" href="#progress" data-section="progress"><svg class="ico" viewBox="0 0 24 24"><path d="M3 17l6-6 4 3 8-10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Progress</span></a>
     <button class="side-search" type="button" onclick="openPalette()"><span>Search</span></button>
     <div class="nav-section-label">Main</div>
     <a tabindex="0" class="nav-item active" data-section="home">
@@ -3033,6 +3036,7 @@
         <span class="topbar-search-text">Search modules and tools…</span>
         <span class="topbar-search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
       </div>
+      <div class="v3-context"><span id="contextTitle" hidden>Summary</span><small>Monthly overview</small></div><button class="v3-quick" type="button" onclick="navigateTo('progress')">Monthly check-in</button>
       <div class="topbar-spacer"></div>
       <a class="topbar-link" id="topbarAdminLink" href="/surplus-admin.html" hidden>Owner dashboard</a>
       <a class="topbar-link primary" href="/surplus.html">Return to website</a>
@@ -3728,7 +3732,7 @@ Reusable template</div>
           <div>
             <div class="discord-eyebrow">Founded by Rosario Sarinana · Built in public</div>
             <h2 class="discord-title">Founding Beta room</h2>
-            <p class="discord-body">The Surplus community lives on Discord. Accept the rules screen, read the pinned Start Here post in #choose-your-path, then connect here. You get the Member role. Founding members also get the Founding Member role, and the member rooms open.</p>
+            <p class="discord-body">Connect your account to unlock the member rooms. On Discord, accept the rules and read Start Here in #choose-your-path. Then choose a discussion below.</p>
             <div class="discord-stats">
               <div class="discord-stat">
                 <div class="num">Rules</div>
@@ -4436,17 +4440,17 @@ Reusable template</div>
 
 <!-- ============ MOBILE BOTTOM NAV ============ -->
 <nav class="mobile-nav">
-  <button class="mobile-nav-item active" type="button" data-section="home" onclick="navigateTo('home')">Summary</button>
+  <button class="mobile-nav-item active" type="button" data-section="home" onclick="navigateTo('home')">Home</button>
   <button class="mobile-nav-item" type="button" data-section="money" onclick="navigateTo('money')">Money</button>
   <button class="mobile-nav-item" type="button" data-section="debt" onclick="navigateTo('debt')">Debt</button>
-  <button class="mobile-nav-item" type="button" data-section="modules" onclick="navigateTo('modules')">Learn</button>
-  <button class="mobile-nav-item" type="button" data-section="community" onclick="navigateTo('community')">Community</button>
+  <button class="mobile-nav-item" type="button" data-section="progress" onclick="navigateTo('progress')">Progress</button>
+  <button class="mobile-nav-item" id="mobileMoreTrigger" type="button" onclick="toggleMobileMore()" aria-expanded="false" aria-controls="mobileMoreOverlay">More</button>
 </nav>
 
 <div class="mobile-more-overlay" id="mobileMoreOverlay" hidden onclick="closeMobileMore()">
   <section class="mobile-more-sheet" id="mobileMoreSheet" role="dialog" aria-modal="true" aria-labelledby="mobileMoreTitle" onclick="event.stopPropagation()">
     <div class="mobile-more-header">
-      <h2 class="mobile-more-title" id="mobileMoreTitle">Account</h2>
+      <h2 class="mobile-more-title" id="mobileMoreTitle">More</h2>
       <button class="mobile-more-close" type="button" onclick="closeMobileMore()" aria-label="Close more navigation">×</button>
     </div>
     <div class="mobile-more-list">
@@ -4505,7 +4509,9 @@ Reusable template</div>
 <script src="/member-tools.js"></script>
 <script src="/member-plan-view.js"></script>
 <script src="/member-snapshot.js"></script>
+<script src="/member-motion.js"></script>
 <script src="/member-plan-home.js"></script>
+<script src="/member-v3.js"></script>
 <script>
 /* ==========================================================
    Surplus Member Dashboard — frontend prototype
@@ -6049,17 +6055,17 @@ async function openBillingPortal(){
 
 // ---------- NAVIGATION ----------
 const MOBILE_TOOL_SECTIONS = new Set(['foundation-plan','money-planner','offer-tracker','ai-workbench','service-operations','property-readiness']);
-const PRIMARY_MOBILE_SECTIONS = new Set(['home','money','debt','modules','community']);
-const MOBILE_MORE_SECTIONS = new Set(['refer','profile','settings','spreadsheets','progress']);
+const PRIMARY_MOBILE_SECTIONS = new Set(['home','money','debt','progress']);
+const MOBILE_MORE_SECTIONS = new Set(['refer','profile','settings','spreadsheets','modules','module-detail','community',...MOBILE_TOOL_SECTIONS]);
 const MOBILE_SECTION_TITLES = {
   home:'Summary', money:'Money', debt:'Debt', modules:'Learn', 'module-detail':'Learn', spreadsheets:'Tools',
-  community:'Community', progress:'Trends',
+  community:'Community', progress:'Progress',
   refer:'Refer & Track', profile:'Profile', settings:'Settings'
 };
 
 function mobilePrimarySection(id){
   if (id === 'module-detail') return 'modules';
-  if (id === 'progress') return 'home';
+  if (id === 'progress') return 'progress';
   if (MOBILE_TOOL_SECTIONS.has(id)) return 'spreadsheets';
   return id;
 }
@@ -6112,12 +6118,15 @@ function navigateTo(id){
   document.querySelectorAll('.section').forEach(el => el.classList.toggle('active', el.id === `section-${id}`));
   if (id === 'home') renderHomeNextAction();
   if (id === 'debt-payoff' || id === 'job-price' || id === 'sinking-funds') renderPracticalTools();
-  window.scrollTo({top:0, behavior:'smooth'});
+  window.scrollTo({top:0, behavior:'instant'});
   analytics('dashboard_section_viewed',{section:id});
   closePalette();
   closeMobileMore();
   window.SurplusPlanHome?.syncCheckin();
   window.SurplusPlanHome?.slideNav();
+  const contextTitle = document.getElementById('contextTitle');
+  if (contextTitle) contextTitle.textContent = MOBILE_SECTION_TITLES[id] || 'Surplus';
+  document.dispatchEvent(new CustomEvent('surplus-section-changed',{detail:{id}}));
 }
 document.querySelectorAll('.nav-item').forEach(el => {
   el.addEventListener('click', e => { e.preventDefault(); navigateTo(el.dataset.section); });
@@ -6230,23 +6239,23 @@ function renderModules(){
     return;
   }
   const art = [
-    '<rect width="226" height="200" fill="#1F1B14"/><circle cx="130" cy="110" r="54" fill="#C9A96E"/>',
-    '<rect width="226" height="200" fill="#1B1D1C"/><rect x="40" y="60" width="150" height="22" rx="11" fill="#F5F1EA" opacity=".8"/><rect x="40" y="96" width="110" height="22" rx="11" fill="#F5F1EA" opacity=".45"/>',
-    '<rect width="226" height="200" fill="#201C19"/><rect x="36" y="120" width="30" height="40" rx="6" fill="#F5F1EA" opacity=".3"/><rect x="78" y="90" width="30" height="70" rx="6" fill="#F5F1EA" opacity=".55"/><rect x="120" y="60" width="30" height="100" rx="6" fill="#F5F1EA" opacity=".8"/>',
-    '<rect width="226" height="200" fill="#1A1C1E"/><circle cx="96" cy="110" r="40" fill="#F5F1EA" opacity=".5"/><circle cx="146" cy="110" r="40" fill="#F5F1EA" opacity=".28"/>',
-    '<rect width="226" height="200" fill="#1D1B1F"/><path d="M113 40 L128 90 L178 105 L128 120 L113 170 L98 120 L48 105 L98 90Z" fill="#F5F1EA" opacity=".85"/>',
-    '<rect width="226" height="200" fill="#1B1E1B"/><circle cx="113" cy="105" r="58" fill="none" stroke="#F5F1EA" stroke-width="10" opacity=".3"/><circle cx="113" cy="105" r="28" fill="#F5F1EA" opacity=".85"/>'
-  ];
+    "<rect width=\"226\" height=\"200\" fill=\"#252422\"/><g fill=\"none\" stroke=\"#c9ab73\" stroke-width=\"3\"><rect x=\"64\" y=\"37\" width=\"98\" height=\"127\" rx=\"5\"/><path d=\"M82 68h60M82 90h60M82 112h38M94 37v127\"/><path d=\"m125 137 10 10 20-23\"/></g>",
+    "<rect width=\"226\" height=\"200\" fill=\"#202832\"/><g fill=\"none\" stroke=\"#8ba4c4\" stroke-width=\"3\"><rect x=\"70\" y=\"32\" width=\"86\" height=\"136\" rx=\"7\"/><rect x=\"82\" y=\"46\" width=\"62\" height=\"28\" rx=\"3\"/><path d=\"M84 94h14m16 0h14m-44 22h14m16 0h14m-44 22h14m16 0h14\"/></g>",
+    "<rect width=\"226\" height=\"200\" fill=\"#222a25\"/><g fill=\"none\" stroke=\"#70c59a\" stroke-width=\"3\"><rect x=\"40\" y=\"61\" width=\"146\" height=\"94\" rx=\"7\"/><path d=\"M83 61V46h60v15M40 95h146M102 95v14h22V95M68 127h24\"/></g>",
+    "<rect width=\"226\" height=\"200\" fill=\"#292326\"/><g fill=\"none\" stroke=\"#d18b88\" stroke-width=\"3\"><rect x=\"44\" y=\"62\" width=\"138\" height=\"99\" rx=\"6\"/><path d=\"M44 82h138M68 62V43h90v19M67 108h37m-37 18h65m-65 18h50M150 101v45m-8-35h16\"/></g>",
+    "<rect width=\"226\" height=\"200\" fill=\"#272333\"/><g fill=\"none\" stroke=\"#a695c9\" stroke-width=\"3\"><rect x=\"38\" y=\"48\" width=\"150\" height=\"101\" rx=\"6\"/><path d=\"m58 79 15 12-15 12m27 0h25M33 163h160\"/><path d=\"m145 67 5 13 13 5-13 5-5 13-5-13-13-5 13-5z\"/></g>",
+    "<rect width=\"226\" height=\"200\" fill=\"#252923\"/><g fill=\"none\" stroke=\"#c9ab73\" stroke-width=\"3\"><path d=\"m42 93 71-57 71 57M56 82v80h114V82M97 162v-44h32v44M72 98h13v18H72m69-18h13v18h-13\"/><path d=\"M44 172h138\"/></g>"
+];
   const current = visible.find(module => getModuleProgressPercent(module) < 100) || visible[0];
   const currentState = current ? getModuleLessonState(current) : null;
   const currentLesson = current ? getLessonById(current, currentState.currentLessonId) : null;
   const lessonNumber = current && currentLesson ? current.lessons.findIndex(lesson => lesson.id === currentLesson.id) + 1 : 0;
-  const continueCard = current ? `<button class="ios-continue" type="button" onclick="openModuleDetail(${current.n})"><span class="ios-art">${`<svg viewBox="0 0 226 200" aria-hidden="true">${art[(current.n - 1) % art.length]}</svg>`}</span><span><span class="ios-kicker">Continue · Module ${current.n}</span><strong>${escapeHtml(currentLesson ? currentLesson.title : current.title)}</strong><span class="ios-track"><b style="width:${getModuleProgressPercent(current)}%"></b></span><span class="ios-s">Lesson ${lessonNumber || 1} of ${current.lessons.length}</span></span></button>` : '';
+  const continueCard = current ? `<button class="ios-continue" type="button" onclick="openModuleDetail(${current.n})"><span class="ios-art">${`<svg viewBox="0 0 226 200" aria-hidden="true">${art[(current.n - 1) % art.length]}</svg>`}</span><span><span class="ios-kicker">Continue · Module ${current.n}</span><strong>${escapeHtml(currentLesson ? currentLesson.title : current.title)}</strong><span class="ios-track"><b style="width:${getModuleProgressPercent(current)}%"></b></span><span class="ios-s">Lesson ${lessonNumber || 1} of ${current.lessons.length}</span><span class="v31-learn-action">Continue learning →</span></span></button>` : '';
   const cards = `<div class="ios-head"><h2>Library</h2><span>${visible.length} modules</span></div><div class="ios-library">${visible.map(m => {
     const progress = getModuleProgressPercent(m);
     const lessonState = getModuleLessonState(m);
     const done = lessonState.completedLessonIds.length;
-    return `<button class="ios-mcard" type="button" data-module-id="${m.n}" onclick="openModuleDetail(${m.n})"><svg viewBox="0 0 226 200" aria-hidden="true">${art[(m.n - 1) % art.length]}</svg><span class="ios-kicker">Module ${m.n}</span><strong>${escapeHtml(m.title)}</strong><span class="ios-s">${progress > 0 ? `${done} of ${m.lessons.length} done` : `${m.lessons.length} lessons`}</span></button>`;
+    return `<button class="ios-mcard" type="button" data-module-id="${m.n}" onclick="openModuleDetail(${m.n})"><svg viewBox="0 0 226 200" aria-hidden="true">${art[(m.n - 1) % art.length]}</svg><span class="ios-kicker">Module ${m.n}</span><strong>${escapeHtml(m.title)}</strong><span class="ios-s">${progress === 100 ? "Complete" : progress > 0 ? `In progress · ${done} of ${m.lessons.length}` : `${m.lessons.length} lessons`}</span></button>`;
   }).join('')}</div>`;
   const upcoming = current ? current.lessons.filter(lesson => !currentState.completedLessonIds.includes(lesson.id)).slice(0, 3) : [];
   const upNext = upcoming.length ? `<div class="ios-head"><h2>Up next</h2></div><div class="ios-list">${upcoming.map((lesson, index) => `<button class="ios-row" type="button" onclick="openModuleDetail(${current.n},'${lesson.id}')"><span class="ios-main"><span class="ios-t">${escapeHtml(lesson.title)}</span><span class="ios-s">${escapeHtml(current.title)}</span></span><span class="ios-play${index === 0 ? ' on' : ''}" aria-hidden="true"></span></button>`).join('')}</div>` : '';
@@ -6256,30 +6265,12 @@ function renderModules(){
 // ---------- RENDER SHEETS ----------
 function renderSheets(){
   const grid = document.getElementById('sheetsGrid');
-  grid.innerHTML = SHEETS.map(s => {
-    const available = Boolean(s.asset || s.tool);
-    return `
-    <div class="card sheet-card hover-lift">
-      <div class="sheet-preview">
-        <div class="tool-preview">
-          <div class="tool-preview-label">${available ? `Module ${s.module} member tool` : 'Coming soon'}</div>
-          <div class="tool-preview-title${available ? '' : ' tool-preview-coming'}">${s.name}</div>
-          <div class="tool-preview-meta">${available ? s.format : 'Not available to download yet'}</div>
-        </div>
-      </div>
-      <div class="sheet-body">
-        <div class="sheet-name">${s.name}</div>
-        <p class="sheet-desc">${s.desc}</p>
-        <div class="sheet-foot">
-          ${s.tool
-            ? `<button class="btn btn-primary btn-sm" style="flex:1; justify-content:center" type="button" onclick="openMemberTool('${s.tool}')">${s.action} →</button>`
-            : available
-            ? `<a class="btn btn-primary btn-sm" style="flex:1; justify-content:center" href="${s.asset}" target="_blank" rel="noopener">${s.action} →</a>`
-            : `<button class="btn btn-ghost btn-sm coming-soon-btn" style="flex:1; justify-content:center" type="button" disabled>Coming soon</button>`}
-        </div>
-      </div>
-    </div>`;
-  }).join('');
+  const groups = [
+    ['Manage your money',['money-planner','debt-payoff','sinking-funds']],
+    ['Earn more',['offer-tracker','service-operations','ai-workbench','job-price']],
+    ['Build your future',['foundation-plan','property-readiness']]
+  ];
+  grid.innerHTML = groups.map(([label,keys]) => `<section class="v3-tool-group"><h2>${label}</h2><div class="v3-tool-grid">${SHEETS.filter(s=>keys.includes(s.tool)).map(s => `<button class="v3-tool" type="button" onclick="openMemberTool('${s.tool}')"><span class="v3-tool-symbol" aria-hidden="true">↗</span><span><strong>${s.name}</strong><span>${s.desc}</span></span><span aria-hidden="true">›</span></button>`).join('')}</div></section>`).join('');
 }
 
 // ---------- FOUNDATION PLAN ----------

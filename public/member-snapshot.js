@@ -944,10 +944,11 @@
       if (banner) banner.hidden = !needsSnapshot;
     }
 
-    function onMemberReady() {
+    async function onMemberReady() {
+      await hydration;
       syncBanner();
       const onboarding = hooks.getOnboarding ? hooks.getOnboarding() || {} : {};
-      if (!onboarding.completed && !onboarding.snapshotCompletedAt && !dismissed) open();
+      if (!hasSavedSnapshot && !onboarding.completed && !onboarding.snapshotCompletedAt && !dismissed) open();
     }
 
     async function hydrate() {
@@ -981,7 +982,7 @@
     document.addEventListener("click", event => {
       if (event.target.closest("[data-snapshot-start]")) open();
     });
-    hydrate();
+    const hydration = hydrate();
 
     return { open, close, onMemberReady, syncBanner };
   }
