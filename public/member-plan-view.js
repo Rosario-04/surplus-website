@@ -1084,7 +1084,7 @@
       return `<section class="my-plan-block"><p class="snapshot-error">${escapeHtml(message)}</p><button class="btn btn-primary" type="button" data-retry-checkins>Try again</button></section>`;
     }
     if (!snapshot || !snapshot.plan) {
-      return `<section class="my-plan-block my-plan-empty plan-welcome"><p class="plan-kicker">Welcome</p><h2>Check in after your snapshot.</h2><p>The first snapshot is month zero. Take it, then this page can show debt and net worth over time.</p><button class="btn btn-primary" type="button" data-snapshot-start>Start the snapshot</button></section>`;
+      return `<section class="my-plan-block my-plan-empty plan-welcome"><p class="plan-kicker">Welcome</p><h2>Check in after your snapshot.</h2><p>The first snapshot is month zero. Take it, then this page can show debt and net worth over time.</p><div class="plan-welcome-actions"><button class="btn btn-primary" type="button" data-snapshot-start>Start the snapshot</button><button class="btn btn-primary ai-fill-press" type="button" data-ai-fill="snapshot">Fill with AI</button></div></section>`;
     }
     const now = options && options.now || new Date();
     const month = monthKey(now);
@@ -1119,6 +1119,7 @@
         ${checkinRows.length > 3 ? `<details class="ios-more"><summary>Show all</summary><div class="ios-list">${checkinRows.slice(3).map(checkinLine).join("")}</div></details>` : ""}
       </section>
       <section class="my-plan-block plan-checkin">
+        <button class="btn btn-primary ai-fill-press" type="button" data-ai-fill="checkin">Fill with AI</button>
         <button class="ios-row ios-checkin" type="button" data-checkin-open><span class="v31-checkin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4 3 3 5-5"/></svg></span><span class="ios-main"><span class="ios-t">${saved ? "Update this month" : "Start check‑in"}</span><span class="ios-s">${escapeHtml(savedLabel)} · about 2 minutes</span></span><span class="ios-pill">${saved ? "Update" : "Start"}</span></button>
         ${saved ? `<p class="ios-s${celebrate ? " is-celebrate" : ""}">${escapeHtml(savedLabel)} is saved. You can update it any time.</p>` : ""}
         <form id="checkinForm" class="checkin-form checkin-flow" hidden>

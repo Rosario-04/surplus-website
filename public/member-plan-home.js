@@ -926,6 +926,33 @@
     syncCheckinSheet(); slideNav();
     document.querySelectorAll("[data-inspect]").forEach(host => host.dispatchEvent(new Event("surplus-chart-resize")));
   });
-  window.SurplusPlanHome = { reload: load, syncCheckin: syncCheckinSheet, clearDrafts, slideNav };
+  function fillCheckin(values) {
+    const form = document.getElementById("checkinForm");
+    const view = window.SurplusPlanView;
+    if (!form || !view || !values) return false;
+    const opener = document.querySelector("[data-checkin-open]");
+    form.hidden = false;
+    if (opener) opener.hidden = true;
+    const setMoney = name => {
+      const input = form.elements[name];
+      if (!input || values[name] == null) return;
+      input.value = view.formatMoney(values[name]);
+      input.dataset.keypadFresh = "1";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    ["debtTotal", "savingsTotal", "sideIncome", "takeHome"].forEach(setMoney);
+    if (values.win != null && form.elements.win) {
+      form.elements.win.value = String(values.win).slice(0, 280);
+      form.elements.win.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    if (typeof values.shareWin === "boolean" && form.elements.shareWin) {
+      form.elements.shareWin.checked = values.shareWin;
+      form.elements.shareWin.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    showCheckinStep(form, 0, false);
+    return true;
+  }
+
+  window.SurplusPlanHome = { reload: load, syncCheckin: syncCheckinSheet, clearDrafts, slideNav, fillCheckin };
   // Authenticated member initialization performs the first load.
 })();
