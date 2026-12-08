@@ -3217,7 +3217,7 @@
         <div>
           <div class="page-eyebrow">Tools &amp; Templates</div>
           <h1 class="page-title">Tools</h1>
-          <p class="page-sub">Six practical member tools, one for every course module. Open the tool connected to the module you are working through.</p>
+          <p class="page-sub">Practical calculators and workspaces for your money, income and future.</p>
         </div>
       </div>
 
@@ -6325,12 +6325,41 @@ function renderModules(){
 // ---------- RENDER SHEETS ----------
 function renderSheets(){
   const grid = document.getElementById('sheetsGrid');
+  if (!grid) return;
   const groups = [
     ['Manage your money',['money-planner','debt-payoff','sinking-funds']],
-    ['Earn more',['offer-tracker','service-operations','ai-workbench','job-price']],
+    ['Earn more',['job-price','offer-tracker','service-operations','ai-workbench']],
     ['Build your future',['foundation-plan','property-readiness']]
   ];
-  grid.innerHTML = groups.map(([label,keys]) => `<section class="v3-tool-group"><h2>${label}</h2><div class="v3-tool-grid">${SHEETS.filter(s=>keys.includes(s.tool)).map(s => `<button class="v3-tool" type="button" onclick="openMemberTool('${s.tool}')"><span class="v3-tool-symbol" aria-hidden="true">↗</span><span><strong>${s.name}</strong><span>${s.desc}</span></span><span aria-hidden="true">›</span></button>`).join('')}</div></section>`).join('');
+  const descriptions = {
+    'money-planner':'See what is left after bills and give it a job.',
+    'debt-payoff':'Compare two payoff methods and see when you could be debt-free.',
+    'sinking-funds':'Save monthly for car repairs, tools and other future bills.',
+    'job-price':'Calculate a price for your next side job.',
+    'offer-tracker':'Track offers, outreach and replies in one place.',
+    'service-operations':'Plan the job, quality checks and closeout.',
+    'ai-workbench':'Build reusable prompts for everyday work.',
+    'foundation-plan':'Set your goals and protect time to reach them.',
+    'property-readiness':'Estimate costs and prepare to buy property.'
+  };
+  grid.innerHTML = `<div class="tool-hub-intro"><h2>What do you want to work on?</h2><p>Pick a tool for the next step in your plan.</p><label for="toolHubSearch">Find a tool</label><input id="toolHubSearch" type="search" placeholder="Search tools" autocomplete="off"><p id="toolHubCount" role="status">9 tools available</p></div>${groups.map(([label,keys]) => `<section class="v3-tool-group"><h2>${label}</h2><div class="v3-tool-grid">${keys.map(key=>SHEETS.find(s=>s.tool===key)).filter(Boolean).map(s => `<button class="v3-tool" type="button" onclick="openMemberTool('${s.tool}')"><span class="v3-tool-symbol" aria-hidden="true">↗</span><span><strong>${escapeHtml(s.name)}</strong><span>${escapeHtml(descriptions[s.tool] || s.desc)}</span></span><span aria-hidden="true">›</span></button>`).join('')}</div></section>`).join('')}<p id="toolHubEmpty" hidden>No matching tools. Try a different search.</p>`;
+  const search = document.getElementById('toolHubSearch');
+  search.addEventListener('input', () => {
+    const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let count = 0;
+    grid.querySelectorAll('.v3-tool-group').forEach(group=>{
+      let visible = 0;
+      group.querySelectorAll('.v3-tool').forEach(button=>{
+        const content = (button.textContent + ' ' + group.querySelector('h2').textContent).toLowerCase();
+        button.hidden = !words.every(word=>content.includes(word));
+        if (!button.hidden) visible++;
+      });
+      group.hidden = !visible;
+      count += visible;
+    });
+    document.getElementById('toolHubCount').textContent = `${count} tool${count===1?'':'s'} available`;
+    document.getElementById('toolHubEmpty').hidden = count !== 0;
+  });
 }
 
 // ---------- FOUNDATION PLAN ----------
@@ -7790,7 +7819,7 @@ function formatToolMoney(value){
 }
 
 function toolField(label, attributes, value){
-  return `<div class="tool-field"><label>${label}</label><input ${attributes} value="${escapeHtml(value)}"></div>`;
+  return `<div class="tool-field"><label>${label}<input ${attributes} value="${escapeHtml(value)}"></label></div>`;
 }
 
 function setPracticalStatus(id, message, state){
@@ -7845,14 +7874,23 @@ function storedPracticalDraft(key, fallback){
   return JSON.parse(JSON.stringify(saved));
 }
 
-function debtResultMarkup(result, selected){
-  const months = result.months === null ? 'Not paid off' : `${result.months} month${result.months === 1 ? '' : 's'}`;
-  return `<article class="practical-result${selected ? ' is-selected' : ''}">
-    <h3>${result.strategy === 'avalanche' ? 'Avalanche' : 'Snowball'}${selected ? ' · selected' : ''}</h3>
-    <p>${months}<br>Interest ${formatToolMoney(result.totalInterest)}<br>Paid ${formatToolMoney(result.totalPaid)}</p>
-    <p style="margin-top:8px">Order: ${result.order.map(escapeHtml).join(' → ') || 'Add a balance'}</p>
-    ${result.warning ? `<p style="margin-top:8px">${escapeHtml(result.warning)}</p>` : ''}
-  </article>`;
+function debtComparisonMarkup(results, selected){
+  const active = DEBT_DRAFT.debts.filter(d=>Number(d.balance)>0);
+  if(!active.length) return '<div class="tool-result-empty">Add a debt balance to see your payoff estimate.</div>';
+  if(active.some(d=>[d.apr,d.minimum].some(v=>v==null || String(v).trim()==='' || !Number.isFinite(Number(v)) || Number(v)<0))) return '<div class="tool-result-empty">Enter the APR and monthly minimum for each debt to compare plans. Use 0 only if the actual amount is zero.</div>';
+  const balance = active.reduce((s,d)=>s+Number(d.balance),0);
+  const payment = active.reduce((s,d)=>s+Number(d.minimum),0)+Math.max(0,Number(DEBT_DRAFT.extraMonthly)||0);
+  const finished = results.filter(r=>r.months!==null);
+  const scale = Math.max(1,...finished.map(r=>r.months));
+  const delta = finished.length===2 ? Math.abs(finished[0].totalInterest-finished[1].totalInterest) : null;
+  return `<div class="tool-result-overview"><div><span>Total debt</span><strong>${formatToolMoney(balance)}</strong></div><div><span>Planned monthly payment</span><strong>${formatToolMoney(payment)}</strong></div></div>${results.map(r=>debtResultMarkup(r,r.strategy===selected,scale)).join('')}${delta!==null?`<p class="tool-comparison-note">${delta<.005?'Both methods have the same estimated interest.':`${escapeHtml(finished[0].totalInterest<finished[1].totalInterest?'Snowball':'Avalanche')} saves ${formatToolMoney(delta)} in estimated interest compared with the other method.`}</p>`:''}`;
+}
+
+function debtResultMarkup(result, selected, scale){
+  const finished = result.months!==null;
+  const months = finished ? `${result.months} month${result.months===1?'':'s'}` : 'Not paid off';
+  const method = result.strategy==='avalanche'?'Avalanche':'Snowball';
+  return `<article class="practical-result${selected?' is-selected':''}"><div class="tool-result-heading"><h3>${method}</h3>${selected?'<span>Selected</span>':''}</div><div class="tool-big-number">${months}</div><p>Estimated payoff time</p>${finished?`<div class="tool-meter" aria-hidden="true"><span style="width:${Math.min(100,100*result.months/scale)}%"></span></div>`:''}<div class="tool-metric"><span>Estimated interest${finished?'':' (50 years)'}</span><strong>${formatToolMoney(result.totalInterest)}</strong></div><div class="tool-metric"><span>${finished?'Total paid':'Modeled payments (50 years)'}</span><strong>${formatToolMoney(result.totalPaid)}</strong></div><p>Target order: ${result.order.map(escapeHtml).join(' → ')||'Add a balance'}</p>${result.warning?`<p class="tool-comparison-note">${escapeHtml(result.warning)}</p>`:''}</article>`;
 }
 
 function renderDebtPayoff(){
@@ -7886,24 +7924,34 @@ function renderDebtPayoff(){
   workspace.innerHTML = `
     <div class="card" style="padding:18px">
       <div class="practical-stack">
-        <div class="practical-row">
-          <div class="tool-field"><label>Method</label>
+        <h2 class="tool-block-heading">Your payoff estimate</h2>
+        <div class="practical-results" id="debtPayoffResults">${debtComparisonMarkup(calculated,DEBT_DRAFT.strategy === 'avalanche'?'avalanche':'snowball')}</div>
+        <h2 class="tool-block-heading">Adjust your plan</h2>
+        <div class="practical-row tool-settings">
+          <div class="tool-field"><label>Method
             <select data-debt-strategy>
               <option value="snowball" ${DEBT_DRAFT.strategy === 'avalanche' ? '' : 'selected'}>Snowball · smallest balance first</option>
               <option value="avalanche" ${DEBT_DRAFT.strategy === 'avalanche' ? 'selected' : ''}>Avalanche · highest APR first</option>
-            </select>
+            </select></label>
           </div>
           ${toolField('Extra monthly payment', 'data-debt-extra type="number" inputmode="decimal" min="0" step="0.01"', DEBT_DRAFT.extraMonthly ?? '')}
         </div>
+        <h2 class="tool-block-heading">Your debts</h2>
         ${rows}
         <div style="display:flex; gap:10px; flex-wrap:wrap">
           <button class="btn btn-ghost btn-sm" type="button" id="addDebtButton">Add a debt</button>
           <button class="btn btn-primary btn-sm" type="button" id="saveDebtPayoffButton">Save plan</button>
         </div>
         <div class="ai-save-status" id="debtPayoffStatus">${DEBT_DRAFT.updatedAt ? 'Saved to your account.' : 'The plan saves when you choose Save plan.'}</div>
-        <div class="practical-results" id="debtPayoffResults">${calculated.map(result => debtResultMarkup(result, result.strategy === (DEBT_DRAFT.strategy === 'avalanche' ? 'avalanche' : 'snowball'))).join('')}</div>
       </div>
     </div>`;
+}
+
+function jobPriceMarkup(result){
+  if(!result || result.hours<=0) return '<div class="tool-result-empty">Enter the hours and rate for your job to build a quote.</div>';
+  const markup = Math.max(0,result.quote-result.labor-result.materials);
+  const pieces = [['Labor and travel',result.labor,'labor'],['Materials',result.materials,'materials'],['Overhead markup',markup,'markup']];
+  return `<h3>Estimated job quote</h3><div class="tool-big-number">${formatToolMoney(result.quote)}</div><p>Before taxes and any additional costs.</p>${result.quote>0?`<div class="tool-breakdown" aria-hidden="true">${pieces.map(([label,value,key])=>`<span class="${key}" style="width:${100*value/result.quote}%"></span>`).join('')}</div>`:''}${pieces.map(([label,value,key])=>`<div class="tool-metric"><span><i class="tool-key ${key}"></i>${label}</span><strong>${formatToolMoney(value)}</strong></div>`).join('')}<div class="tool-metric"><span>Total time</span><strong>${result.hours} hours</strong></div><div class="tool-metric"><span>Gross quote per hour</span><strong>${formatToolMoney(result.effectiveHourly)}</strong></div><p>Gross quote per hour includes materials and overhead; it is not your take-home hourly pay.</p>`;
 }
 
 function renderJobPrice(){
@@ -7920,6 +7968,8 @@ function renderJobPrice(){
   workspace.innerHTML = `
     <div class="card" style="padding:18px">
       <div class="practical-stack">
+        <article class="practical-result is-selected" id="jobPriceResult">${jobPriceMarkup(result)}</article>
+        <h2 class="tool-block-heading">Build your quote</h2>
         ${toolField('Job name', 'data-job-field="name" maxlength="80"', JOB_PRICE_DRAFT.name || '')}
         <div class="practical-row">
           ${toolField('Hourly rate you want', 'data-job-field="hourly" type="number" inputmode="decimal" min="0" step="0.01"', JOB_PRICE_DRAFT.hourly ?? '')}
@@ -7930,12 +7980,16 @@ function renderJobPrice(){
         ${toolField('Overhead %', 'data-job-field="overheadPct" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Example: 15"', JOB_PRICE_DRAFT.overheadPct ?? '')}
         <button class="btn btn-primary btn-sm" type="button" id="saveJobPriceButton">Save price</button>
         <div class="ai-save-status" id="jobPriceStatus">${JOB_PRICE_DRAFT.updatedAt ? 'Saved to your account.' : 'The price saves when you choose Save price.'}</div>
-        <article class="practical-result is-selected" id="jobPriceResult">
-          <h3>Quote ${result ? formatToolMoney(result.quote) : ''}</h3>
-          <p>Labor and travel ${result ? formatToolMoney(result.labor) : ''}. Materials ${result ? formatToolMoney(result.materials) : ''}.<br>Effective hourly ${result ? formatToolMoney(result.effectiveHourly) : ''} across ${result ? result.hours : 0} hours.</p>
-        </article>
       </div>
     </div>`;
+}
+
+function sinkingFundsMarkup(plan){
+  const rows=plan.rows.filter(r=>r.target>0);
+  if(!rows.length) return '<div class="tool-result-empty">Add a target amount and time frame to see your monthly savings plan.</div>';
+  const remaining=rows.reduce((s,r)=>s+r.gap,0);
+  const unscheduled=rows.filter(r=>r.gap>0&&r.monthly===null).length;
+  return `<h3>Monthly savings target</h3><div class="tool-big-number">${formatToolMoney(plan.totalMonthly)}<small> / month</small></div><p>${formatToolMoney(remaining)} remaining across your goals.${unscheduled?' '+unscheduled+' goal'+(unscheduled===1?' needs':'s need')+' a time frame and '+(unscheduled===1?'is':'are')+' not included in the monthly total.':''}</p>${rows.map(r=>{const pct=Math.min(100,100*r.saved/r.target);return `<div class="tool-fund-result"><div class="tool-metric"><span>${escapeHtml(r.name||'Fund')}</span><strong>${r.gap===0?'Complete':r.monthly===null?'Set time frame':formatToolMoney(r.monthly)+' / mo'}</strong></div><div class="tool-meter" role="progressbar" aria-label="${escapeHtml(r.name||'Fund')} saved" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><span style="width:${pct}%"></span></div><p>${formatToolMoney(r.saved)} saved of ${formatToolMoney(r.target)} · ${formatToolMoney(r.gap)} left</p></div>`}).join('')}`;
 }
 
 function renderSinkingFunds(){
@@ -7965,6 +8019,8 @@ function renderSinkingFunds(){
   workspace.innerHTML = `
     <div class="card" style="padding:18px">
       <div class="practical-stack">
+        <article class="practical-result is-selected" id="sinkingFundsResult">${sinkingFundsMarkup(plan)}</article>
+        <h2 class="tool-block-heading">Your savings goals</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap">
           ${SINKING_FUND_NAMES.map(name => `<button class="btn btn-ghost btn-sm" type="button" data-sinking-preset="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join('')}
         </div>
@@ -7974,10 +8030,6 @@ function renderSinkingFunds(){
           <button class="btn btn-primary btn-sm" type="button" id="saveSinkingFundsButton">Save funds</button>
         </div>
         <div class="ai-save-status" id="sinkingFundsStatus">${SINKING_DRAFT.updatedAt ? 'Saved to your account.' : 'Funds save when you choose Save funds.'}</div>
-        <article class="practical-result is-selected" id="sinkingFundsResult">
-          <h3>Set aside ${formatToolMoney(plan.totalMonthly)} / month</h3>
-          <p>${plan.rows.map(row => `${escapeHtml(row.name || 'Fund')}: ${row.monthly === null ? 'add the months left' : formatToolMoney(row.monthly) + ' / month'}`).join('<br>')}</p>
-        </article>
       </div>
     </div>`;
 }
@@ -7997,11 +8049,7 @@ function refreshDebtResults(){
   const api = practicalToolsApi();
   if (!result || !api || !DEBT_DRAFT) return;
   const selected = DEBT_DRAFT.strategy === 'avalanche' ? 'avalanche' : 'snowball';
-  result.innerHTML = ['snowball','avalanche'].map(strategy => debtResultMarkup(api.planDebtPayoff({
-    strategy,
-    extraMonthly:DEBT_DRAFT.extraMonthly,
-    debts:DEBT_DRAFT.debts
-  }), strategy === selected)).join('');
+  result.innerHTML = debtComparisonMarkup(['snowball','avalanche'].map(strategy=>api.planDebtPayoff({strategy,extraMonthly:DEBT_DRAFT.extraMonthly,debts:DEBT_DRAFT.debts})),selected);
 }
 
 function refreshJobResult(){
@@ -8009,7 +8057,7 @@ function refreshJobResult(){
   const api = practicalToolsApi();
   if (!node || !api || !JOB_PRICE_DRAFT) return;
   const result = api.priceJob(JOB_PRICE_DRAFT);
-  node.innerHTML = `<h3>Quote ${formatToolMoney(result.quote)}</h3><p>Labor and travel ${formatToolMoney(result.labor)}. Materials ${formatToolMoney(result.materials)}.<br>Effective hourly ${formatToolMoney(result.effectiveHourly)} across ${result.hours} hours.</p>`;
+  node.innerHTML = jobPriceMarkup(result);
 }
 
 function refreshSinkingResult(){
@@ -8017,7 +8065,7 @@ function refreshSinkingResult(){
   const api = practicalToolsApi();
   if (!node || !api || !SINKING_DRAFT) return;
   const plan = api.planSinkingFunds(SINKING_DRAFT.funds);
-  node.innerHTML = `<h3>Set aside ${formatToolMoney(plan.totalMonthly)} / month</h3><p>${plan.rows.map(row => `${escapeHtml(row.name || 'Fund')}: ${row.monthly === null ? 'add the months left' : formatToolMoney(row.monthly) + ' / month'}`).join('<br>')}</p>`;
+  node.innerHTML = sinkingFundsMarkup(plan);
 }
 
 async function savePracticalTool(key, draft, buttonId, statusId, label){

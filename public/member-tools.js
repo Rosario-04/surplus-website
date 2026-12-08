@@ -52,6 +52,7 @@
     let totalInterest = 0;
     let totalPaid = 0;
     const payoffOrder = [];
+    const paidIds = new Set();
 
     while (state.some(debt => debt.balance > 0) && months < MAX_PAYOFF_MONTHS) {
       months += 1;
@@ -85,7 +86,10 @@
       });
 
       state.forEach(debt => {
-        if (debt.balance <= 0 && !payoffOrder.includes(debt.name)) payoffOrder.push(debt.name);
+        if (debt.balance <= 0 && !paidIds.has(debt.id)) {
+          paidIds.add(debt.id);
+          payoffOrder.push(debt.name);
+        }
       });
     }
 

@@ -94,3 +94,14 @@ test("sinking funds split the remaining gap across the months left", () => {
   assert.equal(result.rows[2].monthly, null);
   assert.equal(result.totalMonthly, 100);
 });
+
+test("duplicate debt labels do not suppress an individual payoff", () => {
+  const result = planDebtPayoff({debts:[{name:"Card",balance:50,minimum:50,apr:0},{name:"Card",balance:100,minimum:100,apr:0}]});
+  assert.equal(result.months,1);
+  assert.deepEqual(result.payoffOrder,["Card","Card"]);
+});
+test("rebuilt tools retain save controls and share live result markup", () => {
+  const html=fs.readFileSync(path.join(__dirname,"..","public","surplus-member.html"),"utf8");
+  for (const id of ["toolHubSearch","debtPayoffResults","jobPriceResult","sinkingFundsResult","saveDebtPayoffButton","saveJobPriceButton","saveSinkingFundsButton"]) assert.ok(html.includes('id="'+id+'"'),id);
+  for (const name of ["debtComparisonMarkup","jobPriceMarkup","sinkingFundsMarkup"]) assert.ok(html.split(name+"(").length>=4,name);
+});
